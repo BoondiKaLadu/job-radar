@@ -1,0 +1,132 @@
+name: radar
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 min; a full scan whenever the last one is >= 2h50m old
+  workflow_dispatch:
+    inputs:
+      mode: {description: "Scan mode", type: choice, options: [full, fast], default: full}
+permissions:
+  contents: write
+  actions: write   # keep-alive: re-enable this workflow so GitHub's 60-day inactivity rule never stops the schedule
+concurrency: {group: radar, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Unit tests (fail fast)
+        run: |
+          for f in tests/test_*.py; do
+            [ -e "$f" ] || continue
+            echo "== $f"; python "$f" || exit 1
+          done
+      - name: Restore state from the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --depth 1 origin data
+            git checkout FETCH_HEAD -- _state 2>/dev/null || true
+            git checkout FETCH_HEAD -- site/data 2>/dev/null || true
+            # data/companies.json is the committed seed list and is never part of _state
+            if [ -d _state ]; then rm -f _state/companies.json; cp -r _state/. data/; fi
+          fi
+      - name: Pick mode (from the last full scan recorded in state, not the clock)
+        id: m
+        env:
+          IN: ${{ github.event.inputs.mode }}
+        run: |
+          age=$(python - <<'P'
+          import datetime as d, json
+          try:
+              t = json.load(open("site/data/meta.json"))["last_full_at"]
+              print(int((d.datetime.now(d.timezone.utc) - d.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds()))
+          except Exception:
+              print(10**9)
+          P
+          )
+          case "$IN" in full|fast) m=$IN ;; *) if [ "$age" -ge 10200 ]; then m=full; else m=fast; fi ;; esac
+          echo "last full scan ${age}s ago -> mode=$m"
+          echo "mode=$m" >> "$GITHUB_OUTPUT"
+      - name: Mask phone digits in logs
+        env:
+          ALERT_PHONE: ${{ secrets.ALERT_PHONE }}
+        run: |
+          d=$(printf '%s' "$ALERT_PHONE" | tr -cd 0-9)
+          if [ -n "$d" ]; then echo "::add-mask::$d"; fi
+      - name: Run radar
+        id: run
+        timeout-minutes: 42
+        env:
+          MODE: ${{ steps.m.outputs.mode }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          ALERT_PHONE: ${{ secrets.ALERT_PHONE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          HUNTER_API_KEY: ${{ secrets.HUNTER_API_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+          RADAR_NEW_BOARDS: ${{ steps.m.outputs.mode == 'full' && '4000' || '1500' }}
+          RADAR_BOARD_SECONDS: ${{ steps.m.outputs.mode == 'full' && '1500' || '600' }}
+          RADAR_DISCOVER_BUDGET: "400"
+        run: python -m radar run --mode "$MODE"
+      # Hosting (free). Preferred: Cloudflare Pages *Direct Upload* project (no Git integration, so the
+      # 48 runs/day never count against the 500 builds/month cap). Set secrets CLOUDFLARE_API_TOKEN
+      # (Pages:Edit) + CLOUDFLARE_ACCOUNT_ID and variable CF_PAGES_PROJECT. Fallback: GitHub Pages via
+      # variable USE_GH_PAGES=true (Settings > Pages > Source: GitHub Actions). Either way the site is also
+      # pushed to the 'data' branch together with the state.
+      - name: Publish site + state to the data branch (history is replaced every run, so the repo never grows)
+        id: pub
+        if: ${{ !cancelled() && steps.run.outcome != 'skipped' && hashFiles('data/state.json') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/_state
+          cp -r site /tmp/pub/site
+          cp data/state.json data/yc_cache.json data/boards.json data/board_probes.json /tmp/pub/_state/ 2>/dev/null || true
+          cd /tmp/pub && git init -q -b data && git config user.name radar-bot && git config user.email radar-bot@users.noreply.github.com
+          git add -A && git commit -q -m "radar $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" data
+      - name: Deploy site to Cloudflare Pages (Direct Upload)
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' && vars.CF_PAGES_PROJECT != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare secrets not set; skipping deploy"; exit 0
+          fi
+          npx -y wrangler@3 pages deploy site --project-name="$CF_PAGES_PROJECT" --branch=main --commit-dirty=true
+      - name: Upload site for GitHub Pages
+        if: ${{ !cancelled() && steps.pub.outcome == 'success' && vars.USE_GH_PAGES == 'true' }}
+        uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - name: Keep the schedule alive (once a day)
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 30 ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/radar.yml/enable"
+          fi
+  pages:
+    needs: run
+    if: ${{ !cancelled() && vars.USE_GH_PAGES == 'true' }}
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

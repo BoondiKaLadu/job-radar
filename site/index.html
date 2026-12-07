@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Radar — funded startups, fresher jobs, hackathons</title>
+<meta name="description" content="Freshly funded startups, fresher and intern tech jobs ranked by pay, YC startups, hackathons and hiring exams.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">📡</span> <b>Job Radar</b> <span id="updated" class="muted small"></span></div>
+  <nav id="tabs" role="tablist">
+    <button data-tab="jobs" class="active">Jobs</button>
+    <button data-tab="remote">Remote jobs</button>
+    <button data-tab="funding">Funded startups</button>
+    <button data-tab="yc">YC startups</button>
+    <button data-tab="events">Hackathons</button>
+    <button data-tab="exams">Hiring exams</button>
+    <button data-tab="companies">Companies &amp; pay</button>
+    <button data-tab="links">Daily hunt</button>
+    <button data-tab="tracker">Tracker <span id="trackCount" class="pill"></span></button>
+    <button data-tab="profile">Easy apply</button>
+    <button data-tab="status">Status</button>
+  </nav>
+</header>
+<main id="app">
+  <section id="loading" class="muted">Loading data…</section>
+</main>
+<footer class="muted small">
+  Data from public job-board APIs, news feeds, Unstop, Devpost, Hack Club, Codeforces and the community YC dataset (yc-oss).
+  Pay marked <i>est.</i> is an approximate band, not a quote. Check
+  <a href="https://www.levels.fyi/" target="_blank" rel="noopener">levels.fyi</a> /
+  <a href="https://www.ambitionbox.com/" target="_blank" rel="noopener">AmbitionBox</a> before deciding.
+  Your profile and tracker stay in this browser only.
+</footer>
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

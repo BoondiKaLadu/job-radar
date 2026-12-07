@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+config.yaml
+data/private/
+research/
+*.log
+data/state.json
+data/yc_cache.json
+data/boards.json
+data/board_probes.json
+site/data/
+.claude/
+prompts/
+.DS_Store

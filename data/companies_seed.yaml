@@ -1,0 +1,461 @@
+# Seed registry of employers to watch directly (beyond YC companies and newly funded startups,
+# which are discovered automatically). The probe script (tools/ats_probe.py) finds each
+# company's public job-board API; results land in data/companies.json.
+#
+# cat: india-unicorn | india-startup | india-saas | india-ai | india-deeptech | bigtech |
+#      global-product | quant | finance-mnc | remote-global | ai-lab | ai-startup |
+#      it-services | mass-recruiter | semis
+# tags: free-form hints used by filters (ai, fintech, consumer, devtools, ...)
+
+# ---------- Indian consumer, commerce and fintech (unicorns / large startups) ----------
+- {name: Flipkart, domain: flipkart.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Myntra, domain: myntra.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Paytm, domain: paytm.com, cat: india-unicorn, tags: [fintech]}
+- {name: CRED, domain: cred.club, cat: india-unicorn, tags: [fintech]}
+- {name: Razorpay, domain: razorpay.com, cat: india-unicorn, tags: [fintech]}
+- {name: Zepto, domain: zeptonow.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Swiggy, domain: swiggy.com, cat: india-unicorn, tags: [consumer]}
+- {name: Eternal (Zomato), domain: zomato.com, cat: india-unicorn, tags: [consumer]}
+- {name: Blinkit, domain: blinkit.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Meesho, domain: meesho.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: PhonePe, domain: phonepe.com, cat: india-unicorn, tags: [fintech]}
+- {name: Groww, domain: groww.in, cat: india-unicorn, tags: [fintech]}
+- {name: Zerodha, domain: zerodha.com, cat: india-unicorn, tags: [fintech]}
+- {name: slice, domain: sliceit.com, cat: india-unicorn, tags: [fintech]}
+- {name: Jupiter, domain: jupiter.money, cat: india-startup, tags: [fintech]}
+- {name: Navi, domain: navi.com, cat: india-unicorn, tags: [fintech]}
+- {name: Acko, domain: acko.com, cat: india-unicorn, tags: [fintech]}
+- {name: PolicyBazaar, domain: policybazaar.com, cat: india-unicorn, tags: [fintech]}
+- {name: Pine Labs, domain: pinelabs.com, cat: india-unicorn, tags: [fintech]}
+- {name: BharatPe, domain: bharatpe.com, cat: india-unicorn, tags: [fintech]}
+- {name: MobiKwik, domain: mobikwik.com, cat: india-startup, tags: [fintech]}
+- {name: Cashfree Payments, domain: cashfree.com, cat: india-startup, tags: [fintech]}
+- {name: Juspay, domain: juspay.in, cat: india-unicorn, tags: [fintech]}
+- {name: Zeta, domain: zeta.tech, cat: india-unicorn, tags: [fintech]}
+- {name: M2P Fintech, domain: m2pfintech.com, cat: india-startup, tags: [fintech]}
+- {name: Setu, domain: setu.co, cat: india-startup, tags: [fintech]}
+- {name: Khatabook, domain: khatabook.com, cat: india-startup, tags: [fintech]}
+- {name: Upstox, domain: upstox.com, cat: india-unicorn, tags: [fintech]}
+- {name: INDmoney, domain: indmoney.com, cat: india-startup, tags: [fintech]}
+- {name: Fi Money, domain: fi.money, cat: india-startup, tags: [fintech]}
+- {name: smallcase, domain: smallcase.com, cat: india-startup, tags: [fintech]}
+- {name: Jar, domain: myjar.app, cat: india-startup, tags: [fintech]}
+- {name: KreditBee, domain: kreditbee.in, cat: india-startup, tags: [fintech]}
+- {name: Fibe, domain: fibe.in, cat: india-startup, tags: [fintech]}
+- {name: PayU India, domain: payu.in, cat: india-unicorn, tags: [fintech]}
+- {name: Perfios, domain: perfios.com, cat: india-unicorn, tags: [fintech, saas]}
+- {name: Rupeek, domain: rupeek.com, cat: india-startup, tags: [fintech]}
+- {name: Open Financial, domain: open.money, cat: india-startup, tags: [fintech]}
+- {name: Simpl, domain: getsimpl.com, cat: india-startup, tags: [fintech]}
+- {name: CoinDCX, domain: coindcx.com, cat: india-unicorn, tags: [fintech, crypto]}
+- {name: CoinSwitch, domain: coinswitch.co, cat: india-unicorn, tags: [fintech, crypto]}
+- {name: Turtlemint, domain: turtlemint.com, cat: india-startup, tags: [fintech]}
+- {name: Digit Insurance, domain: godigit.com, cat: india-unicorn, tags: [fintech]}
+
+# ---------- Indian consumer, mobility, edtech, gaming, logistics ----------
+- {name: Dream Sports, domain: dreamsports.group, cat: india-unicorn, tags: [gaming]}
+- {name: Games24x7, domain: games24x7.com, cat: india-unicorn, tags: [gaming]}
+- {name: MPL, domain: mpl.live, cat: india-unicorn, tags: [gaming]}
+- {name: Zupee, domain: zupee.com, cat: india-startup, tags: [gaming]}
+- {name: WinZO, domain: winzogames.com, cat: india-startup, tags: [gaming]}
+- {name: Ola, domain: olacabs.com, cat: india-unicorn, tags: [mobility]}
+- {name: Ola Electric, domain: olaelectric.com, cat: india-unicorn, tags: [mobility, hardware]}
+- {name: Krutrim, domain: olakrutrim.com, cat: india-ai, tags: [ai, llm]}
+- {name: Nykaa, domain: nykaa.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Lenskart, domain: lenskart.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Urban Company, domain: urbancompany.com, cat: india-unicorn, tags: [consumer]}
+- {name: ShareChat, domain: sharechat.com, cat: india-unicorn, tags: [consumer, ai]}
+- {name: InMobi, domain: inmobi.com, cat: india-unicorn, tags: [adtech, ai]}
+- {name: Glance, domain: glance.com, cat: india-unicorn, tags: [consumer, ai]}
+- {name: Udaan, domain: udaan.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Zetwerk, domain: zetwerk.com, cat: india-unicorn, tags: [b2b]}
+- {name: OfBusiness, domain: ofbusiness.com, cat: india-unicorn, tags: [b2b]}
+- {name: Rapido, domain: rapido.bike, cat: india-unicorn, tags: [mobility]}
+- {name: Porter, domain: porter.in, cat: india-unicorn, tags: [logistics]}
+- {name: Delhivery, domain: delhivery.com, cat: india-unicorn, tags: [logistics]}
+- {name: Shiprocket, domain: shiprocket.in, cat: india-startup, tags: [logistics, saas]}
+- {name: Cars24, domain: cars24.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Spinny, domain: spinny.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: CarDekho, domain: cardekho.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: FirstCry, domain: firstcry.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: BigBasket, domain: bigbasket.com, cat: india-unicorn, tags: [ecommerce]}
+- {name: Licious, domain: licious.in, cat: india-unicorn, tags: [ecommerce]}
+- {name: PhysicsWallah, domain: pw.live, cat: india-unicorn, tags: [edtech]}
+- {name: upGrad, domain: upgrad.com, cat: india-unicorn, tags: [edtech]}
+- {name: Unacademy, domain: unacademy.com, cat: india-unicorn, tags: [edtech]}
+- {name: Scaler, domain: scaler.com, cat: india-startup, tags: [edtech]}
+- {name: Vedantu, domain: vedantu.com, cat: india-startup, tags: [edtech]}
+- {name: Classplus, domain: classplusapp.com, cat: india-startup, tags: [edtech, saas]}
+- {name: Leap Scholar, domain: leapscholar.com, cat: india-startup, tags: [edtech]}
+- {name: Ather Energy, domain: atherenergy.com, cat: india-unicorn, tags: [mobility, hardware]}
+- {name: Rebel Foods, domain: rebelfoods.com, cat: india-unicorn, tags: [consumer]}
+- {name: Pocket FM, domain: pocketfm.com, cat: india-unicorn, tags: [consumer, ai]}
+- {name: Kuku FM, domain: kukufm.com, cat: india-startup, tags: [consumer]}
+- {name: Apna, domain: apna.co, cat: india-unicorn, tags: [consumer]}
+- {name: ixigo, domain: ixigo.com, cat: india-unicorn, tags: [travel]}
+- {name: MakeMyTrip, domain: makemytrip.com, cat: india-unicorn, tags: [travel]}
+- {name: Info Edge, domain: infoedge.in, cat: india-unicorn, tags: [consumer]}
+- {name: Tata 1mg, domain: 1mg.com, cat: india-unicorn, tags: [health]}
+- {name: PharmEasy, domain: pharmeasy.in, cat: india-unicorn, tags: [health]}
+- {name: Practo, domain: practo.com, cat: india-startup, tags: [health]}
+- {name: Cult.fit, domain: cult.fit, cat: india-unicorn, tags: [health]}
+- {name: NoBroker, domain: nobroker.in, cat: india-unicorn, tags: [consumer]}
+- {name: Housing.com, domain: housing.com, cat: india-startup, tags: [consumer]}
+- {name: Ninjacart, domain: ninjacart.in, cat: india-startup, tags: [b2b]}
+- {name: DeHaat, domain: agrevolution.in, cat: india-startup, tags: [agritech]}
+- {name: Jumbotail, domain: jumbotail.com, cat: india-startup, tags: [b2b]}
+- {name: Snapdeal, domain: snapdeal.com, cat: india-startup, tags: [ecommerce]}
+
+# ---------- Indian SaaS, devtools, B2B ----------
+- {name: Postman, domain: postman.com, cat: india-saas, tags: [devtools]}
+- {name: BrowserStack, domain: browserstack.com, cat: india-saas, tags: [devtools]}
+- {name: Freshworks, domain: freshworks.com, cat: india-saas, tags: [saas]}
+- {name: Zoho, domain: zoho.com, cat: india-saas, tags: [saas]}
+- {name: Chargebee, domain: chargebee.com, cat: india-saas, tags: [saas, fintech]}
+- {name: Druva, domain: druva.com, cat: india-saas, tags: [saas, infra]}
+- {name: Hasura, domain: hasura.io, cat: india-saas, tags: [devtools]}
+- {name: Sprinklr, domain: sprinklr.com, cat: india-saas, tags: [saas, ai]}
+- {name: Darwinbox, domain: darwinbox.com, cat: india-saas, tags: [saas]}
+- {name: LeadSquared, domain: leadsquared.com, cat: india-saas, tags: [saas]}
+- {name: Whatfix, domain: whatfix.com, cat: india-saas, tags: [saas]}
+- {name: MindTickle, domain: mindtickle.com, cat: india-saas, tags: [saas]}
+- {name: Innovaccer, domain: innovaccer.com, cat: india-saas, tags: [saas, health, ai]}
+- {name: Icertis, domain: icertis.com, cat: india-saas, tags: [saas, ai]}
+- {name: HighRadius, domain: highradius.com, cat: india-saas, tags: [saas, fintech, ai]}
+- {name: Atlan, domain: atlan.com, cat: india-saas, tags: [saas, data]}
+- {name: Rocketlane, domain: rocketlane.com, cat: india-saas, tags: [saas]}
+- {name: Hevo Data, domain: hevodata.com, cat: india-saas, tags: [saas, data]}
+- {name: SpotDraft, domain: spotdraft.com, cat: india-saas, tags: [saas, ai]}
+- {name: Plivo, domain: plivo.com, cat: india-saas, tags: [devtools]}
+- {name: CleverTap, domain: clevertap.com, cat: india-saas, tags: [saas]}
+- {name: MoEngage, domain: moengage.com, cat: india-saas, tags: [saas]}
+- {name: WebEngage, domain: webengage.com, cat: india-saas, tags: [saas]}
+- {name: Netcore Cloud, domain: netcorecloud.com, cat: india-saas, tags: [saas]}
+- {name: Signzy, domain: signzy.com, cat: india-saas, tags: [fintech, ai]}
+- {name: IDfy, domain: idfy.com, cat: india-saas, tags: [fintech, ai]}
+- {name: Sprinto, domain: sprinto.com, cat: india-saas, tags: [saas, security]}
+- {name: Zluri, domain: zluri.com, cat: india-saas, tags: [saas]}
+- {name: Exotel, domain: exotel.com, cat: india-saas, tags: [saas]}
+- {name: Gupshup, domain: gupshup.io, cat: india-saas, tags: [saas, ai]}
+- {name: Haptik, domain: haptik.ai, cat: india-ai, tags: [ai]}
+- {name: Yellow.ai, domain: yellow.ai, cat: india-ai, tags: [ai]}
+- {name: Leena AI, domain: leena.ai, cat: india-ai, tags: [ai]}
+- {name: Uniphore, domain: uniphore.com, cat: india-ai, tags: [ai]}
+- {name: Observe.AI, domain: observe.ai, cat: india-ai, tags: [ai]}
+- {name: Capillary Technologies, domain: capillarytech.com, cat: india-saas, tags: [saas]}
+- {name: Zenoti, domain: zenoti.com, cat: india-saas, tags: [saas]}
+- {name: Amagi, domain: amagi.com, cat: india-saas, tags: [saas, media]}
+- {name: Kissflow, domain: kissflow.com, cat: india-saas, tags: [saas]}
+- {name: DevRev, domain: devrev.ai, cat: india-saas, tags: [saas, ai]}
+- {name: UnifyApps, domain: unifyapps.com, cat: india-saas, tags: [saas, ai]}
+- {name: Truecaller, domain: truecaller.com, cat: global-product, tags: [consumer]}
+- {name: Fyle, domain: fylehq.com, cat: india-saas, tags: [saas, fintech]}
+- {name: HackerRank, domain: hackerrank.com, cat: india-saas, tags: [devtools]}
+- {name: HackerEarth, domain: hackerearth.com, cat: india-saas, tags: [devtools]}
+- {name: Instamojo, domain: instamojo.com, cat: india-startup, tags: [fintech]}
+- {name: Kapture CX, domain: kapturecx.com, cat: india-saas, tags: [saas, ai]}
+- {name: Facilio, domain: facilio.com, cat: india-saas, tags: [saas]}
+- {name: Vymo, domain: getvymo.com, cat: india-saas, tags: [saas]}
+- {name: Lentra, domain: lentra.ai, cat: india-saas, tags: [fintech, ai]}
+- {name: Sahaj Software, domain: sahaj.ai, cat: india-saas, tags: [services, ai]}
+- {name: GreyOrange, domain: greyorange.com, cat: india-deeptech, tags: [robotics]}
+- {name: Appsmith, domain: appsmith.com, cat: india-saas, tags: [devtools, remote]}
+- {name: Uptiq, domain: uptiq.ai, cat: india-ai, tags: [ai, fintech]}
+
+# ---------- Indian AI and deep tech ----------
+- {name: Sarvam AI, domain: sarvam.ai, cat: india-ai, tags: [ai, llm]}
+- {name: Gnani.ai, domain: gnani.ai, cat: india-ai, tags: [ai, speech]}
+- {name: Smallest.ai, domain: smallest.ai, cat: india-ai, tags: [ai, speech]}
+- {name: Neysa, domain: neysa.ai, cat: india-ai, tags: [ai, infra]}
+- {name: CoRover, domain: corover.ai, cat: india-ai, tags: [ai]}
+- {name: Wadhwani AI, domain: wadhwaniai.org, cat: india-ai, tags: [ai, research]}
+- {name: Qure.ai, domain: qure.ai, cat: india-ai, tags: [ai, health]}
+- {name: SigTuple, domain: sigtuple.com, cat: india-ai, tags: [ai, health]}
+- {name: Niramai, domain: niramai.com, cat: india-ai, tags: [ai, health]}
+- {name: Fractal Analytics, domain: fractal.ai, cat: india-ai, tags: [ai, data]}
+- {name: Tredence, domain: tredence.com, cat: india-ai, tags: [ai, data]}
+- {name: Tiger Analytics, domain: tigeranalytics.com, cat: india-ai, tags: [ai, data]}
+- {name: Mu Sigma, domain: mu-sigma.com, cat: india-ai, tags: [data]}
+- {name: LatentView Analytics, domain: latentview.com, cat: india-ai, tags: [data]}
+- {name: Simplismart, domain: simplismart.ai, cat: india-ai, tags: [ai, infra]}
+- {name: Composio, domain: composio.dev, cat: india-ai, tags: [ai, devtools]}
+- {name: TrueFoundry, domain: truefoundry.com, cat: india-ai, tags: [ai, infra]}
+- {name: Portkey, domain: portkey.ai, cat: india-ai, tags: [ai, devtools]}
+- {name: Maxim AI, domain: getmaxim.ai, cat: india-ai, tags: [ai, devtools]}
+- {name: Lyzr, domain: lyzr.ai, cat: india-ai, tags: [ai]}
+- {name: Atomicwork, domain: atomicwork.com, cat: india-ai, tags: [ai, saas]}
+- {name: SuperAGI, domain: superagi.com, cat: india-ai, tags: [ai]}
+- {name: Bobble AI, domain: bobble.ai, cat: india-ai, tags: [ai, consumer]}
+- {name: Vue.ai, domain: vue.ai, cat: india-ai, tags: [ai]}
+- {name: Skit.ai, domain: skit.ai, cat: india-ai, tags: [ai, speech]}
+- {name: Avaamo, domain: avaamo.ai, cat: india-ai, tags: [ai]}
+- {name: Arya.ai, domain: arya.ai, cat: india-ai, tags: [ai, fintech]}
+- {name: Vidyo.ai, domain: vidyo.ai, cat: india-ai, tags: [ai, media]}
+- {name: Dubverse, domain: dubverse.ai, cat: india-ai, tags: [ai, speech]}
+- {name: KoiReader, domain: koireader.com, cat: india-ai, tags: [ai]}
+- {name: Cropin, domain: cropin.com, cat: india-ai, tags: [ai, agritech]}
+- {name: Giga ML, domain: gigaml.com, cat: india-ai, tags: [ai, llm]}
+- {name: Ema, domain: ema.co, cat: ai-startup, tags: [ai]}
+- {name: Murf AI, domain: murf.ai, cat: india-ai, tags: [ai, speech]}
+- {name: Wysa, domain: wysa.com, cat: india-ai, tags: [ai, health]}
+- {name: Rocket.new, domain: rocket.new, cat: india-ai, tags: [ai, devtools]}
+- {name: Emergent, domain: emergent.sh, cat: india-ai, tags: [ai, devtools]}
+- {name: InVideo, domain: invideo.io, cat: india-ai, tags: [ai, media]}
+- {name: Pixis, domain: pixis.ai, cat: india-ai, tags: [ai, adtech]}
+- {name: Mihup, domain: mihup.ai, cat: india-ai, tags: [ai, speech]}
+- {name: Nference, domain: nference.com, cat: india-ai, tags: [ai, health]}
+- {name: Ati Motors, domain: atimotors.com, cat: india-deeptech, tags: [robotics, ai]}
+- {name: CynLr, domain: cynlr.com, cat: india-deeptech, tags: [robotics, ai]}
+- {name: Agnikul Cosmos, domain: agnikul.in, cat: india-deeptech, tags: [space]}
+- {name: Skyroot Aerospace, domain: skyroot.in, cat: india-deeptech, tags: [space]}
+- {name: Pixxel, domain: pixxel.space, cat: india-deeptech, tags: [space, ai]}
+- {name: Digantara, domain: digantara.co.in, cat: india-deeptech, tags: [space]}
+- {name: Exponent Energy, domain: exponent.energy, cat: india-deeptech, tags: [hardware]}
+
+# ---------- Big tech and global product companies with India engineering ----------
+- {name: Google, domain: google.com, cat: bigtech, tags: [ai]}
+- {name: Microsoft, domain: microsoft.com, cat: bigtech, tags: [ai]}
+- {name: Amazon, domain: amazon.jobs, cat: bigtech, tags: [ai]}
+- {name: Apple, domain: apple.com, cat: bigtech}
+- {name: Meta, domain: metacareers.com, cat: bigtech, tags: [ai]}
+- {name: Atlassian, domain: atlassian.com, cat: global-product, tags: [saas]}
+- {name: Uber, domain: uber.com, cat: global-product}
+- {name: Rippling, domain: rippling.com, cat: global-product, tags: [saas]}
+- {name: Databricks, domain: databricks.com, cat: global-product, tags: [ai, data]}
+- {name: Snowflake, domain: snowflake.com, cat: global-product, tags: [data]}
+- {name: Stripe, domain: stripe.com, cat: global-product, tags: [fintech]}
+- {name: Coinbase, domain: coinbase.com, cat: global-product, tags: [crypto, remote]}
+- {name: Airbnb, domain: airbnb.com, cat: global-product}
+- {name: LinkedIn, domain: linkedin.com, cat: bigtech}
+- {name: Salesforce, domain: salesforce.com, cat: bigtech, tags: [saas, ai]}
+- {name: Adobe, domain: adobe.com, cat: bigtech, tags: [ai]}
+- {name: Intuit, domain: intuit.com, cat: global-product, tags: [fintech, ai]}
+- {name: Nutanix, domain: nutanix.com, cat: global-product, tags: [infra]}
+- {name: Rubrik, domain: rubrik.com, cat: global-product, tags: [infra, security]}
+- {name: Cohesity, domain: cohesity.com, cat: global-product, tags: [infra]}
+- {name: Confluent, domain: confluent.io, cat: global-product, tags: [data, infra]}
+- {name: MongoDB, domain: mongodb.com, cat: global-product, tags: [data]}
+- {name: Elastic, domain: elastic.co, cat: global-product, tags: [data, remote]}
+- {name: Twilio, domain: twilio.com, cat: global-product, tags: [devtools]}
+- {name: Okta, domain: okta.com, cat: global-product, tags: [security]}
+- {name: Zscaler, domain: zscaler.com, cat: global-product, tags: [security]}
+- {name: Palo Alto Networks, domain: paloaltonetworks.com, cat: global-product, tags: [security]}
+- {name: ServiceNow, domain: servicenow.com, cat: global-product, tags: [saas, ai]}
+- {name: Workday, domain: workday.com, cat: global-product, tags: [saas]}
+- {name: Autodesk, domain: autodesk.com, cat: global-product}
+- {name: Splunk, domain: splunk.com, cat: global-product, tags: [data, security]}
+- {name: Zendesk, domain: zendesk.com, cat: global-product, tags: [saas]}
+- {name: Walmart Global Tech, domain: walmart.com, cat: global-product, tags: [ecommerce]}
+- {name: Target, domain: target.com, cat: global-product, tags: [ecommerce]}
+- {name: "Lowe's", domain: lowes.com, cat: global-product, tags: [ecommerce]}
+- {name: Tesco Technology, domain: tesco.com, cat: global-product, tags: [ecommerce]}
+- {name: Rakuten, domain: rakuten.com, cat: global-product}
+- {name: Glean, domain: glean.com, cat: ai-startup, tags: [ai, saas]}
+- {name: Harness, domain: harness.io, cat: global-product, tags: [devtools]}
+- {name: Sumo Logic, domain: sumologic.com, cat: global-product, tags: [data]}
+- {name: ThoughtSpot, domain: thoughtspot.com, cat: global-product, tags: [data, ai]}
+- {name: Media.net, domain: media.net, cat: global-product, tags: [adtech]}
+- {name: Directi, domain: directi.com, cat: global-product}
+- {name: Agoda, domain: agoda.com, cat: global-product, tags: [travel]}
+- {name: Booking.com, domain: booking.com, cat: global-product, tags: [travel]}
+- {name: Expedia Group, domain: expediagroup.com, cat: global-product, tags: [travel]}
+- {name: Grab, domain: grab.com, cat: global-product}
+- {name: Moveworks, domain: moveworks.com, cat: ai-startup, tags: [ai]}
+- {name: Eightfold AI, domain: eightfold.ai, cat: ai-startup, tags: [ai, saas]}
+- {name: Fivetran, domain: fivetran.com, cat: global-product, tags: [data]}
+- {name: Thoughtworks, domain: thoughtworks.com, cat: global-product, tags: [services]}
+- {name: Samsung R&D India, domain: samsung.com, cat: bigtech}
+- {name: Dell Technologies, domain: dell.com, cat: bigtech}
+- {name: HP, domain: hp.com, cat: bigtech}
+- {name: Oracle, domain: oracle.com, cat: bigtech, tags: [infra]}
+- {name: SAP Labs India, domain: sap.com, cat: bigtech, tags: [saas]}
+- {name: IBM, domain: ibm.com, cat: bigtech, tags: [ai]}
+- {name: Cisco, domain: cisco.com, cat: bigtech, tags: [infra]}
+- {name: Arista Networks, domain: arista.com, cat: global-product, tags: [infra]}
+- {name: Juniper Networks, domain: juniper.net, cat: global-product, tags: [infra]}
+- {name: NetApp, domain: netapp.com, cat: global-product, tags: [infra]}
+- {name: Commvault, domain: commvault.com, cat: global-product, tags: [infra]}
+- {name: Ericsson, domain: ericsson.com, cat: global-product, tags: [telecom]}
+- {name: Nokia, domain: nokia.com, cat: global-product, tags: [telecom]}
+- {name: Siemens, domain: siemens.com, cat: global-product}
+- {name: Bosch, domain: bosch.com, cat: global-product}
+- {name: Mercedes-Benz R&D India, domain: mbrdi.co.in, cat: global-product, tags: [auto]}
+
+# ---------- Semiconductors and AI hardware ----------
+- {name: NVIDIA, domain: nvidia.com, cat: semis, tags: [ai]}
+- {name: Qualcomm, domain: qualcomm.com, cat: semis, tags: [ai]}
+- {name: AMD, domain: amd.com, cat: semis, tags: [ai]}
+- {name: Intel, domain: intel.com, cat: semis}
+- {name: Texas Instruments, domain: ti.com, cat: semis}
+- {name: Micron, domain: micron.com, cat: semis}
+- {name: Synopsys, domain: synopsys.com, cat: semis}
+- {name: Cadence, domain: cadence.com, cat: semis}
+- {name: Broadcom, domain: broadcom.com, cat: semis}
+- {name: Cerebras, domain: cerebras.ai, cat: semis, tags: [ai]}
+- {name: SambaNova, domain: sambanova.ai, cat: semis, tags: [ai]}
+
+# ---------- Quant / HFT and trading (very high fresher pay) ----------
+- {name: Tower Research Capital, domain: tower-research.com, cat: quant, tags: [quant]}
+- {name: Graviton Research Capital, domain: gravitontrading.com, cat: quant, tags: [quant]}
+- {name: Quadeye, domain: quadeye.com, cat: quant, tags: [quant]}
+- {name: AlphaGrep, domain: alphagrep.com, cat: quant, tags: [quant]}
+- {name: NK Securities Research, domain: nksecurities.com, cat: quant, tags: [quant]}
+- {name: D. E. Shaw India, domain: deshawindia.com, cat: quant, tags: [quant]}
+- {name: Arcesium, domain: arcesium.com, cat: quant, tags: [fintech]}
+- {name: Squarepoint Capital, domain: squarepoint-capital.com, cat: quant, tags: [quant]}
+- {name: Optiver, domain: optiver.com, cat: quant, tags: [quant]}
+- {name: IMC Trading, domain: imc.com, cat: quant, tags: [quant]}
+- {name: Jane Street, domain: janestreet.com, cat: quant, tags: [quant]}
+- {name: Citadel, domain: citadel.com, cat: quant, tags: [quant]}
+- {name: Citadel Securities, domain: citadelsecurities.com, cat: quant, tags: [quant]}
+- {name: Jump Trading, domain: jumptrading.com, cat: quant, tags: [quant]}
+- {name: Hudson River Trading, domain: hudsonrivertrading.com, cat: quant, tags: [quant]}
+- {name: Two Sigma, domain: twosigma.com, cat: quant, tags: [quant]}
+- {name: WorldQuant, domain: worldquant.com, cat: quant, tags: [quant]}
+- {name: Millennium, domain: mlp.com, cat: quant, tags: [quant]}
+- {name: Qube Research & Technologies, domain: qube-rt.com, cat: quant, tags: [quant]}
+- {name: Dolat Capital, domain: dolatcapital.com, cat: quant, tags: [quant]}
+- {name: Estee Advisors, domain: estee.in, cat: quant, tags: [quant]}
+- {name: iRage, domain: irage.in, cat: quant, tags: [quant]}
+- {name: Plutus Research, domain: plutusresearch.com, cat: quant, tags: [quant]}
+- {name: APT Portfolio, domain: aptportfolio.com, cat: quant, tags: [quant]}
+- {name: Trexquant, domain: trexquant.com, cat: quant, tags: [quant]}
+- {name: Akuna Capital, domain: akunacapital.com, cat: quant, tags: [quant]}
+- {name: Flow Traders, domain: flowtraders.com, cat: quant, tags: [quant]}
+- {name: Da Vinci Trading, domain: davincitrading.com, cat: quant, tags: [quant]}
+- {name: Maven Securities, domain: mavensecurities.com, cat: quant, tags: [quant]}
+- {name: Futures First, domain: futuresfirst.com, cat: quant, tags: [quant]}
+
+# ---------- Banks and payments multinationals with big India tech centres ----------
+- {name: Goldman Sachs, domain: goldmansachs.com, cat: finance-mnc, tags: [fintech]}
+- {name: JPMorgan Chase, domain: jpmorganchase.com, cat: finance-mnc, tags: [fintech]}
+- {name: Morgan Stanley, domain: morganstanley.com, cat: finance-mnc, tags: [fintech]}
+- {name: Nomura, domain: nomura.com, cat: finance-mnc, tags: [fintech]}
+- {name: Barclays, domain: barclays.com, cat: finance-mnc, tags: [fintech]}
+- {name: Deutsche Bank, domain: db.com, cat: finance-mnc, tags: [fintech]}
+- {name: Wells Fargo, domain: wellsfargo.com, cat: finance-mnc, tags: [fintech]}
+- {name: Citi, domain: citi.com, cat: finance-mnc, tags: [fintech]}
+- {name: UBS, domain: ubs.com, cat: finance-mnc, tags: [fintech]}
+- {name: BNY, domain: bny.com, cat: finance-mnc, tags: [fintech]}
+- {name: American Express, domain: americanexpress.com, cat: finance-mnc, tags: [fintech]}
+- {name: Visa, domain: visa.com, cat: finance-mnc, tags: [fintech]}
+- {name: Mastercard, domain: mastercard.com, cat: finance-mnc, tags: [fintech]}
+- {name: PayPal, domain: paypal.com, cat: finance-mnc, tags: [fintech]}
+
+# ---------- Global AI labs and AI startups ----------
+- {name: OpenAI, domain: openai.com, cat: ai-lab, tags: [ai, llm]}
+- {name: Anthropic, domain: anthropic.com, cat: ai-lab, tags: [ai, llm]}
+- {name: Google DeepMind, domain: deepmind.google, cat: ai-lab, tags: [ai, research]}
+- {name: Cohere, domain: cohere.com, cat: ai-lab, tags: [ai, llm]}
+- {name: Mistral AI, domain: mistral.ai, cat: ai-lab, tags: [ai, llm]}
+- {name: Perplexity, domain: perplexity.ai, cat: ai-startup, tags: [ai]}
+- {name: Hugging Face, domain: huggingface.co, cat: ai-startup, tags: [ai, remote]}
+- {name: Scale AI, domain: scale.com, cat: ai-startup, tags: [ai]}
+- {name: Anysphere (Cursor), domain: cursor.com, cat: ai-startup, tags: [ai, devtools]}
+- {name: Cognition, domain: cognition.ai, cat: ai-startup, tags: [ai, devtools]}
+- {name: Replit, domain: replit.com, cat: ai-startup, tags: [ai, devtools]}
+- {name: ElevenLabs, domain: elevenlabs.io, cat: ai-startup, tags: [ai, speech, remote]}
+- {name: Runway, domain: runwayml.com, cat: ai-startup, tags: [ai, media]}
+- {name: Character.AI, domain: character.ai, cat: ai-startup, tags: [ai]}
+- {name: Harvey, domain: harvey.ai, cat: ai-startup, tags: [ai]}
+- {name: Writer, domain: writer.com, cat: ai-startup, tags: [ai]}
+- {name: Typeface, domain: typeface.ai, cat: ai-startup, tags: [ai]}
+- {name: Sierra, domain: sierra.ai, cat: ai-startup, tags: [ai]}
+- {name: Decagon, domain: decagon.ai, cat: ai-startup, tags: [ai]}
+- {name: Modal, domain: modal.com, cat: ai-startup, tags: [ai, infra]}
+- {name: Together AI, domain: together.ai, cat: ai-startup, tags: [ai, infra]}
+- {name: Fireworks AI, domain: fireworks.ai, cat: ai-startup, tags: [ai, infra]}
+- {name: Groq, domain: groq.com, cat: ai-startup, tags: [ai, infra]}
+- {name: Pinecone, domain: pinecone.io, cat: ai-startup, tags: [ai, data]}
+- {name: Weaviate, domain: weaviate.io, cat: ai-startup, tags: [ai, data, remote]}
+- {name: Qdrant, domain: qdrant.tech, cat: ai-startup, tags: [ai, data, remote]}
+- {name: LangChain, domain: langchain.com, cat: ai-startup, tags: [ai, devtools]}
+- {name: LlamaIndex, domain: llamaindex.ai, cat: ai-startup, tags: [ai, devtools]}
+- {name: Vapi, domain: vapi.ai, cat: ai-startup, tags: [ai, speech]}
+- {name: Retell AI, domain: retellai.com, cat: ai-startup, tags: [ai, speech]}
+- {name: Lovable, domain: lovable.dev, cat: ai-startup, tags: [ai, devtools]}
+- {name: StackBlitz, domain: stackblitz.com, cat: ai-startup, tags: [ai, devtools]}
+- {name: Snorkel AI, domain: snorkel.ai, cat: ai-startup, tags: [ai, data]}
+- {name: Weights & Biases, domain: wandb.ai, cat: ai-startup, tags: [ai, devtools]}
+- {name: Anyscale, domain: anyscale.com, cat: ai-startup, tags: [ai, infra]}
+- {name: Baseten, domain: baseten.co, cat: ai-startup, tags: [ai, infra]}
+- {name: Replicate, domain: replicate.com, cat: ai-startup, tags: [ai, infra]}
+- {name: Hebbia, domain: hebbia.ai, cat: ai-startup, tags: [ai]}
+- {name: Ramp, domain: ramp.com, cat: global-product, tags: [fintech, ai]}
+- {name: Notion, domain: notion.so, cat: global-product, tags: [saas, ai]}
+
+# ---------- Remote-first and global companies that hire in India ----------
+- {name: GitLab, domain: gitlab.com, cat: remote-global, tags: [devtools, remote]}
+- {name: Automattic, domain: automattic.com, cat: remote-global, tags: [remote]}
+- {name: Canonical, domain: canonical.com, cat: remote-global, tags: [infra, remote]}
+- {name: Supabase, domain: supabase.com, cat: remote-global, tags: [devtools, remote]}
+- {name: PostHog, domain: posthog.com, cat: remote-global, tags: [devtools, remote]}
+- {name: Vercel, domain: vercel.com, cat: remote-global, tags: [devtools, remote]}
+- {name: Sourcegraph, domain: sourcegraph.com, cat: remote-global, tags: [devtools, ai, remote]}
+- {name: Deel, domain: deel.com, cat: remote-global, tags: [saas, remote]}
+- {name: Remote, domain: remote.com, cat: remote-global, tags: [saas, remote]}
+- {name: Zapier, domain: zapier.com, cat: remote-global, tags: [saas, remote]}
+- {name: Toptal, domain: toptal.com, cat: remote-global, tags: [remote]}
+- {name: Turing, domain: turing.com, cat: remote-global, tags: [ai, remote]}
+- {name: Andela, domain: andela.com, cat: remote-global, tags: [remote]}
+- {name: Mercor, domain: mercor.com, cat: remote-global, tags: [ai, remote]}
+- {name: Invisible Technologies, domain: invisible.co, cat: remote-global, tags: [ai, remote]}
+- {name: Labelbox, domain: labelbox.com, cat: remote-global, tags: [ai, remote]}
+- {name: Cloudflare, domain: cloudflare.com, cat: global-product, tags: [infra]}
+- {name: Wikimedia Foundation, domain: wikimediafoundation.org, cat: remote-global, tags: [remote]}
+- {name: Mozilla, domain: mozilla.org, cat: remote-global, tags: [remote]}
+- {name: DuckDuckGo, domain: duckduckgo.com, cat: remote-global, tags: [remote]}
+- {name: Grafana Labs, domain: grafana.com, cat: remote-global, tags: [devtools, remote]}
+- {name: Docker, domain: docker.com, cat: remote-global, tags: [devtools, remote]}
+- {name: HashiCorp, domain: hashicorp.com, cat: global-product, tags: [devtools]}
+- {name: Kong, domain: konghq.com, cat: global-product, tags: [devtools]}
+- {name: Polygon Labs, domain: polygon.technology, cat: remote-global, tags: [crypto, remote]}
+- {name: 1Password, domain: 1password.com, cat: remote-global, tags: [security, remote]}
+- {name: Doist, domain: doist.com, cat: remote-global, tags: [remote]}
+- {name: Buffer, domain: buffer.com, cat: remote-global, tags: [remote]}
+- {name: Ghost, domain: ghost.org, cat: remote-global, tags: [remote]}
+- {name: Sentry, domain: sentry.io, cat: global-product, tags: [devtools]}
+- {name: Airbyte, domain: airbyte.com, cat: remote-global, tags: [data, remote]}
+- {name: dbt Labs, domain: getdbt.com, cat: remote-global, tags: [data, remote]}
+
+# ---------- IT services and mass recruiters (lower pay, very high fresher volume) ----------
+- {name: TCS, domain: tcs.com, cat: it-services}
+- {name: Infosys, domain: infosys.com, cat: it-services}
+- {name: Wipro, domain: wipro.com, cat: it-services}
+- {name: HCLTech, domain: hcltech.com, cat: it-services}
+- {name: Tech Mahindra, domain: techmahindra.com, cat: it-services}
+- {name: Cognizant, domain: cognizant.com, cat: it-services}
+- {name: Accenture, domain: accenture.com, cat: it-services}
+- {name: Capgemini, domain: capgemini.com, cat: it-services}
+- {name: LTIMindtree, domain: ltimindtree.com, cat: it-services}
+- {name: Deloitte, domain: deloitte.com, cat: it-services}
+- {name: PwC India, domain: pwc.in, cat: it-services}
+- {name: EY, domain: ey.com, cat: it-services}
+- {name: KPMG, domain: kpmg.com, cat: it-services}
+- {name: Mphasis, domain: mphasis.com, cat: it-services}
+- {name: Persistent Systems, domain: persistent.com, cat: it-services}
+- {name: Coforge, domain: coforge.com, cat: it-services}
+- {name: Hexaware, domain: hexaware.com, cat: it-services}
+- {name: Zensar, domain: zensar.com, cat: it-services}
+- {name: Birlasoft, domain: birlasoft.com, cat: it-services}
+- {name: Cyient, domain: cyient.com, cat: it-services}
+- {name: L&T Technology Services, domain: ltts.com, cat: it-services}
+- {name: KPIT Technologies, domain: kpit.com, cat: it-services, tags: [auto]}
+- {name: Tata Elxsi, domain: tataelxsi.com, cat: it-services}
+- {name: Happiest Minds, domain: happiestminds.com, cat: it-services}
+- {name: Sonata Software, domain: sonata-software.com, cat: it-services}
+- {name: NTT DATA, domain: nttdata.com, cat: it-services}
+- {name: DXC Technology, domain: dxc.com, cat: it-services}
+- {name: Virtusa, domain: virtusa.com, cat: it-services}
+- {name: UST, domain: ust.com, cat: it-services}
+- {name: EPAM Systems, domain: epam.com, cat: it-services}
+- {name: Nagarro, domain: nagarro.com, cat: it-services, tags: [remote]}
+- {name: Publicis Sapient, domain: publicissapient.com, cat: it-services}
+- {name: Sasken, domain: sasken.com, cat: it-services}
+- {name: Reliance Jio, domain: jio.com, cat: mass-recruiter, tags: [telecom]}
+- {name: Reliance Industries, domain: ril.com, cat: mass-recruiter}
+- {name: Tata Digital, domain: tatadigital.com, cat: mass-recruiter, tags: [ecommerce]}
+- {name: Bharti Airtel, domain: airtel.in, cat: mass-recruiter, tags: [telecom]}
+- {name: HDFC Bank, domain: hdfcbank.com, cat: mass-recruiter, tags: [fintech]}
+- {name: ICICI Bank, domain: icicibank.com, cat: mass-recruiter, tags: [fintech]}
+- {name: Bajaj Finserv, domain: bajajfinserv.in, cat: mass-recruiter, tags: [fintech]}

@@ -1,0 +1,2083 @@
+# Recurring hiring exams and job-linked hackathons that don't have a clean public API.
+# Dates move every year, so nothing here states an exact date: `typical_window` is a rough guide
+# and every entry links to the official page (or a search on the platform that hosts it).
+# Status "expected" = recurring, check the page. Edit freely: the site reloads this each run.
+
+# ------------------------------------------------------------------ hiring exams (India)
+- kind: exam
+  name: TCS National Qualifier Test (NQT) — Ninja / Digital / Prime
+  url: https://www.tcs.com/careers/india
+  organizer: TCS
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  package_lpa: "Ninja ~3.4–4 · Digital ~7 · Prime ~9–11.5 (approx.)"
+  priority: P1
+  priority_reason: Direct hiring exam; your score decides Ninja / Digital / Prime track
+  graduate_ok: "yes"
+  extra: {typical_window: "Several drives a year; off-campus registration via TCS NextStep / iON"}
+
+- kind: exam
+  name: TCS CodeVita (global coding contest)
+  url: https://codevita.tcsapps.com/
+  organizer: TCS
+  organizer_type: mass-recruiter
+  region: global
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  package_lpa: "Top performers get Digital/Prime interviews (approx. 7–11.5)"
+  priority: P1
+  priority_reason: Strong CodeVita ranks get TCS Digital/Prime interview calls
+  extra: {typical_window: "Registration usually opens mid-year; rounds run over the following months"}
+
+- kind: exam
+  name: Infosys HackWithInfy
+  url: https://www.infosys.com/careers/hackwithinfy.html
+  organizer: Infosys
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  package_lpa: "Specialist / Power Programmer ~9.5–21 (approx.)"
+  priority: P1
+  priority_reason: Finalists get pre-placement interviews for Infosys's high-pay SP / DSE roles
+  graduate_ok: depends
+  extra: {typical_window: "Usually for the upcoming graduating batch; check eligibility year"}
+
+- kind: exam
+  name: Infosys off-campus hiring (Systems Engineer / Digital Specialist Engineer / Specialist Programmer)
+  url: https://www.infosys.com/careers/
+  organizer: Infosys
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  package_lpa: "SE ~3.6–4 · DSE ~6–6.5 · SP ~9.5+ (approx.)"
+  priority: P1
+  priority_reason: Off-campus fresher drive
+  graduate_ok: "yes"
+
+- kind: exam
+  name: Wipro Elite National Talent Hunt (NTH) / Turbo
+  url: https://careers.wipro.com/
+  organizer: Wipro
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  package_lpa: "Elite ~3.5–4 · Turbo ~6–6.5 (approx.)"
+  priority: P1
+  priority_reason: Direct fresher hiring exam
+  graduate_ok: depends
+
+- kind: exam
+  name: Cognizant GenC / GenC Next / GenC Pro
+  url: https://careers.cognizant.com/
+  organizer: Cognizant
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  package_lpa: "GenC ~4–4.5 · Pro ~5–6 · Next ~6.75–7 (approx.)"
+  priority: P1
+  priority_reason: Direct fresher hiring
+  graduate_ok: depends
+
+- kind: exam
+  name: Accenture Associate Software Engineer / Advanced ASE
+  url: https://www.accenture.com/in-en/careers
+  organizer: Accenture
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  package_lpa: "ASE ~4.5 · Advanced ASE ~6.5–7 (approx.)"
+  priority: P1
+  priority_reason: Direct fresher hiring
+  graduate_ok: "yes"
+
+- kind: exam
+  name: Capgemini Analyst / Senior Analyst (Excellencer)
+  url: https://www.capgemini.com/in-en/careers/
+  organizer: Capgemini
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  package_lpa: "Analyst ~4–4.25 · Senior Analyst ~7–7.5 (approx.)"
+  priority: P1
+  priority_reason: Direct fresher hiring
+  graduate_ok: depends
+
+- kind: exam
+  name: HCLTech fresher hiring
+  url: https://www.hcltech.com/careers
+  organizer: HCLTech
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Direct fresher hiring
+  graduate_ok: depends
+
+- kind: exam
+  name: Tech Mahindra fresher hiring
+  url: https://careers.techmahindra.com/
+  organizer: Tech Mahindra
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Direct fresher hiring
+  graduate_ok: depends
+
+- kind: exam
+  name: LTIMindtree fresher hiring
+  url: https://www.ltimindtree.com/careers/
+  organizer: LTIMindtree
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Direct fresher hiring
+  graduate_ok: depends
+
+- kind: exam
+  name: Reliance Jio — Graduate Engineer Trainee / fresher roles
+  url: https://careers.jio.com/
+  organizer: Reliance Jio
+  organizer_type: mass-recruiter
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Fresher hiring at Jio Platforms
+  graduate_ok: "yes"
+
+# ----------------------------------------------- job-linked hackathons / hiring challenges
+- kind: hackathon
+  name: Flipkart GRiD (engineering challenge)
+  url: https://unstop.com/hackathons?search=flipkart%20grid
+  organizer: Flipkart
+  organizer_type: indian-unicorn
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer-or-PPI
+  priority: P1
+  priority_reason: Winners and top teams have received PPIs / interviews at Flipkart
+  extra: {typical_window: "Usually mid-year, hosted on Unstop; check eligible graduation years", link_note: "opens a search on Unstop"}
+
+- kind: hackathon
+  name: Amazon ML Challenge
+  url: https://unstop.com/hackathons?search=amazon%20ml%20challenge
+  organizer: Amazon
+  organizer_type: big-tech
+  category: ai-ml
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: AI/ML challenge by Amazon; top teams have been offered interviews / internships
+  extra: {typical_window: "Usually Sep–Oct", link_note: "opens a search on Unstop"}
+
+- kind: hackathon
+  name: Myntra HackerRamp (WeForShe)
+  url: https://unstop.com/hackathons?search=myntra%20hackerramp
+  organizer: Myntra
+  organizer_type: indian-unicorn
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer-or-PPI
+  priority: P1
+  priority_reason: Winners have received PPIs / internships (women-only edition)
+  extra: {typical_window: "Usually mid-year", link_note: "opens a search on Unstop"}
+
+- kind: hackathon
+  name: J.P. Morgan Code for Good
+  url: https://careers.jpmorgan.com/global/en/students/programs/code-for-good
+  organizer: JPMorgan Chase
+  organizer_type: bank
+  category: dev
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Used as a recruiting pipeline into JPMC software roles
+  graduate_ok: depends
+
+- kind: hackathon
+  name: Smart India Hackathon (SIH)
+  url: https://sih.gov.in/
+  organizer: Government of India (MoE)
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: National-scale; winners are noticed by recruiters and startups
+  extra: {typical_window: "Internal rounds ~Sep, grand finale ~Dec"}
+
+- kind: hackathon
+  name: Microsoft Imagine Cup
+  url: https://imaginecup.microsoft.com/
+  organizer: Microsoft
+  organizer_type: big-tech
+  category: ai-ml
+  region: global
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Microsoft's global AI startup competition
+  graduate_ok: depends
+
+- kind: contest
+  name: Meta Hacker Cup
+  url: https://www.facebook.com/codingcompetitions/hacker-cup
+  organizer: Meta
+  organizer_type: big-tech
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Strong ranks are noticed by Meta and other recruiters
+  extra: {typical_window: "Usually Aug–Oct"}
+
+- kind: hackathon
+  name: Kaggle competitions (Google-run, many AI/ML)
+  url: https://www.kaggle.com/competitions
+  organizer: Kaggle (Google)
+  organizer_type: big-tech
+  category: ai-ml
+  region: global
+  mode: online
+  status: open
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Medals / Kaggle rank are a strong ML signal for recruiters
+  extra: {note: "Always running; pick ones with a 'Featured' or 'Research' tag"}
+
+- kind: hackathon
+  name: lablab.ai AI hackathons (often OpenAI / Anthropic / Google / Mistral sponsored)
+  url: https://lablab.ai/event
+  organizer: lablab.ai
+  organizer_type: platform
+  category: ai-ml
+  region: global
+  mode: online
+  status: open
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Online AI hackathons sponsored by AI labs; small fields, very winnable
+  extra: {note: "New events every few weeks"}
+
+- kind: hackathon
+  name: MLH hackathons (global season)
+  url: https://mlh.io/
+  organizer: Major League Hacking
+  organizer_type: platform
+  category: dev
+  region: global
+  mode: hybrid
+  status: open
+  priority: P3
+  priority_reason: Large listing of student hackathons, many online
+  extra: {note: "Listing page"}
+
+- kind: hackathon
+  name: "Devfolio hackathons (India — ETHIndia, HackThisFall, etc.)"
+  url: https://devfolio.co/hackathons
+  organizer: Devfolio
+  organizer_type: platform
+  category: dev
+  region: india
+  mode: hybrid
+  status: open
+  priority: P3
+  priority_reason: Biggest Indian hackathon listing; many sponsor prizes from startups that hire
+  extra: {note: "Listing page"}
+
+# ------------------------------------------- more exams & hiring challenges (added)
+- kind: exam
+  name: eLitmus pH Test (used by 100s of product startups)
+  url: https://www.elitmus.com/
+  organizer: eLitmus
+  organizer_type: platform
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: One test score is reused by many startups/product companies for fresher hiring
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Tests run most months; score valid ~2 years
+- kind: exam
+  name: AMCAT (Aspiring Minds / SHL) employability test
+  url: https://www.myamcat.com/
+  organizer: SHL AMCAT
+  organizer_type: platform
+  region: india
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Score shared with hiring partners; many mass + mid-size recruiters
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Test slots year-round
+- kind: exam
+  name: Zoho off-campus hiring (Software Developer)
+  url: https://www.zoho.com/careers/
+  organizer: Zoho
+  organizer_type: indian-product
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Product company that hires freshers off-campus via its own written + coding rounds
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling drives through the year
+- kind: exam
+  name: Deloitte USI fresher / National Level Assessment
+  url: https://www.deloitte.com/in/en/careers.html
+  organizer: Deloitte USI
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Off-campus fresher hiring test for Analyst/Engineer roles
+  graduate_ok: 'yes'
+  package_lpa: ~4–7.6 (approx.)
+  extra:
+    typical_window: Usually Jul–Dec drives
+- kind: exam
+  name: IBM India fresher hiring (Associate Developer)
+  url: https://www.ibm.com/in-en/careers
+  organizer: IBM
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Cognitive + coding assessment for associate roles
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling
+- kind: exam
+  name: Persistent Systems fresher drives
+  url: https://careers.persistent.com/
+  organizer: Mid-tier IT
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Mass fresher drives; Persistent has higher-paying product tracks
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Several drives a year
+- kind: exam
+  name: Mphasis / Hexaware fresher drives
+  url: https://www.google.com/search?q=Hexaware+Mphasis+fresher+off+campus+drive
+  organizer: Mid-tier IT
+  organizer_type: mass-recruiter
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Mass fresher drives at mid-tier IT services firms
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Several drives a year
+    link_note: opens a web search for the current edition
+- kind: exam
+  name: ISRO Scientist/Engineer 'SC' (Computer Science)
+  url: https://www.isro.gov.in/Careers.html
+  organizer: ISRO
+  organizer_type: gov
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Central government scientist post; CS stream recruited by written test + interview
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Irregular; watch careers page
+- kind: exam
+  name: BARC OCES / DGFS (Computer Science)
+  url: https://www.barc.gov.in/careers/
+  organizer: BARC / DAE
+  organizer_type: gov
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Paid training then Scientific Officer post; CS discipline included
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications usually early in the year
+- kind: exam
+  name: NIELIT – NIC Scientist-B / Scientific Technical Assistant
+  url: https://www.nielit.gov.in/recruitment
+  organizer: NIC / MeitY
+  organizer_type: gov
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Central govt IT posts for CS graduates
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Irregular
+- kind: exam
+  name: IBPS SO – IT Officer (Scale I)
+  url: https://www.ibps.in/
+  organizer: IBPS
+  organizer_type: gov
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Bank IT officer posts via prelims + mains + interview
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually notified Aug, exam Nov–Jan
+- kind: exam
+  name: C-DAC Project Engineer / CCAT (PG-DAC → placements)
+  url: https://www.cdac.in/index.aspx?id=current_jobs
+  organizer: C-DAC
+  organizer_type: gov
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Project engineer hiring and PG-Diploma with placement support
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling
+- kind: hackathon
+  name: Amazon HackOn
+  url: https://unstop.com/hackathons?search=amazon+hackon
+  organizer: Amazon
+  organizer_type: big-tech
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Top teams have received interview opportunities / internships at Amazon
+  graduate_ok: 'no'
+  category: dev
+  extra:
+    note: 'Open only to currently enrolled students (usually pre-final year); not for graduates'
+    typical_window: Usually mid-year
+    link_note: opens a search on Unstop
+- kind: hackathon
+  name: Google Girl Hackathon (women)
+  url: https://buildyourfuture.withgoogle.com/programs/girl-hackathon
+  organizer: Google
+  organizer_type: big-tech
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Winners have been considered for Google internships / roles
+  graduate_ok: 'no'
+  category: dev
+  extra:
+    note: 'Open only to currently enrolled students (usually pre-final year); not for graduates'
+    typical_window: Usually early in the year
+- kind: hackathon
+  name: Google Solution Challenge (GDG on Campus)
+  url: https://developers.google.com/community/gdsc-solution-challenge
+  organizer: Google
+  organizer_type: big-tech
+  region: global
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Google-run global student challenge with AI tracks
+  graduate_ok: 'no'
+  category: ai-ml
+  extra:
+    note: 'Open only to currently enrolled students (usually pre-final year); not for graduates'
+    typical_window: Usually Jan–Mar
+- kind: hackathon
+  name: Walmart Sparkathon / CodeHers
+  url: https://www.google.com/search?q=Walmart+Global+Tech+India+Sparkathon+CodeHers
+  organizer: Walmart Global Tech
+  organizer_type: big-tech
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer-or-PPI
+  priority: P1
+  priority_reason: Top performers have received internship/PPI offers at Walmart Global Tech India
+  graduate_ok: 'no'
+  category: dev
+  extra:
+    note: 'Open only to currently enrolled students (usually pre-final year); not for graduates'
+    typical_window: Usually mid-year
+    link_note: opens a web search for the current edition
+- kind: hackathon
+  name: Adobe GenSolve / Adobe India Hackathon
+  url: https://unstop.com/hackathons?search=adobe
+  organizer: Adobe
+  organizer_type: big-tech
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Adobe's India hiring challenge; strong ranks lead to interviews
+  graduate_ok: 'no'
+  category: ai-ml
+  extra:
+    note: 'Open to enrolled engineering students of specific graduating batches; check the batch for the current edition'
+    typical_window: Usually mid-year
+    link_note: opens a search on Unstop
+- kind: hackathon
+  name: American Express Makeathon
+  url: https://www.google.com/search?q=American+Express+Makeathon+HackerEarth
+  organizer: American Express
+  organizer_type: bank
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer-or-PPI
+  priority: P1
+  priority_reason: Winners have received internship / PPI opportunities
+  graduate_ok: 'yes'
+  category: dev
+  extra:
+    typical_window: Usually mid-year
+    link_note: opens a web search for the current edition
+- kind: hackathon
+  name: Barclays Hack-O-Hire
+  url: https://www.google.com/search?q=Barclays+Hack-O-Hire
+  organizer: Barclays
+  organizer_type: bank
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer-or-PPI
+  priority: P1
+  priority_reason: '''Hire'' is in the name: top teams get interview / offer opportunities'
+  graduate_ok: 'no'
+  category: dev
+  extra:
+    note: 'Open only to currently enrolled students (usually pre-final year); not for graduates'
+    typical_window: Usually early in the year
+    link_note: opens a web search for the current edition
+- kind: hackathon
+  name: Uber HackTag
+  url: https://www.google.com/search?q=Uber+HackTag+hackathon
+  organizer: Uber
+  organizer_type: big-tech
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Uber India hiring hackathon; top performers interviewed
+  graduate_ok: 'no'
+  category: dev
+  extra:
+    note: 'Open only to currently enrolled students (usually pre-final year); not for graduates'
+    typical_window: Varies by year
+    link_note: opens a web search for the current edition
+- kind: hackathon
+  name: Meesho DICE challenge
+  url: https://unstop.com/hackathons?search=meesho
+  organizer: Meesho
+  organizer_type: indian-unicorn
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Meesho data-science/engineering hiring challenge
+  graduate_ok: 'yes'
+  category: ai-ml
+  extra:
+    typical_window: Varies
+    link_note: opens a search on Unstop
+- kind: hackathon
+  name: Goldman Sachs India hackathon / engineering challenge
+  url: https://www.google.com/search?q=Goldman+Sachs+India+hackathon+students
+  organizer: Goldman Sachs
+  organizer_type: bank
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: High-paying engineering roles; challenge leads to interviews
+  graduate_ok: 'yes'
+  category: dev
+  extra:
+    typical_window: Varies
+    link_note: opens a web search for the current edition
+- kind: hackathon
+  name: D. E. Shaw Ascend Educare (women)
+  url: https://www.deshaw.com/careers/ascend-educare
+  organizer: D. E. Shaw India
+  organizer_type: quant
+  region: india
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Mentorship + hiring path into one of India's best-paying firms
+  graduate_ok: 'no'
+  category: dev
+  extra:
+    note: 'Open only to currently enrolled students (usually pre-final year); not for graduates'
+    typical_window: Usually early in the year
+- kind: hackathon
+  name: Shell.ai Hackathon for Sustainable & Affordable Energy
+  url: https://www.google.com/search?q=Shell.ai+Hackathon
+  organizer: Shell
+  organizer_type: big-tech
+  region: global
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Global AI hackathon run by Shell with cash prizes
+  graduate_ok: 'yes'
+  category: ai-ml
+  extra:
+    typical_window: Usually mid-year
+    link_note: opens a web search for the current edition
+- kind: hackathon
+  name: Unstop hiring challenges (live list)
+  url: https://unstop.com/hiring-challenges
+  organizer: Unstop
+  organizer_type: platform
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Companies post direct hiring challenges here; filter by eligibility year
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Continuous
+- kind: hackathon
+  name: HackerEarth hiring challenges (live list)
+  url: https://www.hackerearth.com/challenges/hiring/
+  organizer: HackerEarth
+  organizer_type: platform
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Company-run hiring challenges with direct interview calls
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Continuous
+- kind: contest
+  name: IMC Prosperity (algorithmic trading challenge)
+  url: https://prosperity.imc.com/
+  organizer: IMC Trading
+  organizer_type: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Quant firm's global trading challenge; strong finishers get recruiter contact
+  graduate_ok: 'yes'
+  category: ai-ml
+  extra:
+    typical_window: Usually spring
+- kind: contest
+  name: Citadel / Correlation One datathons
+  url: https://www.google.com/search?q=Citadel+datathon+Correlation+One
+  organizer: Citadel
+  organizer_type: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Datathons used for recruiting by one of the highest-paying firms
+  graduate_ok: 'yes'
+  category: ai-ml
+  extra:
+    typical_window: Several per year
+    link_note: opens a web search for the current edition
+- kind: contest
+  name: Jane Street programs & puzzles (INSIGHT, puzzles)
+  url: https://www.janestreet.com/join-jane-street/programs-and-events/
+  organizer: Jane Street
+  organizer_type: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Student programs feed internships at a top-paying firm
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Varies
+- kind: contest
+  name: ICPC (regionals → world finals)
+  url: https://icpc.global/
+  organizer: ICPC
+  organizer_type: platform
+  region: global
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: Top ICPC ranks are heavily recruited by quant firms and big tech
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Regionals Oct–Dec
+- kind: contest
+  name: Codeforces / CodeChef rated contests (resume signal)
+  url: https://www.codechef.com/contests
+  organizer: CodeChef
+  organizer_type: platform
+  region: india
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P3
+  priority_reason: High ratings get shortlisted by Indian product companies and quant firms
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Weekly
+
+
+# ------------------------------------------------------------------ added 2026-12-06: PSU/defence/space/government, big-tech, AI-lab, quant, open-source programmes
+- kind: exam
+  name: NTPC Executive Trainee (Engineering) through GATE
+  url: https://careers.ntpc.co.in/recruitment/
+  organizer: NTPC
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: PSU engineer-trainee hiring on GATE score; no experience needed
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications usually open soon after GATE results (~Mar-Apr)
+- kind: exam
+  name: Power Grid (PGCIL) Engineer Trainee through GATE
+  url: https://www.powergrid.in/en/job-opportunities
+  organizer: PGCIL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Central PSU engineer-trainee hiring on GATE score; fresh graduates eligible
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Notification typically Feb-Apr after GATE; check portal
+- kind: exam
+  name: ONGC Graduate Trainee through GATE (Geoscience / Engineering / IT)
+  url: https://ongcindia.com/web/eng/career
+  organizer: ONGC
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Largest Indian E&P PSU; GATE-based graduate-trainee intake
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Apr-May after GATE results
+- kind: exam
+  name: IOCL Engineer / Officer recruitment through GATE
+  url: https://iocl.com/latest-job-opening
+  organizer: IOCL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Navratna PSU hires graduate engineers via GATE score
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Mar-May
+- kind: exam
+  name: GAIL Executive Trainee through GATE (incl. Computer / IT)
+  url: https://gailonline.com/
+  organizer: GAIL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: PSU executive-trainee hiring on GATE score
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Mar-Apr
+- kind: exam
+  name: BHEL Engineer Trainee / Executive Trainee
+  url: https://careers.bhel.in/
+  organizer: BHEL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: PSU engineer-trainee hiring (GATE score or own CBT depending on cycle)
+  graduate_ok: 'yes'
+  extra:
+    typical_window: 'Cycles vary: check portal each quarter'
+- kind: exam
+  name: HPCL Engineer / Officer recruitment through GATE
+  url: https://www.hindustanpetroleum.com/job-openings
+  organizer: HPCL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Oil PSU hires graduate engineers on GATE score
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Mar-May
+- kind: exam
+  name: BPCL Graduate Engineer / Trainee recruitment
+  url: https://www.bharatpetroleum.in/careers/current-openings/
+  organizer: BPCL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Oil PSU graduate-trainee hiring
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Mar-Jun
+- kind: exam
+  name: Coal India Management Trainee (System / Electronics) through GATE
+  url: https://www.google.com/search?q=Coal+India+Management+Trainee+GATE+recruitment+notification
+  organizer: Coal India
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Maharatna PSU hires management trainees on GATE score
+  graduate_ok: 'yes'
+  extra:
+    typical_window: 'Cycles vary: check portal'
+    link_note: 'Search link: official page is coalindia.in (site returned HTTP 504 during checks)'
+- kind: exam
+  name: SAIL Management Trainee (Technical) through GATE
+  url: https://sailcareers.com/
+  organizer: SAIL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Steel PSU hires management trainees on GATE score
+  graduate_ok: 'yes'
+  extra:
+    typical_window: 'Cycles vary: check portal'
+- kind: exam
+  name: NHPC Trainee Engineer / Trainee Officer
+  url: https://www.nhpcindia.com/
+  organizer: NHPC
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Hydropower PSU trainee-engineer recruitment
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Notifications ad hoc; GATE-based cycles
+- kind: exam
+  name: BEL Probationary Engineer / Trainee Engineer (Computer Science / Electronics)
+  url: https://bel-india.in/
+  organizer: BEL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Defence PSU hires freshers as probationary engineers (CS roles most cycles)
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Multiple cycles a year
+- kind: exam
+  name: HAL Management Trainee / Design Trainee
+  url: https://hal-india.co.in/Career/M__1000
+  organizer: HAL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Aerospace-defence PSU fresher trainee hiring
+  graduate_ok: 'yes'
+  extra:
+    typical_window: 'Cycles vary: check careers page'
+- kind: exam
+  name: ECIL Graduate Engineer Trainee / Technical Officer
+  url: https://www.ecil.co.in/
+  organizer: ECIL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: 'Atomic-energy electronics PSU: fresher recruitment via test and interview'
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Ad hoc notifications through the year
+- kind: exam
+  name: NPCIL Executive Trainee through GATE
+  url: https://npcilcareers.co.in/
+  organizer: NPCIL
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Nuclear power PSU hires executive trainees on GATE score
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Q1-Q2 after GATE
+- kind: exam
+  name: DRDO RAC Scientist B (computer science / electronics)
+  url: https://rac.gov.in/
+  organizer: DRDO RAC
+  organizer_type: gov
+  category: ai-ml
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Defence R&D scientist posts via GATE / own exam; strong research career
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Notices roughly yearly; check rac.gov.in
+- kind: exam
+  name: DRDO CEPTAM (Senior Technical Assistant-B and other tech posts)
+  url: https://www.drdo.gov.in/
+  organizer: DRDO
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Government tech assistant tier; graduates eligible for STA-B
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Notifications about once a year
+- kind: exam
+  name: UPSC Engineering Services Examination (ESE / IES)
+  url: https://upsc.gov.in/examinations
+  organizer: UPSC
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Central government engineering services; mostly core branches, some tech cadres
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Notification ~Sep-Oct, prelims ~Feb
+- kind: exam
+  name: 'RBI Grade B (DR: General / DSIM)'
+  url: https://opportunities.rbi.org.in/Scripts/Vacancies.aspx
+  organizer: RBI
+  organizer_type: bank
+  category: general
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Regulator officer cadre; DSIM stream suits data/ML graduates
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Jun-Aug
+- kind: exam
+  name: SEBI Officer Grade A (Assistant Manager) - IT stream
+  url: https://www.sebi.gov.in/
+  organizer: SEBI
+  organizer_type: bank
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Securities regulator officer cadre with an IT stream
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Jan-Mar
+- kind: exam
+  name: NABARD Grade A (Assistant Manager)
+  url: https://www.nabard.org/
+  organizer: NABARD
+  organizer_type: bank
+  category: general
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Development-bank officer cadre; graduates eligible
+  graduate_ok: 'yes'
+  extra:
+    link_note: 'goes to the NABARD home page (the old careers page now 404s); recruitment notices are linked there'
+    typical_window: Usually Jul-Sep
+- kind: exam
+  name: SBI Probationary Officer and Specialist Cadre Officer
+  url: https://sbi.bank.in/web/careers/current-openings
+  organizer: SBI
+  organizer_type: bank
+  category: general
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: 'Fresh graduates eligible for PO; most specialist (SCO) tech roles need experience: check each ad'
+  graduate_ok: depends
+  extra:
+    typical_window: PO usually Apr-Jun; SCO ad hoc
+- kind: exam
+  name: Indian Army Technical Graduate Course (TGC) for BE/B.Tech
+  url: https://joinindianarmy.nic.in/
+  organizer: Indian Army
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Commissioned-officer entry for B.Tech graduates (CS included)
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Usually Jun and Dec cycles
+- kind: exam
+  name: Indian Air Force AFCAT (Technical branch)
+  url: https://afcat.cdac.in/
+  organizer: Indian Air Force
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Officer entry via AFCAT; B.Tech CS/IT eligible for the Technical branch
+  graduate_ok: 'yes'
+  extra:
+    typical_window: AFCAT 1 ~Dec-Jan, AFCAT 2 ~Jun-Jul
+- kind: exam
+  name: Indian Navy SSC Executive (IT) / Technical entry for B.Tech
+  url: https://www.joinindiannavy.gov.in/
+  organizer: Indian Navy
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Officer entry for B.Tech graduates incl. an IT branch
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Notification ~Jun and Dec
+- kind: exam
+  name: IISc Bangalore project / research assistant and engineer positions
+  url: https://iisc.ac.in/careers/
+  organizer: IISc
+  organizer_type: gov
+  category: ai-ml
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Fresh-graduate project staff and research-engineer roles in AI/ML/systems labs
+  graduate_ok: 'yes'
+  extra:
+    typical_window: 'Rolling: check lab pages'
+- kind: exam
+  name: IIT Madras project positions (Project Associate / Research Engineer)
+  url: https://icandsr.iitm.ac.in/recruitment/
+  organizer: IIT Madras
+  organizer_type: gov
+  category: ai-ml
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Sponsored-research fresher roles in AI / systems labs
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling postings through the year
+- kind: exam
+  name: AI4Bharat (IIT Madras) research roles and internships
+  url: https://ai4bharat.iitm.ac.in/
+  organizer: AI4Bharat
+  organizer_type: gov
+  category: ai-ml
+  region: india
+  mode: hybrid
+  status: expected
+  job_outcome: internship
+  priority: P2
+  priority_reason: Indic-language AI lab; research-engineer / intern roles for strong fresh graduates
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling
+- kind: exam
+  name: 'CSIR laboratories: Junior Research Fellow / Scientist (CS & IT)'
+  url: https://www.csir.res.in/
+  organizer: CSIR
+  organizer_type: gov
+  category: ai-ml
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Stipended JRF and scientist roles across CSIR labs
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling across labs
+- kind: exam
+  name: TIFR research engineer and project assistant roles
+  url: https://www.tifr.res.in/
+  organizer: TIFR
+  organizer_type: gov
+  category: ai-ml
+  region: india
+  mode: offline
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Research-engineering roles for strong fresh graduates
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling
+- kind: exam
+  name: 'Amazon India: SDE-1 new grad and SDE Intern drives'
+  url: https://amazon.jobs/en/business_categories/student-programs
+  organizer: Amazon
+  organizer_type: indian-unicorn
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: High-pay product-company fresher hiring; online assessment then loop
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Intern drives ~Aug-Nov; new-grad hiring ~Sep-Mar
+- kind: exam
+  name: 'Microsoft India: Software Engineer new grad / university hiring'
+  url: https://careers.microsoft.com/v2/global/en/students
+  organizer: Microsoft
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Direct new-grad route into Microsoft IDC
+  graduate_ok: 'yes'
+  extra:
+    typical_window: New-grad postings ~Aug-Jan
+- kind: exam
+  name: 'Google India: Software Engineer, University Graduate'
+  url: https://careers.google.com/students/
+  organizer: Google
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: New-grad SWE roles in Bengaluru / Hyderabad
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Postings ~Aug-Nov for next-year starts
+- kind: exam
+  name: 'Adobe India: Computer Scientist / MTS early-career hiring'
+  url: https://careers.adobe.com/
+  organizer: Adobe
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Campus and off-campus new-grad hiring in Noida / Bengaluru
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Typically Aug-Feb
+- kind: exam
+  name: 'Atlassian: graduate and early-career engineering roles (Bengaluru / Sydney)'
+  url: https://www.atlassian.com/company/careers/students
+  organizer: Atlassian
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Graduate SWE intake with a strong pay band
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Postings ~Aug-Dec
+- kind: exam
+  name: 'Intuit India: Software Engineer 1 / early-careers'
+  url: https://www.intuit.com/careers/students/
+  organizer: Intuit
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: New-grad SWE hiring in Bengaluru
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Typically Aug-Dec
+- kind: exam
+  name: 'Oracle India: Associate Software Developer (new grad)'
+  url: https://www.oracle.com/in/careers/students-grads/
+  organizer: Oracle
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Mass fresher intake for OCI / cloud teams
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Year-round
+- kind: exam
+  name: 'Cisco India: early-career and new-grad engineers'
+  url: https://careers.cisco.com/
+  organizer: Cisco
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: New-grad software and networking engineers in Bengaluru
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Typically Aug-Mar
+- kind: exam
+  name: 'Qualcomm India: new-grad engineers (software / ML / hardware)'
+  url: https://careers.qualcomm.com/careers
+  organizer: Qualcomm
+  organizer_type: big-tech
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Fresher engineering hiring in Hyderabad / Bengaluru
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Typically Aug-Feb
+- kind: exam
+  name: NVIDIA University Recruiting (new-grad engineers)
+  url: https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/
+  organizer: NVIDIA
+  organizer_type: big-tech
+  category: ai-ml
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: New-grad ML-systems, CUDA and software roles
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Postings ~Aug-Jan
+- kind: exam
+  name: Apple early careers (new-grad software / machine learning engineers)
+  url: https://www.apple.com/careers/us/students.html
+  organizer: Apple
+  organizer_type: big-tech
+  category: ai-ml
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: New-grad engineering and ML roles
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Rolling; heaviest Aug-Dec
+- kind: exam
+  name: Meta University Grad hiring (software engineer / research)
+  url: https://www.google.com/search?q=Meta+University+Grad+software+engineer+careers
+  organizer: Meta
+  organizer_type: big-tech
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: New-grad SWE and ML roles; Hacker Cup adds recruiter visibility
+  graduate_ok: 'yes'
+  extra:
+    typical_window: New-grad postings ~Aug-Dec
+    link_note: 'Search link: official page is metacareers.com (blocks automated checks)'
+- kind: exam
+  name: Arcesium (D. E. Shaw group) Software Engineer fresher hiring
+  url: https://www.google.com/search?q=Arcesium+careers+software+engineer+fresher
+  organizer: Arcesium
+  organizer_type: quant
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: High-pay fintech fresher hiring via online test and interviews
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Typically Aug-Feb
+    link_note: 'Search link: official page is arcesium.com/careers (rate-limits automated checks)'
+- kind: exam
+  name: Goldman Sachs Engineering Analyst (India early careers)
+  url: https://www.goldmansachs.com/careers/students/programs-and-internships/
+  organizer: Goldman Sachs
+  organizer_type: bank
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Analyst-level engineering roles via coding test and Superday
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications usually Aug-Dec
+- kind: exam
+  name: Morgan Stanley Technology Analyst (India)
+  url: https://www.morganstanley.com/people-opportunities/students-graduates
+  organizer: Morgan Stanley
+  organizer_type: bank
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Technology analyst programme with coding assessment
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications usually Aug-Dec
+- kind: exam
+  name: J.P. Morgan Software Engineer Program (India)
+  url: https://careers.jpmorgan.com/in/en/students/programs
+  organizer: J.P. Morgan
+  organizer_type: bank
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Graduate SWE programme; Code for Good feeds it
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications usually Aug-Dec
+- kind: exam
+  name: 'Visa India: Software Engineer new grad'
+  url: https://corporate.visa.com/en/jobs/students.html
+  organizer: Visa
+  organizer_type: bank
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Fresher SWE hiring in Bengaluru
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Typically Aug-Feb
+- kind: exam
+  name: Thoughtworks Technical Graduate programme (India)
+  url: https://www.thoughtworks.com/careers/graduates
+  organizer: Thoughtworks
+  organizer_type: mass-recruiter
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Structured graduate onboarding for developers
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Typically Aug-Jan
+- kind: fellowship
+  name: 'Microsoft Research India: Research Fellow programme (post-bachelor''s)'
+  url: https://www.microsoft.com/en-us/research/academic-program/research-fellows-program-at-microsoft-research-india/
+  organizer: Microsoft Research
+  organizer_type: big-tech
+  category: ai-ml
+  region: india
+  mode: hybrid
+  status: expected
+  priority: P1
+  priority_reason: Paid pre-PhD research role for fresh graduates; strong ML research CV
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications typically ~Dec-Feb
+- kind: fellowship
+  name: Google Summer of Code (open-source stipend)
+  url: https://summerofcode.withgoogle.com/
+  organizer: Google
+  organizer_type: big-tech
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  priority: P2
+  priority_reason: Stipended open-source work; newcomer / student rules vary by year
+  graduate_ok: depends
+  extra:
+    typical_window: Org list ~Feb; proposals ~Mar-Apr; coding ~May-Aug
+- kind: fellowship
+  name: Outreachy internships (paid open-source)
+  url: https://www.outreachy.org/
+  organizer: Outreachy
+  organizer_type: community
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: internship
+  priority: P2
+  priority_reason: Paid remote internships for under-represented groups in tech
+  graduate_ok: 'yes'
+  extra:
+    typical_window: 'Two rounds: apply ~Aug-Oct and ~Jan-Mar'
+- kind: fellowship
+  name: MLH Fellowship (remote open-source engineering)
+  url: https://fellowship.mlh.io/
+  organizer: Major League Hacking
+  organizer_type: community
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: internship
+  priority: P2
+  priority_reason: Remote engineering fellowship with stipend
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Apps ~Dec-Feb (summer), ~Apr-Jun (fall), ~Aug-Oct (spring)
+- kind: fellowship
+  name: Linux Foundation LFX Mentorship (CNCF, LF AI, Hyperledger and more)
+  url: https://lfx.linuxfoundation.org/tools/mentorship/
+  organizer: Linux Foundation
+  organizer_type: community
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: internship
+  priority: P2
+  priority_reason: Paid mentorship terms across large OSS foundations
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Spring, summer, fall terms; apply 1-2 months before
+- kind: fellowship
+  name: Summer of Bitcoin (open-source stipend)
+  url: https://www.summerofbitcoin.org/
+  organizer: Summer of Bitcoin
+  organizer_type: community
+  category: web3
+  region: global
+  mode: online
+  status: expected
+  job_outcome: internship
+  priority: P3
+  priority_reason: Stipended open-source internship in Bitcoin / Lightning development
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Jan-Mar; program Jun-Aug
+- kind: fellowship
+  name: MATS (ML Alignment & Theory Scholars) research fellowship
+  url: https://www.matsprogram.org/
+  organizer: MATS
+  organizer_type: community
+  category: ai-ml
+  region: global
+  mode: hybrid
+  status: expected
+  priority: P2
+  priority_reason: Funded AI-safety research programme; common launchpad into AI-lab roles
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Cohorts ~summer and winter; apply 2-3 months ahead
+- kind: fellowship
+  name: Constellation Astra Fellowship (AI safety)
+  url: https://www.constellation.org/programs/astra-fellowship
+  organizer: Constellation
+  organizer_type: community
+  category: ai-ml
+  region: global
+  mode: hybrid
+  status: expected
+  priority: P3
+  priority_reason: Funded fellowship with placements at AI-safety orgs
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications typically mid-year
+- kind: fellowship
+  name: Cohere Labs Scholars Program
+  url: https://cohere.com/research/scholars-program
+  organizer: Cohere
+  organizer_type: ai-lab
+  category: ai-ml
+  region: global
+  mode: online
+  status: expected
+  priority: P2
+  priority_reason: Paid research programme with Cohere Labs researchers
+  graduate_ok: depends
+  extra:
+    typical_window: Yearly cohort; applications typically Q4
+- kind: fellowship
+  name: Apple Machine Learning Residency
+  url: https://machinelearning.apple.com/work-with-us
+  organizer: Apple
+  organizer_type: ai-lab
+  category: ai-ml
+  region: global
+  mode: offline
+  status: expected
+  priority: P2
+  priority_reason: Residency for early-career ML researchers and engineers
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Yearly; applications typically autumn
+- kind: fellowship
+  name: Anthropic Fellows Program
+  url: https://alignment.anthropic.com/
+  organizer: Anthropic
+  organizer_type: ai-lab
+  category: ai-ml
+  region: global
+  mode: hybrid
+  status: expected
+  priority: P1
+  priority_reason: Funded AI-safety research fellowship open to strong engineers without a PhD
+  graduate_ok: 'yes'
+  extra:
+    typical_window: 'Cohorts several times a year: watch the page'
+- kind: fellowship
+  name: OpenAI Residency and early-career roles
+  url: https://openai.com/careers/
+  organizer: OpenAI
+  organizer_type: ai-lab
+  category: ai-ml
+  region: global
+  mode: offline
+  status: expected
+  priority: P1
+  priority_reason: Residency-style entry for strong engineers; competitive, check current openings
+  graduate_ok: depends
+  extra:
+    typical_window: Rolling
+- kind: fellowship
+  name: Google DeepMind early-career research engineer roles
+  url: https://deepmind.google/about/careers/
+  organizer: Google DeepMind
+  organizer_type: ai-lab
+  category: ai-ml
+  region: global
+  mode: offline
+  status: expected
+  priority: P1
+  priority_reason: Early-career research-engineering entry; most roles want strong ML projects or publications
+  graduate_ok: depends
+  extra:
+    typical_window: Rolling
+- kind: contest
+  name: WorldQuant International Quant Championship (IQC)
+  url: https://www.worldquant.com/iqc/
+  organizer: WorldQuant
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: interview-fast-track
+  priority: P1
+  priority_reason: Cash prizes plus a path into WorldQuant research-consultant and full-time roles
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Registration typically Jan-Mar; stages through Aug
+- kind: exam
+  name: Jane Street graduate and intern roles (software / quant trading)
+  url: https://www.janestreet.com/join-jane-street/open-roles/?type=students-and-new-grads&location=all-locations
+  organizer: Jane Street
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: One of the highest-paying fresh-graduate routes; no experience needed
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: Hudson River Trading early-careers roles and Algo Games
+  url: https://www.google.com/search?q=Hudson+River+Trading+early+careers+algo+developer
+  organizer: Hudson River Trading
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Top-paying fresher quant dev / trader entry; student challenge events
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+    link_note: 'Search link: official page is hudsonrivertrading.com/careers (blocks automated checks)'
+- kind: exam
+  name: Optiver graduate and intern programmes
+  url: https://optiver.com/working-at-optiver/career-opportunities/
+  organizer: Optiver
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Market-maker new-grad roles with online tests
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: Jump Trading early-career roles (quant researcher / dev)
+  url: https://www.jumptrading.com/careers/
+  organizer: Jump Trading
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Quant research / dev new-grad intake
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: Susquehanna (SIG) trader / quantitative / software early careers
+  url: https://sig.com/careers/
+  organizer: SIG
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Trading firm new-grad intake via aptitude assessments
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: Citadel and Citadel Securities student and graduate programmes
+  url: https://www.google.com/search?q=Citadel+Citadel+Securities+students+graduates+careers
+  organizer: Citadel
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Top-paying new-grad quant / software roles
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+    link_note: 'Search link: official page is citadel.com/careers/open-opportunities/students (blocks automated checks)'
+- kind: exam
+  name: 'D. E. Shaw group: software developer / quant analyst (India and global)'
+  url: https://www.deshaw.com/careers
+  organizer: D. E. Shaw
+  organizer_type: quant
+  category: quant
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: High-pay fresher roles in Hyderabad / Bengaluru / Gurugram via test and interviews
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: Two Sigma new-grad software engineer and quantitative researcher
+  url: https://www.twosigma.com/careers/
+  organizer: Two Sigma
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: New-grad SWE and quant research roles
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: 'Tower Research Capital: software developer and quant roles (India)'
+  url: https://tower-research.com/open-positions/
+  organizer: Tower Research
+  organizer_type: quant
+  category: quant
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Gurugram / Mumbai fresher engineering and quant intake
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: 'Five Rings: quantitative researcher / trader / software engineer'
+  url: https://fiverings.com/careers/
+  organizer: Five Rings
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Quant new-grad roles; puzzle-style assessments
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: 'Graviton Research Capital (Gurugram): fresher quant developer / researcher'
+  url: https://www.gravitontrading.com/careers.html
+  organizer: Graviton Research Capital
+  organizer_type: quant
+  category: quant
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: India-based HFT with fresh-graduate hiring through coding rounds
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Campus and off-campus drives ~Aug-Dec
+- kind: exam
+  name: 'Quadeye (Gurugram): quant / developer fresher hiring'
+  url: https://www.quadeye.com/careers
+  organizer: Quadeye
+  organizer_type: quant
+  category: quant
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: India-based prop trading firm with fresher hiring
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Campus and off-campus drives ~Aug-Dec
+- kind: exam
+  name: 'AlphaGrep: fresher quant researcher / developer hiring'
+  url: https://www.alphagrep.com/
+  organizer: AlphaGrep
+  organizer_type: quant
+  category: quant
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: India-based algo-trading firm hiring freshers
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Campus and off-campus drives ~Aug-Dec
+- kind: exam
+  name: CodeSignal General Coding Assessment (reusable score used by many employers)
+  url: https://codesignal.com/
+  organizer: CodeSignal
+  organizer_type: platform
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: recruiter-visibility
+  priority: P2
+  priority_reason: One timed score many tech employers accept for new-grad screening
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Take any time; scores reusable for a limited period
+- kind: exam
+  name: DBS Technology graduate programme (Singapore / India)
+  url: https://www.dbs.com/careers/graduates.html
+  organizer: DBS
+  organizer_type: bank
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Regional graduate tech programme with a common online assessment
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: Citi Technology Analyst Programme (India / global)
+  url: https://careers.citigroup.com/students-and-graduates/
+  organizer: Citi
+  organizer_type: bank
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Graduate technology analyst intake with online assessment
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec
+- kind: exam
+  name: Amazon graduate programmes - UK / EU / Australia software development engineer
+  url: https://www.amazon.jobs/en/business_categories/student-programs
+  organizer: Amazon
+  organizer_type: big-tech
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: One online assessment feeds multiple country graduate pipelines (work authorisation permitting)
+  graduate_ok: depends
+  extra:
+    typical_window: Postings ~Aug-Dec
+- kind: exam
+  name: Shopify new-grad engineering (Canada)
+  url: https://www.shopify.com/careers
+  organizer: Shopify
+  organizer_type: big-tech
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Canadian new-grad route (needs work authorisation)
+  graduate_ok: depends
+  extra:
+    typical_window: Postings ~Aug-Nov
+- kind: exam
+  name: UK Civil Service Fast Stream - Digital, Data and Technology
+  url: https://www.faststream.gov.uk/
+  organizer: UK Civil Service
+  organizer_type: gov
+  category: dev
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P3
+  priority_reason: Graduate scheme with single online-test entry; nationality and right-to-work rules apply
+  graduate_ok: depends
+  extra:
+    typical_window: Applications ~Sep-Oct
+- kind: exam
+  name: 'GATE 2027 official portal (IIT-run): registration, scores and PSU recruitment eligibility'
+  url: https://gate2027.iitm.ac.in/
+  organizer: IIT (GATE organising institute)
+  organizer_type: gov
+  category: general
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: 'One exam score feeds PSU hiring (IOCL, NTPC, BHEL, ONGC, PGCIL…), IIT / IISc admissions and research jobs; papers CS and DA (AI/ML)'
+  graduate_ok: 'yes'
+  package_lpa: PSU ~12–18 CTC (approx.)
+  extra:
+    typical_window: Registration ~Aug-Oct, exam ~Feb, results ~Mar
+- kind: fellowship
+  name: Amazon ML Summer School (India)
+  url: https://www.amazon.science/academic-engagements/amazon-launches-annual-ml-summer-school-in-india
+  organizer: Amazon
+  organizer_type: big-tech
+  category: ai-ml
+  region: india
+  mode: online
+  status: expected
+  priority: P1
+  priority_reason: Free Amazon Science ML course with a selection test; a strong signal for Amazon Applied Scientist / SDE hiring
+  graduate_ok: depends
+  extra:
+    typical_window: Registration ~Jul, selection test ~Aug; check the eligible graduation years
+    note: 'Open to engineering students in the final years of their degree; recent editions named the eligible graduating batches'
+- kind: hackathon
+  name: Hack2skill hackathons (live list, often Google / big-company AI hackathons)
+  url: https://hack2skill.com/hackathons-listing
+  organizer: Hack2skill
+  organizer_type: platform
+  category: ai-ml
+  region: india
+  mode: online
+  status: expected
+  priority: P2
+  priority_reason: Indian platform that runs many big-company AI / developer hackathons; check each one's eligibility
+  extra:
+    typical_window: Continuous
+- kind: exam
+  name: AAI Junior Executive (Information Technology) through GATE
+  url: https://www.aai.aero/en/careers/recruitment
+  organizer: Airports Authority of India
+  organizer_type: gov
+  category: dev
+  region: india
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P2
+  priority_reason: Central PSU recruits IT engineers on GATE (CS) score; no experience needed
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Notification usually after GATE results (~Mar-Jun); check the portal
+- kind: exam
+  name: IMC Trading graduate and intern programmes (incl. Mumbai)
+  url: https://www.imc.com/ap/careers/students-graduates
+  organizer: IMC Trading
+  organizer_type: quant
+  category: quant
+  region: global
+  mode: online
+  status: expected
+  job_outcome: job-offer
+  priority: P1
+  priority_reason: Market-maker graduate software / trading roles in APAC (Mumbai, Sydney, Hong Kong) with online tests
+  graduate_ok: 'yes'
+  extra:
+    typical_window: Applications ~Aug-Dec

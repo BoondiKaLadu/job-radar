@@ -1,0 +1,5036 @@
+[
+ {
+  "name": "Flipkart",
+  "key": "flipkart",
+  "domain": "flipkart.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ],
+  "ats": "workable",
+  "slug": "flipkart",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Myntra",
+  "key": "myntra",
+  "domain": "myntra.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ],
+  "ats": "workable",
+  "slug": "myntra",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Paytm",
+  "key": "paytm",
+  "domain": "paytm.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "lever",
+  "slug": "paytm",
+  "ats_method": "careers-page",
+  "careers_url": "https://paytm.com/careers",
+  "open_roles": 188,
+  "india_roles": 183,
+  "early_roles": 14
+ },
+ {
+  "name": "CRED",
+  "key": "cred",
+  "domain": "cred.club",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "lever",
+  "slug": "cred",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 12,
+  "india_roles": 12,
+  "early_roles": 2
+ },
+ {
+  "name": "Razorpay",
+  "key": "razorpay",
+  "domain": "razorpay.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "greenhouse",
+  "slug": "razorpaysoftwareprivatelimited",
+  "ats_method": "careers-page",
+  "careers_url": "https://razorpay.com/careers/",
+  "open_roles": 19,
+  "india_roles": 15,
+  "early_roles": 2
+ },
+ {
+  "name": "Zepto",
+  "key": "zepto",
+  "domain": "zeptonow.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ],
+  "ats": "workable",
+  "slug": "zepto",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Swiggy",
+  "key": "swiggy",
+  "domain": "swiggy.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer"
+  ],
+  "ats": "workable",
+  "slug": "swiggy",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Eternal (Zomato)",
+  "key": "eternal",
+  "domain": "zomato.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer"
+  ],
+  "ats": "workable",
+  "slug": "zomato",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Blinkit",
+  "key": "blinkit",
+  "domain": "blinkit.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ],
+  "ats": "workable",
+  "slug": "blinkit",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Meesho",
+  "key": "meesho",
+  "domain": "meesho.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ],
+  "ats": "lever",
+  "slug": "meesho",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 63,
+  "india_roles": 63,
+  "early_roles": 1
+ },
+ {
+  "name": "PhonePe",
+  "key": "phonepe",
+  "domain": "phonepe.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "phonepe",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Groww",
+  "key": "groww",
+  "domain": "groww.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "greenhouse",
+  "slug": "groww",
+  "ats_method": "careers-page",
+  "careers_url": "https://groww.in/careers",
+  "open_roles": 9,
+  "india_roles": 9,
+  "early_roles": 2
+ },
+ {
+  "name": "Zerodha",
+  "key": "zerodha",
+  "domain": "zerodha.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "slice",
+  "key": "slice",
+  "domain": "sliceit.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "greenhouse",
+  "slug": "slice",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 18,
+  "india_roles": 0,
+  "early_roles": 2
+ },
+ {
+  "name": "Jupiter",
+  "key": "jupiter",
+  "domain": "jupiter.money",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "jupiter",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Navi",
+  "key": "navi",
+  "domain": "navi.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "ashby",
+  "slug": "navi",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 4,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Acko",
+  "key": "acko",
+  "domain": "acko.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "acko",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "PolicyBazaar",
+  "key": "policybazaar",
+  "domain": "policybazaar.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "policybazaar",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Pine Labs",
+  "key": "pine",
+  "domain": "pinelabs.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "pinelabs",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "BharatPe",
+  "key": "bharatpe",
+  "domain": "bharatpe.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "bharatpe",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "MobiKwik",
+  "key": "mobikwik",
+  "domain": "mobikwik.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "mobikwik",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Cashfree Payments",
+  "key": "cashfreepayments",
+  "domain": "cashfree.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "cashfree-payments",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Juspay",
+  "key": "juspay",
+  "domain": "juspay.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "juspay",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Zeta",
+  "key": "zeta",
+  "domain": "zeta.tech",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "lever",
+  "slug": "zeta",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 36,
+  "india_roles": 32,
+  "early_roles": 2
+ },
+ {
+  "name": "M2P Fintech",
+  "key": "m2pfintech",
+  "domain": "m2pfintech.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Setu",
+  "key": "setu",
+  "domain": "setu.co",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "setu",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Khatabook",
+  "key": "khatabook",
+  "domain": "khatabook.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "khatabook",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Upstox",
+  "key": "upstox",
+  "domain": "upstox.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "upstox",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "INDmoney",
+  "key": "indmoney",
+  "domain": "indmoney.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Fi Money",
+  "key": "fimoney",
+  "domain": "fi.money",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "lever",
+  "slug": "epifi",
+  "ats_method": "careers-page",
+  "careers_url": "https://fi.money/careers",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "smallcase",
+  "key": "smallcase",
+  "domain": "smallcase.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "smallcase",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Jar",
+  "key": "jar",
+  "domain": "myjar.app",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "myjar",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "KreditBee",
+  "key": "kreditbee",
+  "domain": "kreditbee.in",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "kreditbee",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Fibe",
+  "key": "fibe",
+  "domain": "fibe.in",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "PayU India",
+  "key": "payuindia",
+  "domain": "payu.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "workable",
+  "slug": "payu",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Perfios",
+  "key": "perfios",
+  "domain": "perfios.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech",
+   "saas"
+  ]
+ },
+ {
+  "name": "Rupeek",
+  "key": "rupeek",
+  "domain": "rupeek.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Open Financial",
+  "key": "openfinancial",
+  "domain": "open.money",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Simpl",
+  "key": "simpl",
+  "domain": "getsimpl.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "CoinDCX",
+  "key": "coindcx",
+  "domain": "coindcx.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech",
+   "crypto"
+  ]
+ },
+ {
+  "name": "CoinSwitch",
+  "key": "coinswitch",
+  "domain": "coinswitch.co",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech",
+   "crypto"
+  ],
+  "ats": "workable",
+  "slug": "coinswitch",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Turtlemint",
+  "key": "turtlemint",
+  "domain": "turtlemint.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Digit Insurance",
+  "key": "digitinsurance",
+  "domain": "godigit.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Dream Sports",
+  "key": "dreamsports",
+  "domain": "dreamsports.group",
+  "cat": "india-unicorn",
+  "tags": [
+   "gaming"
+  ]
+ },
+ {
+  "name": "Games24x7",
+  "key": "games24x7",
+  "domain": "games24x7.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "gaming"
+  ]
+ },
+ {
+  "name": "MPL",
+  "key": "mpl",
+  "domain": "mpl.live",
+  "cat": "india-unicorn",
+  "tags": [
+   "gaming"
+  ]
+ },
+ {
+  "name": "Zupee",
+  "key": "zupee",
+  "domain": "zupee.com",
+  "cat": "india-startup",
+  "tags": [
+   "gaming"
+  ]
+ },
+ {
+  "name": "WinZO",
+  "key": "winzo",
+  "domain": "winzogames.com",
+  "cat": "india-startup",
+  "tags": [
+   "gaming"
+  ]
+ },
+ {
+  "name": "Ola",
+  "key": "ola",
+  "domain": "olacabs.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "mobility"
+  ]
+ },
+ {
+  "name": "Ola Electric",
+  "key": "olaelectric",
+  "domain": "olaelectric.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "mobility",
+   "hardware"
+  ]
+ },
+ {
+  "name": "Krutrim",
+  "key": "krutrim",
+  "domain": "olakrutrim.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "llm"
+  ]
+ },
+ {
+  "name": "Nykaa",
+  "key": "nykaa",
+  "domain": "nykaa.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Lenskart",
+  "key": "lenskart",
+  "domain": "lenskart.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Urban Company",
+  "key": "urban",
+  "domain": "urbancompany.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer"
+  ]
+ },
+ {
+  "name": "ShareChat",
+  "key": "sharechat",
+  "domain": "sharechat.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer",
+   "ai"
+  ]
+ },
+ {
+  "name": "InMobi",
+  "key": "inmobi",
+  "domain": "inmobi.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "adtech",
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "inmobi",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 66,
+  "india_roles": 38,
+  "early_roles": 1
+ },
+ {
+  "name": "Glance",
+  "key": "glance",
+  "domain": "glance.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer",
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "glance",
+  "ats_method": "careers-page",
+  "careers_url": "https://glance.com/careers",
+  "open_roles": 21,
+  "india_roles": 11,
+  "early_roles": 0
+ },
+ {
+  "name": "Udaan",
+  "key": "udaan",
+  "domain": "udaan.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Zetwerk",
+  "key": "zetwerk",
+  "domain": "zetwerk.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "b2b"
+  ]
+ },
+ {
+  "name": "OfBusiness",
+  "key": "ofbusiness",
+  "domain": "ofbusiness.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "b2b"
+  ]
+ },
+ {
+  "name": "Rapido",
+  "key": "rapido",
+  "domain": "rapido.bike",
+  "cat": "india-unicorn",
+  "tags": [
+   "mobility"
+  ]
+ },
+ {
+  "name": "Porter",
+  "key": "porter",
+  "domain": "porter.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "logistics"
+  ],
+  "ats": "greenhouse",
+  "slug": "porter",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 5,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Delhivery",
+  "key": "delhivery",
+  "domain": "delhivery.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "logistics"
+  ]
+ },
+ {
+  "name": "Shiprocket",
+  "key": "shiprocket",
+  "domain": "shiprocket.in",
+  "cat": "india-startup",
+  "tags": [
+   "logistics",
+   "saas"
+  ]
+ },
+ {
+  "name": "Cars24",
+  "key": "cars24",
+  "domain": "cars24.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Spinny",
+  "key": "spinny",
+  "domain": "spinny.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "CarDekho",
+  "key": "cardekho",
+  "domain": "cardekho.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "FirstCry",
+  "key": "firstcry",
+  "domain": "firstcry.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "BigBasket",
+  "key": "bigbasket",
+  "domain": "bigbasket.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Licious",
+  "key": "licious",
+  "domain": "licious.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "PhysicsWallah",
+  "key": "physicswallah",
+  "domain": "pw.live",
+  "cat": "india-unicorn",
+  "tags": [
+   "edtech"
+  ]
+ },
+ {
+  "name": "upGrad",
+  "key": "upgrad",
+  "domain": "upgrad.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "edtech"
+  ]
+ },
+ {
+  "name": "Unacademy",
+  "key": "unacademy",
+  "domain": "unacademy.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "edtech"
+  ]
+ },
+ {
+  "name": "Scaler",
+  "key": "scaler",
+  "domain": "scaler.com",
+  "cat": "india-startup",
+  "tags": [
+   "edtech"
+  ],
+  "ats": "ashby",
+  "slug": "scaler",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 1,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Vedantu",
+  "key": "vedantu",
+  "domain": "vedantu.com",
+  "cat": "india-startup",
+  "tags": [
+   "edtech"
+  ]
+ },
+ {
+  "name": "Classplus",
+  "key": "classplus",
+  "domain": "classplusapp.com",
+  "cat": "india-startup",
+  "tags": [
+   "edtech",
+   "saas"
+  ]
+ },
+ {
+  "name": "Leap Scholar",
+  "key": "leapscholar",
+  "domain": "leapscholar.com",
+  "cat": "india-startup",
+  "tags": [
+   "edtech"
+  ]
+ },
+ {
+  "name": "Ather Energy",
+  "key": "atherenergy",
+  "domain": "atherenergy.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "mobility",
+   "hardware"
+  ]
+ },
+ {
+  "name": "Rebel Foods",
+  "key": "rebelfoods",
+  "domain": "rebelfoods.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer"
+  ]
+ },
+ {
+  "name": "Pocket FM",
+  "key": "pocketfm",
+  "domain": "pocketfm.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer",
+   "ai"
+  ],
+  "ats": "lever",
+  "slug": "pocketfm",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 14,
+  "india_roles": 2,
+  "early_roles": 2
+ },
+ {
+  "name": "Kuku FM",
+  "key": "kukufm",
+  "domain": "kukufm.com",
+  "cat": "india-startup",
+  "tags": [
+   "consumer"
+  ]
+ },
+ {
+  "name": "Apna",
+  "key": "apna",
+  "domain": "apna.co",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer"
+  ]
+ },
+ {
+  "name": "ixigo",
+  "key": "ixigo",
+  "domain": "ixigo.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "travel"
+  ]
+ },
+ {
+  "name": "MakeMyTrip",
+  "key": "makemytrip",
+  "domain": "makemytrip.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "travel"
+  ]
+ },
+ {
+  "name": "Info Edge",
+  "key": "infoedge",
+  "domain": "infoedge.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer"
+  ]
+ },
+ {
+  "name": "Tata 1mg",
+  "key": "tata1mg",
+  "domain": "1mg.com",
+  "cat": "india-unicorn",
+  "tags": [
+   "health"
+  ]
+ },
+ {
+  "name": "PharmEasy",
+  "key": "pharmeasy",
+  "domain": "pharmeasy.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "health"
+  ]
+ },
+ {
+  "name": "Practo",
+  "key": "practo",
+  "domain": "practo.com",
+  "cat": "india-startup",
+  "tags": [
+   "health"
+  ]
+ },
+ {
+  "name": "Cult.fit",
+  "key": "cultfit",
+  "domain": "cult.fit",
+  "cat": "india-unicorn",
+  "tags": [
+   "health"
+  ]
+ },
+ {
+  "name": "NoBroker",
+  "key": "nobroker",
+  "domain": "nobroker.in",
+  "cat": "india-unicorn",
+  "tags": [
+   "consumer"
+  ]
+ },
+ {
+  "name": "Housing.com",
+  "key": "housingcom",
+  "domain": "housing.com",
+  "cat": "india-startup",
+  "tags": [
+   "consumer"
+  ]
+ },
+ {
+  "name": "Ninjacart",
+  "key": "ninjacart",
+  "domain": "ninjacart.in",
+  "cat": "india-startup",
+  "tags": [
+   "b2b"
+  ]
+ },
+ {
+  "name": "DeHaat",
+  "key": "dehaat",
+  "domain": "agrevolution.in",
+  "cat": "india-startup",
+  "tags": [
+   "agritech"
+  ]
+ },
+ {
+  "name": "Jumbotail",
+  "key": "jumbotail",
+  "domain": "jumbotail.com",
+  "cat": "india-startup",
+  "tags": [
+   "b2b"
+  ]
+ },
+ {
+  "name": "Snapdeal",
+  "key": "snapdeal",
+  "domain": "snapdeal.com",
+  "cat": "india-startup",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Postman",
+  "key": "postman",
+  "domain": "postman.com",
+  "cat": "india-saas",
+  "tags": [
+   "devtools"
+  ],
+  "ats": "workable",
+  "slug": "postman",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "BrowserStack",
+  "key": "browserstack",
+  "domain": "browserstack.com",
+  "cat": "india-saas",
+  "tags": [
+   "devtools"
+  ]
+ },
+ {
+  "name": "Freshworks",
+  "key": "freshworks",
+  "domain": "freshworks.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ],
+  "ats": "smartrecruiters",
+  "slug": "Freshworks",
+  "ats_method": "careers-page",
+  "careers_url": "https://careers.smartrecruiters.com/Freshworks",
+  "open_roles": 114,
+  "india_roles": 23,
+  "early_roles": 0
+ },
+ {
+  "name": "Zoho",
+  "key": "zoho",
+  "domain": "zoho.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Chargebee",
+  "key": "chargebee",
+  "domain": "chargebee.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "fintech"
+  ]
+ },
+ {
+  "name": "Druva",
+  "key": "druva",
+  "domain": "druva.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "infra"
+  ],
+  "ats": "greenhouse",
+  "slug": "druva",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.druva.com/why-druva/explore/careers",
+  "open_roles": 16,
+  "india_roles": 4,
+  "early_roles": 1
+ },
+ {
+  "name": "Hasura",
+  "key": "hasura",
+  "domain": "hasura.io",
+  "cat": "india-saas",
+  "tags": [
+   "devtools"
+  ]
+ },
+ {
+  "name": "Sprinklr",
+  "key": "sprinklr",
+  "domain": "sprinklr.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "ai"
+  ]
+ },
+ {
+  "name": "Darwinbox",
+  "key": "darwinbox",
+  "domain": "darwinbox.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "LeadSquared",
+  "key": "leadsquared",
+  "domain": "leadsquared.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Whatfix",
+  "key": "whatfix",
+  "domain": "whatfix.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "MindTickle",
+  "key": "mindtickle",
+  "domain": "mindtickle.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ],
+  "ats": "lever",
+  "slug": "mindtickle",
+  "ats_method": "careers-page",
+  "careers_url": "https://jobs.lever.co/mindtickle",
+  "open_roles": 17,
+  "india_roles": 16,
+  "early_roles": 0
+ },
+ {
+  "name": "Innovaccer",
+  "key": "innovaccer",
+  "domain": "innovaccer.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "health",
+   "ai"
+  ]
+ },
+ {
+  "name": "Icertis",
+  "key": "icertis",
+  "domain": "icertis.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "ai"
+  ]
+ },
+ {
+  "name": "HighRadius",
+  "key": "highradius",
+  "domain": "highradius.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "fintech",
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "highradius",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 64,
+  "india_roles": 38,
+  "early_roles": 1
+ },
+ {
+  "name": "Atlan",
+  "key": "atlan",
+  "domain": "atlan.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "data"
+  ],
+  "ats": "ashby",
+  "slug": "atlan",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 9,
+  "india_roles": 5,
+  "early_roles": 0
+ },
+ {
+  "name": "Rocketlane",
+  "key": "rocketlane",
+  "domain": "rocketlane.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Hevo Data",
+  "key": "hevodata",
+  "domain": "hevodata.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "data"
+  ],
+  "ats": "lever",
+  "slug": "hevodata",
+  "ats_method": "careers-page",
+  "careers_url": "https://hevodata.com/careers/",
+  "open_roles": 42,
+  "india_roles": 41,
+  "early_roles": 4
+ },
+ {
+  "name": "SpotDraft",
+  "key": "spotdraft",
+  "domain": "spotdraft.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "spotdraft",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.spotdraft.com/careers",
+  "open_roles": 11,
+  "india_roles": 7,
+  "early_roles": 0
+ },
+ {
+  "name": "Plivo",
+  "key": "plivo",
+  "domain": "plivo.com",
+  "cat": "india-saas",
+  "tags": [
+   "devtools"
+  ]
+ },
+ {
+  "name": "CleverTap",
+  "key": "clevertap",
+  "domain": "clevertap.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "MoEngage",
+  "key": "moengage",
+  "domain": "moengage.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "WebEngage",
+  "key": "webengage",
+  "domain": "webengage.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Netcore Cloud",
+  "key": "netcorecloud",
+  "domain": "netcorecloud.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Signzy",
+  "key": "signzy",
+  "domain": "signzy.com",
+  "cat": "india-saas",
+  "tags": [
+   "fintech",
+   "ai"
+  ]
+ },
+ {
+  "name": "IDfy",
+  "key": "idfy",
+  "domain": "idfy.com",
+  "cat": "india-saas",
+  "tags": [
+   "fintech",
+   "ai"
+  ]
+ },
+ {
+  "name": "Sprinto",
+  "key": "sprinto",
+  "domain": "sprinto.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "security"
+  ]
+ },
+ {
+  "name": "Zluri",
+  "key": "zluri",
+  "domain": "zluri.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Exotel",
+  "key": "exotel",
+  "domain": "exotel.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Gupshup",
+  "key": "gupshup",
+  "domain": "gupshup.io",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "ai"
+  ]
+ },
+ {
+  "name": "Haptik",
+  "key": "haptik",
+  "domain": "haptik.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Yellow.ai",
+  "key": "yellow",
+  "domain": "yellow.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Leena AI",
+  "key": "leena",
+  "domain": "leena.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Uniphore",
+  "key": "uniphore",
+  "domain": "uniphore.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ],
+  "ats": "workday",
+  "slug": "uniphore|wd503|Uniphore",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.uniphore.com/careers/",
+  "open_roles": 5,
+  "india_roles": 3,
+  "early_roles": 0
+ },
+ {
+  "name": "Observe.AI",
+  "key": "observe",
+  "domain": "observe.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "observeai",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.observe.ai/careers",
+  "open_roles": 10,
+  "india_roles": 5,
+  "early_roles": 0
+ },
+ {
+  "name": "Capillary Technologies",
+  "key": "capillary",
+  "domain": "capillarytech.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Zenoti",
+  "key": "zenoti",
+  "domain": "zenoti.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ],
+  "ats": "greenhouse",
+  "slug": "zenoti",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.zenoti.com/company/careers",
+  "open_roles": 51,
+  "india_roles": 31,
+  "early_roles": 0
+ },
+ {
+  "name": "Amagi",
+  "key": "amagi",
+  "domain": "amagi.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "media"
+  ]
+ },
+ {
+  "name": "Kissflow",
+  "key": "kissflow",
+  "domain": "kissflow.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "DevRev",
+  "key": "devrev",
+  "domain": "devrev.ai",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "devrev",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 1,
+  "india_roles": 1,
+  "early_roles": 0
+ },
+ {
+  "name": "UnifyApps",
+  "key": "unifyapps",
+  "domain": "unifyapps.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "ai"
+  ]
+ },
+ {
+  "name": "Truecaller",
+  "key": "truecaller",
+  "domain": "truecaller.com",
+  "cat": "global-product",
+  "tags": [
+   "consumer"
+  ],
+  "ats": "greenhouse",
+  "slug": "truecaller",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 33,
+  "india_roles": 13,
+  "early_roles": 0
+ },
+ {
+  "name": "Fyle",
+  "key": "fyle",
+  "domain": "fylehq.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "fintech"
+  ]
+ },
+ {
+  "name": "HackerRank",
+  "key": "hackerrank",
+  "domain": "hackerrank.com",
+  "cat": "india-saas",
+  "tags": [
+   "devtools"
+  ],
+  "ats": "greenhouse",
+  "slug": "hackerrank",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 31,
+  "india_roles": 18,
+  "early_roles": 2
+ },
+ {
+  "name": "HackerEarth",
+  "key": "hackerearth",
+  "domain": "hackerearth.com",
+  "cat": "india-saas",
+  "tags": [
+   "devtools"
+  ]
+ },
+ {
+  "name": "Instamojo",
+  "key": "instamojo",
+  "domain": "instamojo.com",
+  "cat": "india-startup",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Kapture CX",
+  "key": "kapturecx",
+  "domain": "kapturecx.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas",
+   "ai"
+  ]
+ },
+ {
+  "name": "Facilio",
+  "key": "facilio",
+  "domain": "facilio.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Vymo",
+  "key": "vymo",
+  "domain": "getvymo.com",
+  "cat": "india-saas",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Lentra",
+  "key": "lentra",
+  "domain": "lentra.ai",
+  "cat": "india-saas",
+  "tags": [
+   "fintech",
+   "ai"
+  ]
+ },
+ {
+  "name": "Sahaj Software",
+  "key": "sahaj",
+  "domain": "sahaj.ai",
+  "cat": "india-saas",
+  "tags": [
+   "services",
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "sahajsoftware",
+  "ats_method": "careers-page",
+  "careers_url": "https://sahaj.ai/careers/",
+  "open_roles": 17,
+  "india_roles": 13,
+  "early_roles": 0
+ },
+ {
+  "name": "GreyOrange",
+  "key": "greyorange",
+  "domain": "greyorange.com",
+  "cat": "india-deeptech",
+  "tags": [
+   "robotics"
+  ]
+ },
+ {
+  "name": "Appsmith",
+  "key": "appsmith",
+  "domain": "appsmith.com",
+  "cat": "india-saas",
+  "tags": [
+   "devtools",
+   "remote"
+  ]
+ },
+ {
+  "name": "Uptiq",
+  "key": "uptiq",
+  "domain": "uptiq.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "fintech"
+  ]
+ },
+ {
+  "name": "Sarvam AI",
+  "key": "sarvam",
+  "domain": "sarvam.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "llm"
+  ],
+  "ats": "ashby",
+  "slug": "sarvam",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.sarvam.ai/careers",
+  "open_roles": 46,
+  "india_roles": 46,
+  "early_roles": 0
+ },
+ {
+  "name": "Gnani.ai",
+  "key": "gnani",
+  "domain": "gnani.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "speech"
+  ]
+ },
+ {
+  "name": "Smallest.ai",
+  "key": "smallest",
+  "domain": "smallest.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "speech"
+  ],
+  "ats": "ashby",
+  "slug": "smallest",
+  "ats_method": "careers-page",
+  "careers_url": "https://smallest.ai/careers",
+  "open_roles": 2,
+  "india_roles": 2,
+  "early_roles": 0
+ },
+ {
+  "name": "Neysa",
+  "key": "neysa",
+  "domain": "neysa.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "infra"
+  ]
+ },
+ {
+  "name": "CoRover",
+  "key": "corover",
+  "domain": "corover.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Wadhwani AI",
+  "key": "wadhwani",
+  "domain": "wadhwaniai.org",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "research"
+  ]
+ },
+ {
+  "name": "Qure.ai",
+  "key": "qure",
+  "domain": "qure.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "health"
+  ]
+ },
+ {
+  "name": "SigTuple",
+  "key": "sigtuple",
+  "domain": "sigtuple.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "health"
+  ]
+ },
+ {
+  "name": "Niramai",
+  "key": "niramai",
+  "domain": "niramai.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "health"
+  ]
+ },
+ {
+  "name": "Fractal Analytics",
+  "key": "fractalanalytics",
+  "domain": "fractal.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "data"
+  ]
+ },
+ {
+  "name": "Tredence",
+  "key": "tredence",
+  "domain": "tredence.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "data"
+  ]
+ },
+ {
+  "name": "Tiger Analytics",
+  "key": "tigeranalytics",
+  "domain": "tigeranalytics.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "data"
+  ]
+ },
+ {
+  "name": "Mu Sigma",
+  "key": "musigma",
+  "domain": "mu-sigma.com",
+  "cat": "india-ai",
+  "tags": [
+   "data"
+  ]
+ },
+ {
+  "name": "LatentView Analytics",
+  "key": "latentviewanalytics",
+  "domain": "latentview.com",
+  "cat": "india-ai",
+  "tags": [
+   "data"
+  ]
+ },
+ {
+  "name": "Simplismart",
+  "key": "simplismart",
+  "domain": "simplismart.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "infra"
+  ]
+ },
+ {
+  "name": "Composio",
+  "key": "composio",
+  "domain": "composio.dev",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "ashby",
+  "slug": "composio",
+  "ats_method": "careers-page",
+  "careers_url": "https://jobs.ashbyhq.com/composio",
+  "open_roles": 31,
+  "india_roles": 4,
+  "early_roles": 6
+ },
+ {
+  "name": "TrueFoundry",
+  "key": "truefoundry",
+  "domain": "truefoundry.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "infra"
+  ],
+  "ats": "greenhouse",
+  "slug": "truefoundry",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 21,
+  "india_roles": 10,
+  "early_roles": 2
+ },
+ {
+  "name": "Portkey",
+  "key": "portkey",
+  "domain": "portkey.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "devtools"
+  ]
+ },
+ {
+  "name": "Maxim AI",
+  "key": "maxim",
+  "domain": "getmaxim.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "devtools"
+  ]
+ },
+ {
+  "name": "Lyzr",
+  "key": "lyzr",
+  "domain": "lyzr.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "lyzr",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 33,
+  "india_roles": 22,
+  "early_roles": 3
+ },
+ {
+  "name": "Atomicwork",
+  "key": "atomicwork",
+  "domain": "atomicwork.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "saas"
+  ]
+ },
+ {
+  "name": "SuperAGI",
+  "key": "superagi",
+  "domain": "superagi.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Bobble AI",
+  "key": "bobble",
+  "domain": "bobble.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "consumer"
+  ]
+ },
+ {
+  "name": "Vue.ai",
+  "key": "vue",
+  "domain": "vue.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Skit.ai",
+  "key": "skit",
+  "domain": "skit.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "speech"
+  ]
+ },
+ {
+  "name": "Avaamo",
+  "key": "avaamo",
+  "domain": "avaamo.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Arya.ai",
+  "key": "arya",
+  "domain": "arya.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "fintech"
+  ]
+ },
+ {
+  "name": "Vidyo.ai",
+  "key": "vidyo",
+  "domain": "vidyo.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "media"
+  ]
+ },
+ {
+  "name": "Dubverse",
+  "key": "dubverse",
+  "domain": "dubverse.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "speech"
+  ]
+ },
+ {
+  "name": "KoiReader",
+  "key": "koireader",
+  "domain": "koireader.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Cropin",
+  "key": "cropin",
+  "domain": "cropin.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "agritech"
+  ]
+ },
+ {
+  "name": "Giga ML",
+  "key": "gigaml",
+  "domain": "gigaml.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "llm"
+  ],
+  "ats": "ashby",
+  "slug": "gigaml",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 32,
+  "india_roles": 1,
+  "early_roles": 4
+ },
+ {
+  "name": "Ema",
+  "key": "ema",
+  "domain": "ema.co",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "ema",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 39,
+  "india_roles": 13,
+  "early_roles": 2
+ },
+ {
+  "name": "Murf AI",
+  "key": "murf",
+  "domain": "murf.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "speech"
+  ]
+ },
+ {
+  "name": "Wysa",
+  "key": "wysa",
+  "domain": "wysa.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "health"
+  ]
+ },
+ {
+  "name": "Rocket.new",
+  "key": "rocketnew",
+  "domain": "rocket.new",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "devtools"
+  ]
+ },
+ {
+  "name": "Emergent",
+  "key": "emergent",
+  "domain": "emergent.sh",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "greenhouse",
+  "slug": "emergentlabsinc",
+  "ats_method": "careers-page",
+  "careers_url": "https://job-boards.greenhouse.io:443/emergentlabsinc",
+  "open_roles": 26,
+  "india_roles": 23,
+  "early_roles": 3
+ },
+ {
+  "name": "InVideo",
+  "key": "invideo",
+  "domain": "invideo.io",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "media"
+  ]
+ },
+ {
+  "name": "Pixis",
+  "key": "pixis",
+  "domain": "pixis.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "adtech"
+  ]
+ },
+ {
+  "name": "Mihup",
+  "key": "mihup",
+  "domain": "mihup.ai",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "speech"
+  ]
+ },
+ {
+  "name": "Nference",
+  "key": "nference",
+  "domain": "nference.com",
+  "cat": "india-ai",
+  "tags": [
+   "ai",
+   "health"
+  ]
+ },
+ {
+  "name": "Ati Motors",
+  "key": "atimotors",
+  "domain": "atimotors.com",
+  "cat": "india-deeptech",
+  "tags": [
+   "robotics",
+   "ai"
+  ]
+ },
+ {
+  "name": "CynLr",
+  "key": "cynlr",
+  "domain": "cynlr.com",
+  "cat": "india-deeptech",
+  "tags": [
+   "robotics",
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "cynlr",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 43,
+  "india_roles": 35,
+  "early_roles": 2
+ },
+ {
+  "name": "Agnikul Cosmos",
+  "key": "agnikulcosmos",
+  "domain": "agnikul.in",
+  "cat": "india-deeptech",
+  "tags": [
+   "space"
+  ]
+ },
+ {
+  "name": "Skyroot Aerospace",
+  "key": "skyrootaerospace",
+  "domain": "skyroot.in",
+  "cat": "india-deeptech",
+  "tags": [
+   "space"
+  ]
+ },
+ {
+  "name": "Pixxel",
+  "key": "pixxel",
+  "domain": "pixxel.space",
+  "cat": "india-deeptech",
+  "tags": [
+   "space",
+   "ai"
+  ]
+ },
+ {
+  "name": "Digantara",
+  "key": "digantara",
+  "domain": "digantara.co.in",
+  "cat": "india-deeptech",
+  "tags": [
+   "space"
+  ]
+ },
+ {
+  "name": "Exponent Energy",
+  "key": "exponentenergy",
+  "domain": "exponent.energy",
+  "cat": "india-deeptech",
+  "tags": [
+   "hardware"
+  ]
+ },
+ {
+  "name": "Google",
+  "key": "google",
+  "domain": "google.com",
+  "cat": "bigtech",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Microsoft",
+  "key": "microsoft",
+  "domain": "microsoft.com",
+  "cat": "bigtech",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Amazon",
+  "key": "amazon",
+  "domain": "amazon.jobs",
+  "cat": "bigtech",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Apple",
+  "key": "apple",
+  "domain": "apple.com",
+  "cat": "bigtech",
+  "tags": []
+ },
+ {
+  "name": "Meta",
+  "key": "meta",
+  "domain": "metacareers.com",
+  "cat": "bigtech",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Atlassian",
+  "key": "atlassian",
+  "domain": "atlassian.com",
+  "cat": "global-product",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Uber",
+  "key": "uber",
+  "domain": "uber.com",
+  "cat": "global-product",
+  "tags": []
+ },
+ {
+  "name": "Rippling",
+  "key": "rippling",
+  "domain": "rippling.com",
+  "cat": "global-product",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Databricks",
+  "key": "databricks",
+  "domain": "databricks.com",
+  "cat": "global-product",
+  "tags": [
+   "ai",
+   "data"
+  ],
+  "ats": "greenhouse",
+  "slug": "databricks",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 873,
+  "india_roles": 59,
+  "early_roles": 21
+ },
+ {
+  "name": "Snowflake",
+  "key": "snowflake",
+  "domain": "snowflake.com",
+  "cat": "global-product",
+  "tags": [
+   "data"
+  ],
+  "ats": "ashby",
+  "slug": "snowflake",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 390,
+  "india_roles": 12,
+  "early_roles": 27
+ },
+ {
+  "name": "Stripe",
+  "key": "stripe",
+  "domain": "stripe.com",
+  "cat": "global-product",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "greenhouse",
+  "slug": "stripe",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 759,
+  "india_roles": 48,
+  "early_roles": 39
+ },
+ {
+  "name": "Coinbase",
+  "key": "coinbase",
+  "domain": "coinbase.com",
+  "cat": "global-product",
+  "tags": [
+   "crypto",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "coinbase",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 258,
+  "india_roles": 10,
+  "early_roles": 29
+ },
+ {
+  "name": "Airbnb",
+  "key": "airbnb",
+  "domain": "airbnb.com",
+  "cat": "global-product",
+  "tags": [],
+  "ats": "greenhouse",
+  "slug": "airbnb",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 188,
+  "india_roles": 10,
+  "early_roles": 9
+ },
+ {
+  "name": "LinkedIn",
+  "key": "linkedin",
+  "domain": "linkedin.com",
+  "cat": "bigtech",
+  "tags": [],
+  "ats": "lever",
+  "slug": "linkedin",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 23,
+  "india_roles": 14,
+  "early_roles": 0
+ },
+ {
+  "name": "Salesforce",
+  "key": "salesforce",
+  "domain": "salesforce.com",
+  "cat": "bigtech",
+  "tags": [
+   "saas",
+   "ai"
+  ]
+ },
+ {
+  "name": "Adobe",
+  "key": "adobe",
+  "domain": "adobe.com",
+  "cat": "bigtech",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Intuit",
+  "key": "intuit",
+  "domain": "intuit.com",
+  "cat": "global-product",
+  "tags": [
+   "fintech",
+   "ai"
+  ]
+ },
+ {
+  "name": "Nutanix",
+  "key": "nutanix",
+  "domain": "nutanix.com",
+  "cat": "global-product",
+  "tags": [
+   "infra"
+  ]
+ },
+ {
+  "name": "Rubrik",
+  "key": "rubrik",
+  "domain": "rubrik.com",
+  "cat": "global-product",
+  "tags": [
+   "infra",
+   "security"
+  ],
+  "ats": "greenhouse",
+  "slug": "rubrik",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 229,
+  "india_roles": 38,
+  "early_roles": 18
+ },
+ {
+  "name": "Cohesity",
+  "key": "cohesity",
+  "domain": "cohesity.com",
+  "cat": "global-product",
+  "tags": [
+   "infra"
+  ]
+ },
+ {
+  "name": "Confluent",
+  "key": "confluent",
+  "domain": "confluent.io",
+  "cat": "global-product",
+  "tags": [
+   "data",
+   "infra"
+  ],
+  "ats": "ashby",
+  "slug": "confluent",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "MongoDB",
+  "key": "mongodb",
+  "domain": "mongodb.com",
+  "cat": "global-product",
+  "tags": [
+   "data"
+  ],
+  "ats": "greenhouse",
+  "slug": "mongodb",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 430,
+  "india_roles": 76,
+  "early_roles": 11
+ },
+ {
+  "name": "Elastic",
+  "key": "elastic",
+  "domain": "elastic.co",
+  "cat": "global-product",
+  "tags": [
+   "data",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "elastic",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 364,
+  "india_roles": 15,
+  "early_roles": 3
+ },
+ {
+  "name": "Twilio",
+  "key": "twilio",
+  "domain": "twilio.com",
+  "cat": "global-product",
+  "tags": [
+   "devtools"
+  ],
+  "ats": "greenhouse",
+  "slug": "twilio",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 108,
+  "india_roles": 16,
+  "early_roles": 3
+ },
+ {
+  "name": "Okta",
+  "key": "okta",
+  "domain": "okta.com",
+  "cat": "global-product",
+  "tags": [
+   "security"
+  ],
+  "ats": "greenhouse",
+  "slug": "okta",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 364,
+  "india_roles": 105,
+  "early_roles": 1
+ },
+ {
+  "name": "Zscaler",
+  "key": "zscaler",
+  "domain": "zscaler.com",
+  "cat": "global-product",
+  "tags": [
+   "security"
+  ],
+  "ats": "greenhouse",
+  "slug": "zscaler",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 375,
+  "india_roles": 100,
+  "early_roles": 1
+ },
+ {
+  "name": "Palo Alto Networks",
+  "key": "paloaltonetworks",
+  "domain": "paloaltonetworks.com",
+  "cat": "global-product",
+  "tags": [
+   "security"
+  ]
+ },
+ {
+  "name": "ServiceNow",
+  "key": "servicenow",
+  "domain": "servicenow.com",
+  "cat": "global-product",
+  "tags": [
+   "saas",
+   "ai"
+  ]
+ },
+ {
+  "name": "Workday",
+  "key": "workday",
+  "domain": "workday.com",
+  "cat": "global-product",
+  "tags": [
+   "saas"
+  ],
+  "ats": "workday",
+  "slug": "workday|wd5|Workday",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.workday.com/en-us/company/careers/overview.html",
+  "open_roles": 17,
+  "india_roles": 17,
+  "early_roles": 0
+ },
+ {
+  "name": "Autodesk",
+  "key": "autodesk",
+  "domain": "autodesk.com",
+  "cat": "global-product",
+  "tags": []
+ },
+ {
+  "name": "Splunk",
+  "key": "splunk",
+  "domain": "splunk.com",
+  "cat": "global-product",
+  "tags": [
+   "data",
+   "security"
+  ]
+ },
+ {
+  "name": "Zendesk",
+  "key": "zendesk",
+  "domain": "zendesk.com",
+  "cat": "global-product",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "Walmart Global Tech",
+  "key": "walmartglobal",
+  "domain": "walmart.com",
+  "cat": "global-product",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Target",
+  "key": "target",
+  "domain": "target.com",
+  "cat": "global-product",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Lowe's",
+  "key": "lowes",
+  "domain": "lowes.com",
+  "cat": "global-product",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Tesco Technology",
+  "key": "tesco",
+  "domain": "tesco.com",
+  "cat": "global-product",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Rakuten",
+  "key": "rakuten",
+  "domain": "rakuten.com",
+  "cat": "global-product",
+  "tags": []
+ },
+ {
+  "name": "Glean",
+  "key": "glean",
+  "domain": "glean.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "saas"
+  ]
+ },
+ {
+  "name": "Harness",
+  "key": "harness",
+  "domain": "harness.io",
+  "cat": "global-product",
+  "tags": [
+   "devtools"
+  ]
+ },
+ {
+  "name": "Sumo Logic",
+  "key": "sumologic",
+  "domain": "sumologic.com",
+  "cat": "global-product",
+  "tags": [
+   "data"
+  ],
+  "ats": "greenhouse",
+  "slug": "sumologic",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.sumologic.com/company/careers",
+  "open_roles": 27,
+  "india_roles": 12,
+  "early_roles": 0
+ },
+ {
+  "name": "ThoughtSpot",
+  "key": "thoughtspot",
+  "domain": "thoughtspot.com",
+  "cat": "global-product",
+  "tags": [
+   "data",
+   "ai"
+  ]
+ },
+ {
+  "name": "Media.net",
+  "key": "medianet",
+  "domain": "media.net",
+  "cat": "global-product",
+  "tags": [
+   "adtech"
+  ]
+ },
+ {
+  "name": "Directi",
+  "key": "directi",
+  "domain": "directi.com",
+  "cat": "global-product",
+  "tags": []
+ },
+ {
+  "name": "Agoda",
+  "key": "agoda",
+  "domain": "agoda.com",
+  "cat": "global-product",
+  "tags": [
+   "travel"
+  ],
+  "ats": "greenhouse",
+  "slug": "agoda",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 325,
+  "india_roles": 11,
+  "early_roles": 48
+ },
+ {
+  "name": "Booking.com",
+  "key": "bookingcom",
+  "domain": "booking.com",
+  "cat": "global-product",
+  "tags": [
+   "travel"
+  ]
+ },
+ {
+  "name": "Expedia Group",
+  "key": "expedia",
+  "domain": "expediagroup.com",
+  "cat": "global-product",
+  "tags": [
+   "travel"
+  ]
+ },
+ {
+  "name": "Grab",
+  "key": "grab",
+  "domain": "grab.com",
+  "cat": "global-product",
+  "tags": []
+ },
+ {
+  "name": "Moveworks",
+  "key": "moveworks",
+  "domain": "moveworks.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Eightfold AI",
+  "key": "eightfold",
+  "domain": "eightfold.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "saas"
+  ]
+ },
+ {
+  "name": "Fivetran",
+  "key": "fivetran",
+  "domain": "fivetran.com",
+  "cat": "global-product",
+  "tags": [
+   "data"
+  ],
+  "ats": "greenhouse",
+  "slug": "fivetran",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 181,
+  "india_roles": 25,
+  "early_roles": 5
+ },
+ {
+  "name": "Thoughtworks",
+  "key": "thoughtworks",
+  "domain": "thoughtworks.com",
+  "cat": "global-product",
+  "tags": [
+   "services"
+  ],
+  "ats": "ashby",
+  "slug": "thoughtworks",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 35,
+  "india_roles": 2,
+  "early_roles": 1
+ },
+ {
+  "name": "Samsung R&D India",
+  "key": "samsungrdindia",
+  "domain": "samsung.com",
+  "cat": "bigtech",
+  "tags": [],
+  "ats": "workday",
+  "slug": "sec|wd3|Samsung_Careers",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.samsung.com/in/about-us/careers/",
+  "open_roles": 31,
+  "india_roles": 31,
+  "early_roles": 0
+ },
+ {
+  "name": "Dell Technologies",
+  "key": "dell",
+  "domain": "dell.com",
+  "cat": "bigtech",
+  "tags": []
+ },
+ {
+  "name": "HP",
+  "key": "hp",
+  "domain": "hp.com",
+  "cat": "bigtech",
+  "tags": [],
+  "ats": "greenhouse",
+  "slug": "hp",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 26,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Oracle",
+  "key": "oracle",
+  "domain": "oracle.com",
+  "cat": "bigtech",
+  "tags": [
+   "infra"
+  ]
+ },
+ {
+  "name": "SAP Labs India",
+  "key": "sapindia",
+  "domain": "sap.com",
+  "cat": "bigtech",
+  "tags": [
+   "saas"
+  ]
+ },
+ {
+  "name": "IBM",
+  "key": "ibm",
+  "domain": "ibm.com",
+  "cat": "bigtech",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Cisco",
+  "key": "cisco",
+  "domain": "cisco.com",
+  "cat": "bigtech",
+  "tags": [
+   "infra"
+  ]
+ },
+ {
+  "name": "Arista Networks",
+  "key": "aristanetworks",
+  "domain": "arista.com",
+  "cat": "global-product",
+  "tags": [
+   "infra"
+  ]
+ },
+ {
+  "name": "Juniper Networks",
+  "key": "junipernetworks",
+  "domain": "juniper.net",
+  "cat": "global-product",
+  "tags": [
+   "infra"
+  ]
+ },
+ {
+  "name": "NetApp",
+  "key": "netapp",
+  "domain": "netapp.com",
+  "cat": "global-product",
+  "tags": [
+   "infra"
+  ]
+ },
+ {
+  "name": "Commvault",
+  "key": "commvault",
+  "domain": "commvault.com",
+  "cat": "global-product",
+  "tags": [
+   "infra"
+  ],
+  "ats": "greenhouse",
+  "slug": "commvault",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 55,
+  "india_roles": 8,
+  "early_roles": 4
+ },
+ {
+  "name": "Ericsson",
+  "key": "ericsson",
+  "domain": "ericsson.com",
+  "cat": "global-product",
+  "tags": [
+   "telecom"
+  ]
+ },
+ {
+  "name": "Nokia",
+  "key": "nokia",
+  "domain": "nokia.com",
+  "cat": "global-product",
+  "tags": [
+   "telecom"
+  ]
+ },
+ {
+  "name": "Siemens",
+  "key": "siemens",
+  "domain": "siemens.com",
+  "cat": "global-product",
+  "tags": []
+ },
+ {
+  "name": "Bosch",
+  "key": "bosch",
+  "domain": "bosch.com",
+  "cat": "global-product",
+  "tags": [],
+  "ats": "smartrecruiters",
+  "slug": "BoschGroup",
+  "ats_method": "careers-page",
+  "careers_url": "https://jobs.bosch.com/en",
+  "open_roles": 2000,
+  "india_roles": 335,
+  "early_roles": 674
+ },
+ {
+  "name": "Mercedes-Benz R&D India",
+  "key": "mercedesbenzrdindia",
+  "domain": "mbrdi.co.in",
+  "cat": "global-product",
+  "tags": [
+   "auto"
+  ]
+ },
+ {
+  "name": "NVIDIA",
+  "key": "nvidia",
+  "domain": "nvidia.com",
+  "cat": "semis",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Qualcomm",
+  "key": "qualcomm",
+  "domain": "qualcomm.com",
+  "cat": "semis",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "AMD",
+  "key": "amd",
+  "domain": "amd.com",
+  "cat": "semis",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Intel",
+  "key": "intel",
+  "domain": "intel.com",
+  "cat": "semis",
+  "tags": []
+ },
+ {
+  "name": "Texas Instruments",
+  "key": "texasinstruments",
+  "domain": "ti.com",
+  "cat": "semis",
+  "tags": []
+ },
+ {
+  "name": "Micron",
+  "key": "micron",
+  "domain": "micron.com",
+  "cat": "semis",
+  "tags": []
+ },
+ {
+  "name": "Synopsys",
+  "key": "synopsys",
+  "domain": "synopsys.com",
+  "cat": "semis",
+  "tags": []
+ },
+ {
+  "name": "Cadence",
+  "key": "cadence",
+  "domain": "cadence.com",
+  "cat": "semis",
+  "tags": []
+ },
+ {
+  "name": "Broadcom",
+  "key": "broadcom",
+  "domain": "broadcom.com",
+  "cat": "semis",
+  "tags": []
+ },
+ {
+  "name": "Cerebras",
+  "key": "cerebras",
+  "domain": "cerebras.ai",
+  "cat": "semis",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "cerebras",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 112,
+  "india_roles": 5,
+  "early_roles": 4
+ },
+ {
+  "name": "SambaNova",
+  "key": "sambanova",
+  "domain": "sambanova.ai",
+  "cat": "semis",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Tower Research Capital",
+  "key": "towerresearchcapital",
+  "domain": "tower-research.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "towerresearchcapital",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 92,
+  "india_roles": 13,
+  "early_roles": 21
+ },
+ {
+  "name": "Graviton Research Capital",
+  "key": "gravitonresearchcapital",
+  "domain": "gravitontrading.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "gravitonresearchcapital",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 22,
+  "india_roles": 12,
+  "early_roles": 3
+ },
+ {
+  "name": "Quadeye",
+  "key": "quadeye",
+  "domain": "quadeye.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "AlphaGrep",
+  "key": "alphagrep",
+  "domain": "alphagrep.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "NK Securities Research",
+  "key": "nksecuritiesresearch",
+  "domain": "nksecurities.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "nksecuritiesresearch",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 17,
+  "india_roles": 15,
+  "early_roles": 8
+ },
+ {
+  "name": "D. E. Shaw India",
+  "key": "deshawindia",
+  "domain": "deshawindia.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Arcesium",
+  "key": "arcesium",
+  "domain": "arcesium.com",
+  "cat": "quant",
+  "tags": [
+   "fintech"
+  ],
+  "ats": "greenhouse",
+  "slug": "arcesiumllc",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.arcesium.com/careers",
+  "open_roles": 43,
+  "india_roles": 17,
+  "early_roles": 7
+ },
+ {
+  "name": "Squarepoint Capital",
+  "key": "squarepointcapital",
+  "domain": "squarepoint-capital.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "squarepointcapital",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 88,
+  "india_roles": 23,
+  "early_roles": 21
+ },
+ {
+  "name": "Optiver",
+  "key": "optiver",
+  "domain": "optiver.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "optiver",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "IMC Trading",
+  "key": "imctrading",
+  "domain": "imc.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "imc",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 145,
+  "india_roles": 15,
+  "early_roles": 20
+ },
+ {
+  "name": "Jane Street",
+  "key": "janestreet",
+  "domain": "janestreet.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "janestreet",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 221,
+  "india_roles": 0,
+  "early_roles": 8
+ },
+ {
+  "name": "Citadel",
+  "key": "citadel",
+  "domain": "citadel.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Citadel Securities",
+  "key": "citadelsecurities",
+  "domain": "citadelsecurities.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Jump Trading",
+  "key": "jumptrading",
+  "domain": "jumptrading.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "jumptrading",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 82,
+  "india_roles": 4,
+  "early_roles": 23
+ },
+ {
+  "name": "Hudson River Trading",
+  "key": "hudsonrivertrading",
+  "domain": "hudsonrivertrading.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Two Sigma",
+  "key": "twosigma",
+  "domain": "twosigma.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "WorldQuant",
+  "key": "worldquant",
+  "domain": "worldquant.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "worldquant",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 78,
+  "india_roles": 7,
+  "early_roles": 11
+ },
+ {
+  "name": "Millennium",
+  "key": "millennium",
+  "domain": "mlp.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Qube Research & Technologies",
+  "key": "quberesearch",
+  "domain": "qube-rt.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Dolat Capital",
+  "key": "dolatcapital",
+  "domain": "dolatcapital.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Estee Advisors",
+  "key": "esteeadvisors",
+  "domain": "estee.in",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "iRage",
+  "key": "irage",
+  "domain": "irage.in",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Plutus Research",
+  "key": "plutusresearch",
+  "domain": "plutusresearch.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "APT Portfolio",
+  "key": "aptportfolio",
+  "domain": "aptportfolio.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "aptportfolio",
+  "ats_method": "careers-page",
+  "careers_url": "https://aptportfolio.com/",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Trexquant",
+  "key": "trexquant",
+  "domain": "trexquant.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Akuna Capital",
+  "key": "akunacapital",
+  "domain": "akunacapital.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "akunacapital",
+  "ats_method": "careers-page",
+  "careers_url": "https://akunacapital.com/careers/",
+  "open_roles": 29,
+  "india_roles": 0,
+  "early_roles": 11
+ },
+ {
+  "name": "Flow Traders",
+  "key": "flowtraders",
+  "domain": "flowtraders.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "flowtraders",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.flowtraders.com/careers",
+  "open_roles": 44,
+  "india_roles": 0,
+  "early_roles": 3
+ },
+ {
+  "name": "Da Vinci Trading",
+  "key": "davincitrading",
+  "domain": "davincitrading.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Maven Securities",
+  "key": "mavensecurities",
+  "domain": "mavensecurities.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ],
+  "ats": "greenhouse",
+  "slug": "mavensecuritiesholdingltd",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.mavensecurities.com/jobs/",
+  "open_roles": 32,
+  "india_roles": 0,
+  "early_roles": 3
+ },
+ {
+  "name": "Futures First",
+  "key": "futuresfirst",
+  "domain": "futuresfirst.com",
+  "cat": "quant",
+  "tags": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Goldman Sachs",
+  "key": "goldmansachs",
+  "domain": "goldmansachs.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "JPMorgan Chase",
+  "key": "jpmorganchase",
+  "domain": "jpmorganchase.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Morgan Stanley",
+  "key": "morganstanley",
+  "domain": "morganstanley.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Nomura",
+  "key": "nomura",
+  "domain": "nomura.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Barclays",
+  "key": "barclays",
+  "domain": "barclays.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Deutsche Bank",
+  "key": "deutschebank",
+  "domain": "db.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Wells Fargo",
+  "key": "wellsfargo",
+  "domain": "wellsfargo.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Citi",
+  "key": "citi",
+  "domain": "citi.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "UBS",
+  "key": "ubs",
+  "domain": "ubs.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "BNY",
+  "key": "bny",
+  "domain": "bny.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "American Express",
+  "key": "americanexpress",
+  "domain": "americanexpress.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Visa",
+  "key": "visa",
+  "domain": "visa.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Mastercard",
+  "key": "mastercard",
+  "domain": "mastercard.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "PayPal",
+  "key": "paypal",
+  "domain": "paypal.com",
+  "cat": "finance-mnc",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "OpenAI",
+  "key": "openai",
+  "domain": "openai.com",
+  "cat": "ai-lab",
+  "tags": [
+   "ai",
+   "llm"
+  ],
+  "ats": "ashby",
+  "slug": "openai",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 875,
+  "india_roles": 13,
+  "early_roles": 3
+ },
+ {
+  "name": "Anthropic",
+  "key": "anthropic",
+  "domain": "anthropic.com",
+  "cat": "ai-lab",
+  "tags": [
+   "ai",
+   "llm"
+  ],
+  "ats": "greenhouse",
+  "slug": "anthropic",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.anthropic.com/careers/jobs",
+  "open_roles": 647,
+  "india_roles": 7,
+  "early_roles": 1
+ },
+ {
+  "name": "Google DeepMind",
+  "key": "googledeepmind",
+  "domain": "deepmind.google",
+  "cat": "ai-lab",
+  "tags": [
+   "ai",
+   "research"
+  ]
+ },
+ {
+  "name": "Cohere",
+  "key": "cohere",
+  "domain": "cohere.com",
+  "cat": "ai-lab",
+  "tags": [
+   "ai",
+   "llm"
+  ],
+  "ats": "ashby",
+  "slug": "cohere",
+  "ats_method": "careers-page",
+  "careers_url": "https://cohere.com/careers",
+  "open_roles": 118,
+  "india_roles": 0,
+  "early_roles": 5
+ },
+ {
+  "name": "Mistral AI",
+  "key": "mistral",
+  "domain": "mistral.ai",
+  "cat": "ai-lab",
+  "tags": [
+   "ai",
+   "llm"
+  ],
+  "ats": "ashby",
+  "slug": "mistral.ai",
+  "ats_method": "careers-page",
+  "careers_url": "https://mistral.ai/careers/",
+  "open_roles": 274,
+  "india_roles": 2,
+  "early_roles": 11
+ },
+ {
+  "name": "Perplexity",
+  "key": "perplexity",
+  "domain": "perplexity.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "perplexity",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 144,
+  "india_roles": 0,
+  "early_roles": 4
+ },
+ {
+  "name": "Hugging Face",
+  "key": "huggingface",
+  "domain": "huggingface.co",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "remote"
+  ]
+ },
+ {
+  "name": "Scale AI",
+  "key": "scale",
+  "domain": "scale.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "scaleai",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 162,
+  "india_roles": 1,
+  "early_roles": 10
+ },
+ {
+  "name": "Anysphere (Cursor)",
+  "key": "anysphere",
+  "domain": "cursor.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ]
+ },
+ {
+  "name": "Cognition",
+  "key": "cognition",
+  "domain": "cognition.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "ashby",
+  "slug": "cognition",
+  "ats_method": "careers-page",
+  "careers_url": "https://cognition.com/careers",
+  "open_roles": 119,
+  "india_roles": 3,
+  "early_roles": 2
+ },
+ {
+  "name": "Replit",
+  "key": "replit",
+  "domain": "replit.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "ashby",
+  "slug": "replit",
+  "ats_method": "careers-page",
+  "careers_url": "https://replit.com/careers",
+  "open_roles": 39,
+  "india_roles": 0,
+  "early_roles": 4
+ },
+ {
+  "name": "ElevenLabs",
+  "key": "elevenlabs",
+  "domain": "elevenlabs.io",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "speech",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "elevenlabs",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 100,
+  "india_roles": 7,
+  "early_roles": 1
+ },
+ {
+  "name": "Runway",
+  "key": "runway",
+  "domain": "runwayml.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "media"
+  ],
+  "ats": "ashby",
+  "slug": "runway-ml",
+  "ats_method": "careers-page",
+  "careers_url": "https://runway.com/careers",
+  "open_roles": 48,
+  "india_roles": 0,
+  "early_roles": 4
+ },
+ {
+  "name": "Character.AI",
+  "key": "character",
+  "domain": "character.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "character",
+  "ats_method": "careers-page",
+  "careers_url": "https://character.ai/careers",
+  "open_roles": 13,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Harvey",
+  "key": "harvey",
+  "domain": "harvey.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "harvey",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 376,
+  "india_roles": 7,
+  "early_roles": 10
+ },
+ {
+  "name": "Writer",
+  "key": "writer",
+  "domain": "writer.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "writer",
+  "ats_method": "careers-page",
+  "careers_url": "https://writer.com/company/careers/",
+  "open_roles": 45,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Typeface",
+  "key": "typeface",
+  "domain": "typeface.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "typeface",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 16,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Sierra",
+  "key": "sierra",
+  "domain": "sierra.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "Sierra",
+  "ats_method": "careers-page",
+  "careers_url": "https://sierra.ai/careers",
+  "open_roles": 199,
+  "india_roles": 0,
+  "early_roles": 9
+ },
+ {
+  "name": "Decagon",
+  "key": "decagon",
+  "domain": "decagon.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "decagon",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 92,
+  "india_roles": 0,
+  "early_roles": 3
+ },
+ {
+  "name": "Modal",
+  "key": "modal",
+  "domain": "modal.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "infra"
+  ],
+  "ats": "ashby",
+  "slug": "modal",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 53,
+  "india_roles": 0,
+  "early_roles": 1
+ },
+ {
+  "name": "Together AI",
+  "key": "together",
+  "domain": "together.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "infra"
+  ],
+  "ats": "greenhouse",
+  "slug": "togetherai",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.together.ai/careers",
+  "open_roles": 82,
+  "india_roles": 7,
+  "early_roles": 5
+ },
+ {
+  "name": "Fireworks AI",
+  "key": "fireworks",
+  "domain": "fireworks.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "infra"
+  ],
+  "ats": "ashby",
+  "slug": "fireworks",
+  "ats_method": "careers-page",
+  "careers_url": "https://fireworks.ai/careers",
+  "open_roles": 103,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Groq",
+  "key": "groq",
+  "domain": "groq.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "infra"
+  ]
+ },
+ {
+  "name": "Pinecone",
+  "key": "pinecone",
+  "domain": "pinecone.io",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "data"
+  ],
+  "ats": "ashby",
+  "slug": "pinecone",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.pinecone.io/careers/",
+  "open_roles": 9,
+  "india_roles": 0,
+  "early_roles": 1
+ },
+ {
+  "name": "Weaviate",
+  "key": "weaviate",
+  "domain": "weaviate.io",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "data",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "weaviate",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 2,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Qdrant",
+  "key": "qdrant",
+  "domain": "qdrant.tech",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "data",
+   "remote"
+  ]
+ },
+ {
+  "name": "LangChain",
+  "key": "langchain",
+  "domain": "langchain.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "ashby",
+  "slug": "langchain",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.langchain.com/careers",
+  "open_roles": 101,
+  "india_roles": 0,
+  "early_roles": 4
+ },
+ {
+  "name": "LlamaIndex",
+  "key": "llamaindex",
+  "domain": "llamaindex.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "ashby",
+  "slug": "llamaindex",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 5,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Vapi",
+  "key": "vapi",
+  "domain": "vapi.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "speech"
+  ],
+  "ats": "ashby",
+  "slug": "vapi",
+  "ats_method": "careers-page",
+  "careers_url": "https://vapi.ai/careers",
+  "open_roles": 5,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Retell AI",
+  "key": "retell",
+  "domain": "retellai.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "speech"
+  ],
+  "ats": "ashby",
+  "slug": "retell-ai",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.retellai.com/careers",
+  "open_roles": 16,
+  "india_roles": 0,
+  "early_roles": 1
+ },
+ {
+  "name": "Lovable",
+  "key": "lovable",
+  "domain": "lovable.dev",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "greenhouse",
+  "slug": "lovable",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 60,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "StackBlitz",
+  "key": "stackblitz",
+  "domain": "stackblitz.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ],
+  "ats": "greenhouse",
+  "slug": "stackblitz",
+  "ats_method": "careers-page",
+  "careers_url": "https://bolt.new/careers",
+  "open_roles": 3,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Snorkel AI",
+  "key": "snorkel",
+  "domain": "snorkel.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "data"
+  ],
+  "ats": "greenhouse",
+  "slug": "snorkelai",
+  "ats_method": "careers-page",
+  "careers_url": "https://snorkel.ai/join-us/",
+  "open_roles": 42,
+  "india_roles": 0,
+  "early_roles": 4
+ },
+ {
+  "name": "Weights & Biases",
+  "key": "weightsbiases",
+  "domain": "wandb.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "devtools"
+  ]
+ },
+ {
+  "name": "Anyscale",
+  "key": "anyscale",
+  "domain": "anyscale.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "infra"
+  ],
+  "ats": "ashby",
+  "slug": "anyscale",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.anyscale.com/careers",
+  "open_roles": 23,
+  "india_roles": 5,
+  "early_roles": 0
+ },
+ {
+  "name": "Baseten",
+  "key": "baseten",
+  "domain": "baseten.co",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "infra"
+  ],
+  "ats": "ashby",
+  "slug": "baseten",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.baseten.co/resources/careers/",
+  "open_roles": 108,
+  "india_roles": 0,
+  "early_roles": 3
+ },
+ {
+  "name": "Replicate",
+  "key": "replicate",
+  "domain": "replicate.com",
+  "cat": "ai-startup",
+  "tags": [
+   "ai",
+   "infra"
+  ]
+ },
+ {
+  "name": "Hebbia",
+  "key": "hebbia",
+  "domain": "hebbia.ai",
+  "cat": "ai-startup",
+  "tags": [
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "hebbia-ai",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.hebbia.com/careers",
+  "open_roles": 23,
+  "india_roles": 0,
+  "early_roles": 4
+ },
+ {
+  "name": "Ramp",
+  "key": "ramp",
+  "domain": "ramp.com",
+  "cat": "global-product",
+  "tags": [
+   "fintech",
+   "ai"
+  ],
+  "ats": "greenhouse",
+  "slug": "ramp",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 1,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Notion",
+  "key": "notion",
+  "domain": "notion.so",
+  "cat": "global-product",
+  "tags": [
+   "saas",
+   "ai"
+  ],
+  "ats": "ashby",
+  "slug": "notion",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.notion.com/careers",
+  "open_roles": 178,
+  "india_roles": 2,
+  "early_roles": 13
+ },
+ {
+  "name": "GitLab",
+  "key": "gitlab",
+  "domain": "gitlab.com",
+  "cat": "remote-global",
+  "tags": [
+   "devtools",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "gitlab",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 242,
+  "india_roles": 29,
+  "early_roles": 1
+ },
+ {
+  "name": "Automattic",
+  "key": "automattic",
+  "domain": "automattic.com",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ]
+ },
+ {
+  "name": "Canonical",
+  "key": "canonical",
+  "domain": "canonical.com",
+  "cat": "remote-global",
+  "tags": [
+   "infra",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "canonical",
+  "ats_method": "careers-page",
+  "careers_url": "https://canonical.com/careers",
+  "open_roles": 318,
+  "india_roles": 0,
+  "early_roles": 12
+ },
+ {
+  "name": "Supabase",
+  "key": "supabase",
+  "domain": "supabase.com",
+  "cat": "remote-global",
+  "tags": [
+   "devtools",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "supabase",
+  "ats_method": "careers-page",
+  "careers_url": "https://supabase.com/careers",
+  "open_roles": 82,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "PostHog",
+  "key": "posthog",
+  "domain": "posthog.com",
+  "cat": "remote-global",
+  "tags": [
+   "devtools",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "posthog",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 9,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Vercel",
+  "key": "vercel",
+  "domain": "vercel.com",
+  "cat": "remote-global",
+  "tags": [
+   "devtools",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "vercel",
+  "ats_method": "careers-page",
+  "careers_url": "https://vercel.com/careers",
+  "open_roles": 84,
+  "india_roles": 0,
+  "early_roles": 2
+ },
+ {
+  "name": "Sourcegraph",
+  "key": "sourcegraph",
+  "domain": "sourcegraph.com",
+  "cat": "remote-global",
+  "tags": [
+   "devtools",
+   "ai",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "sourcegraph91",
+  "ats_method": "careers-page",
+  "careers_url": "https://sourcegraph.com/jobs",
+  "open_roles": 7,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Deel",
+  "key": "deel",
+  "domain": "deel.com",
+  "cat": "remote-global",
+  "tags": [
+   "saas",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "deel",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Remote",
+  "key": "remote",
+  "domain": "remote.com",
+  "cat": "remote-global",
+  "tags": [
+   "saas",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "remote",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 2,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Zapier",
+  "key": "zapier",
+  "domain": "zapier.com",
+  "cat": "remote-global",
+  "tags": [
+   "saas",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "zapier",
+  "ats_method": "careers-page",
+  "careers_url": "https://zapier.com/jobs",
+  "open_roles": 9,
+  "india_roles": 2,
+  "early_roles": 0
+ },
+ {
+  "name": "Toptal",
+  "key": "toptal",
+  "domain": "toptal.com",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ],
+  "ats": "lever",
+  "slug": "toptal",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 24,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Turing",
+  "key": "turing",
+  "domain": "turing.com",
+  "cat": "remote-global",
+  "tags": [
+   "ai",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "turing",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 29,
+  "india_roles": 5,
+  "early_roles": 1
+ },
+ {
+  "name": "Andela",
+  "key": "andela",
+  "domain": "andela.com",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "andela",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.andela.com/for-talent",
+  "open_roles": 3,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Mercor",
+  "key": "mercor",
+  "domain": "mercor.com",
+  "cat": "remote-global",
+  "tags": [
+   "ai",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "mercor",
+  "ats_method": "careers-page",
+  "careers_url": "https://www.mercor.com:443/careers/",
+  "open_roles": 103,
+  "india_roles": 0,
+  "early_roles": 15
+ },
+ {
+  "name": "Invisible Technologies",
+  "key": "invisible",
+  "domain": "invisible.co",
+  "cat": "remote-global",
+  "tags": [
+   "ai",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "invisibletech",
+  "ats_method": "careers-page",
+  "careers_url": "https://invisibletech.ai/join-us",
+  "open_roles": 19,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Labelbox",
+  "key": "labelbox",
+  "domain": "labelbox.com",
+  "cat": "remote-global",
+  "tags": [
+   "ai",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "labelbox",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 14,
+  "india_roles": 1,
+  "early_roles": 1
+ },
+ {
+  "name": "Cloudflare",
+  "key": "cloudflare",
+  "domain": "cloudflare.com",
+  "cat": "global-product",
+  "tags": [
+   "infra"
+  ],
+  "ats": "greenhouse",
+  "slug": "cloudflare",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 550,
+  "india_roles": 27,
+  "early_roles": 19
+ },
+ {
+  "name": "Wikimedia Foundation",
+  "key": "wikimediafoundation",
+  "domain": "wikimediafoundation.org",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ]
+ },
+ {
+  "name": "Mozilla",
+  "key": "mozilla",
+  "domain": "mozilla.org",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "mozilla",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 164,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "DuckDuckGo",
+  "key": "duckduckgo",
+  "domain": "duckduckgo.com",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ]
+ },
+ {
+  "name": "Grafana Labs",
+  "key": "grafana",
+  "domain": "grafana.com",
+  "cat": "remote-global",
+  "tags": [
+   "devtools",
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "grafanalabs",
+  "ats_method": "careers-page",
+  "careers_url": "https://grafana.com/careers/",
+  "open_roles": 148,
+  "india_roles": 1,
+  "early_roles": 1
+ },
+ {
+  "name": "Docker",
+  "key": "docker",
+  "domain": "docker.com",
+  "cat": "remote-global",
+  "tags": [
+   "devtools",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "docker",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 43,
+  "india_roles": 0,
+  "early_roles": 3
+ },
+ {
+  "name": "HashiCorp",
+  "key": "hashicorp",
+  "domain": "hashicorp.com",
+  "cat": "global-product",
+  "tags": [
+   "devtools"
+  ]
+ },
+ {
+  "name": "Kong",
+  "key": "kong",
+  "domain": "konghq.com",
+  "cat": "global-product",
+  "tags": [
+   "devtools"
+  ],
+  "ats": "ashby",
+  "slug": "kong",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 115,
+  "india_roles": 10,
+  "early_roles": 3
+ },
+ {
+  "name": "Polygon Labs",
+  "key": "polygon",
+  "domain": "polygon.technology",
+  "cat": "remote-global",
+  "tags": [
+   "crypto",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "polygon-labs",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 7,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "1Password",
+  "key": "1password",
+  "domain": "1password.com",
+  "cat": "remote-global",
+  "tags": [
+   "security",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "1password",
+  "ats_method": "careers-page",
+  "careers_url": "https://1password.com/careers",
+  "open_roles": 77,
+  "india_roles": 0,
+  "early_roles": 1
+ },
+ {
+  "name": "Doist",
+  "key": "doist",
+  "domain": "doist.com",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ]
+ },
+ {
+  "name": "Buffer",
+  "key": "buffer",
+  "domain": "buffer.com",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "buffer",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 2,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Ghost",
+  "key": "ghost",
+  "domain": "ghost.org",
+  "cat": "remote-global",
+  "tags": [
+   "remote"
+  ],
+  "ats": "greenhouse",
+  "slug": "ghost",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 5,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Sentry",
+  "key": "sentry",
+  "domain": "sentry.io",
+  "cat": "global-product",
+  "tags": [
+   "devtools"
+  ],
+  "ats": "ashby",
+  "slug": "sentry",
+  "ats_method": "careers-page",
+  "careers_url": "https://sentry.io/careers/",
+  "open_roles": 39,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Airbyte",
+  "key": "airbyte",
+  "domain": "airbyte.com",
+  "cat": "remote-global",
+  "tags": [
+   "data",
+   "remote"
+  ],
+  "ats": "ashby",
+  "slug": "airbyte",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 12,
+  "india_roles": 0,
+  "early_roles": 2
+ },
+ {
+  "name": "dbt Labs",
+  "key": "dbt",
+  "domain": "getdbt.com",
+  "cat": "remote-global",
+  "tags": [
+   "data",
+   "remote"
+  ]
+ },
+ {
+  "name": "TCS",
+  "key": "tcs",
+  "domain": "tcs.com",
+  "cat": "it-services",
+  "tags": [],
+  "ats": "greenhouse",
+  "slug": "tcs",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 80,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Infosys",
+  "key": "infosys",
+  "domain": "infosys.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Wipro",
+  "key": "wipro",
+  "domain": "wipro.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "HCLTech",
+  "key": "hcltech",
+  "domain": "hcltech.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Tech Mahindra",
+  "key": "mahindra",
+  "domain": "techmahindra.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Cognizant",
+  "key": "cognizant",
+  "domain": "cognizant.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Accenture",
+  "key": "accenture",
+  "domain": "accenture.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Capgemini",
+  "key": "capgemini",
+  "domain": "capgemini.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "LTIMindtree",
+  "key": "ltimindtree",
+  "domain": "ltimindtree.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Deloitte",
+  "key": "deloitte",
+  "domain": "deloitte.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "PwC India",
+  "key": "pwcindia",
+  "domain": "pwc.in",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "EY",
+  "key": "ey",
+  "domain": "ey.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "KPMG",
+  "key": "kpmg",
+  "domain": "kpmg.com",
+  "cat": "it-services",
+  "tags": [],
+  "ats": "lever",
+  "slug": "kpmg",
+  "ats_method": "guess",
+  "careers_url": "",
+  "open_roles": 0,
+  "india_roles": 0,
+  "early_roles": 0
+ },
+ {
+  "name": "Mphasis",
+  "key": "mphasis",
+  "domain": "mphasis.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Persistent Systems",
+  "key": "persistent",
+  "domain": "persistent.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Coforge",
+  "key": "coforge",
+  "domain": "coforge.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Hexaware",
+  "key": "hexaware",
+  "domain": "hexaware.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Zensar",
+  "key": "zensar",
+  "domain": "zensar.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Birlasoft",
+  "key": "birlasoft",
+  "domain": "birlasoft.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Cyient",
+  "key": "cyient",
+  "domain": "cyient.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "L&T Technology Services",
+  "key": "ltservices",
+  "domain": "ltts.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "KPIT Technologies",
+  "key": "kpit",
+  "domain": "kpit.com",
+  "cat": "it-services",
+  "tags": [
+   "auto"
+  ]
+ },
+ {
+  "name": "Tata Elxsi",
+  "key": "tataelxsi",
+  "domain": "tataelxsi.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Happiest Minds",
+  "key": "happiestminds",
+  "domain": "happiestminds.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Sonata Software",
+  "key": "sonata",
+  "domain": "sonata-software.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "NTT DATA",
+  "key": "nttdata",
+  "domain": "nttdata.com",
+  "cat": "it-services",
+  "tags": [],
+  "ats": "workday",
+  "slug": "nttglobaldatacenters|wd501|External",
+  "ats_method": "careers-page",
+  "careers_url": "https://careers.nttdata.com/global/en",
+  "open_roles": 79,
+  "india_roles": 67,
+  "early_roles": 0
+ },
+ {
+  "name": "DXC Technology",
+  "key": "dxc",
+  "domain": "dxc.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Virtusa",
+  "key": "virtusa",
+  "domain": "virtusa.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "UST",
+  "key": "ust",
+  "domain": "ust.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "EPAM Systems",
+  "key": "epam",
+  "domain": "epam.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Nagarro",
+  "key": "nagarro",
+  "domain": "nagarro.com",
+  "cat": "it-services",
+  "tags": [
+   "remote"
+  ]
+ },
+ {
+  "name": "Publicis Sapient",
+  "key": "publicissapient",
+  "domain": "publicissapient.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Sasken",
+  "key": "sasken",
+  "domain": "sasken.com",
+  "cat": "it-services",
+  "tags": []
+ },
+ {
+  "name": "Reliance Jio",
+  "key": "reliancejio",
+  "domain": "jio.com",
+  "cat": "mass-recruiter",
+  "tags": [
+   "telecom"
+  ]
+ },
+ {
+  "name": "Reliance Industries",
+  "key": "relianceindustries",
+  "domain": "ril.com",
+  "cat": "mass-recruiter",
+  "tags": []
+ },
+ {
+  "name": "Tata Digital",
+  "key": "tatadigital",
+  "domain": "tatadigital.com",
+  "cat": "mass-recruiter",
+  "tags": [
+   "ecommerce"
+  ]
+ },
+ {
+  "name": "Bharti Airtel",
+  "key": "bhartiairtel",
+  "domain": "airtel.in",
+  "cat": "mass-recruiter",
+  "tags": [
+   "telecom"
+  ]
+ },
+ {
+  "name": "HDFC Bank",
+  "key": "hdfcbank",
+  "domain": "hdfcbank.com",
+  "cat": "mass-recruiter",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "ICICI Bank",
+  "key": "icicibank",
+  "domain": "icicibank.com",
+  "cat": "mass-recruiter",
+  "tags": [
+   "fintech"
+  ]
+ },
+ {
+  "name": "Bajaj Finserv",
+  "key": "bajajfinserv",
+  "domain": "bajajfinserv.in",
+  "cat": "mass-recruiter",
+  "tags": [
+   "fintech"
+  ]
+ }
+]
