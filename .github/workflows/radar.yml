@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - name: Unit tests (fail fast)
@@ -110,7 +110,7 @@ jobs:
           npx -y wrangler@3 pages deploy site --project-name="$CF_PAGES_PROJECT" --branch=main --commit-dirty=true
       - name: Upload site for GitHub Pages
         if: ${{ !cancelled() && steps.pub.outcome == 'success' && vars.USE_GH_PAGES == 'true' }}
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with: {path: site}
       - name: Keep the schedule alive (once a day)
         if: ${{ !cancelled() && github.event_name == 'schedule' }}
