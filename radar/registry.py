@@ -21,7 +21,8 @@ from typing import Callable
 log = logging.getLogger("radar.registry")
 
 # modules that may define SOURCES; a module that does not exist yet (or fails to import) is skipped, never fatal
-MODULES = ["sources", "sources_remote", "sources_fresher", "bigtech", "sources_funding", "sources_exams"]
+MODULES = ["sources", "sources_remote", "sources_fresher", "sources_more", "bigtech", "bigtech_more", "sources_funding",
+           "sources_exams"]
 
 
 @dataclass

@@ -58,6 +58,8 @@ def score_job(job, signals: dict | None = None) -> None:
         pay *= 0.85  # estimates count a bit less than posted numbers
     if job.employment_type == "intern" and comp.get("source") != "posted":
         pay *= 0.6
+    if comp.get("period") == "hour" and job.employment_type in ("contract", "part-time", "freelance", ""):
+        pay *= 0.6  # hourly contract gigs: "x 2000 h/yr" overstates what is usually part-time, short-term work
     parts = {
         "pay": round(35 * pay, 1),
         "fresher_fit": round(20 * (job.fresher_fit or 0), 1),
@@ -74,6 +76,8 @@ def score_job(job, signals: dict | None = None) -> None:
     if (job.extra or {}).get("deadline"):
         sig += 1
     parts["signal"] = min(5.0, sig)
+    if (job.extra or {}).get("via") in ("internshala", "instahyre"):
+        parts["host"] = -5.0  # job-board-hosted listing, mostly low-stipend: below the company's own careers page
     if (job.extra or {}).get("evergreen"):
         parts["stale"] = -15.0  # ATS posting older than a year: likely an evergreen talent pool
     job.score_parts = parts

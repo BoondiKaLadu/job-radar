@@ -13,18 +13,29 @@ coverage can grow to thousands of companies without every run paying for all of 
 Where boards come from: the seed list + earlier detection (companies.json), the Common Crawl harvest
 (tools/bootstrap_boards.py -> data/board_seeds.json), YC / funded-startup discovery by company-name slug probing
 (`discover`), and the Workday tenant catalogue in radar/bigtech.py.
+
+Sharding: a full run can hand the board scan to N parallel runners (`python -m radar boards-shard --shard I --of N`).
+Each takes the boards whose stable hash lands in its partition, fetches them with the same worker logic, and writes
+shard-I.json; the main run then merges those files (`apply_shards`) instead of fetching the same boards itself.
 """
 from __future__ import annotations
 
+import glob
+import hashlib
+import json
 import logging
 import os
 import re
+import threading
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import TimeoutError as FuturesTimeout
 
 from . import ats
-from .classify import TECH_FAMILIES, classify_job, role_family
+from .classify import TECH_FAMILIES, classify_job, is_generic_title, role_family
 from .http import Http, HttpError
+from .models import Job
 from .util import atomic_write_json, company_key, domain_of, iso, load_json, now_utc, parse_time
 
 log = logging.getLogger("radar.boards")
@@ -42,6 +53,10 @@ ATS_ORDER = {"ashby": 0, "greenhouse": 1, "lever": 2, "workable": 3, "gem": 3, "
 HOST_INTERVALS = {"boards-api.greenhouse.io": 0.12, "api.lever.co": 0.12, "api.eu.lever.co": 0.2, "api.ashbyhq.com": 0.12,
                   "apply.workable.com": 0.6, "api.smartrecruiters.com": 0.2}
 CRAWL_ATS = ("greenhouse", "lever", "ashby", "workable", "smartrecruiters", "gem", "rippling", "workday-early", "bamboohr")
+HEALTH_KEY = "Company job boards (ATS)"
+SHARD_VERSION = 1
+# the fields one fetch changes on a board record (see _fetch_boards / _fetch_one); a shard hands back exactly these
+FETCH_FIELDS = ("status", "last_try", "last_ok", "fails", "jobs", "fresher")
 
 
 def make_http() -> Http:
@@ -56,6 +71,15 @@ def load() -> dict:
 
 def save(boards: dict) -> None:
     atomic_write_json(BOARDS_PATH, boards, indent=None)
+
+
+def prepare(path: str | None = None) -> dict:
+    """The registry as a run sees it just before fetching: data/boards.json (or `path`, read only) synced with the seed
+    companies, the Common Crawl harvest and the Workday catalogue. No network, nothing written."""
+    boards = load_json(path or BOARDS_PATH, {}) or {}
+    companies = load_json(os.path.join(ROOT, "data", "companies.json"), []) or []
+    sync(boards, companies, extra_boards())
+    return boards
 
 
 def pretty(slug: str) -> str:
@@ -146,18 +170,43 @@ def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> 
 # ------------------------------------------------------------------ fetching
 
 def _tech_title(job) -> bool:
-    return role_family(job.title, job.department or "", "") in TECH_FAMILIES
+    # a programme-name title ("Grad Intern") goes on to classify_job, which reads the description
+    return role_family(job.title, job.department or "", "") in TECH_FAMILIES or is_generic_title(job.title)
 
 
 def board_key(b: dict) -> str:
     return f"{b['ats']}:{b['slug'].lower()}"
 
 
+def extra_boards() -> list[dict]:
+    """Boards that come from code rather than data files: the Workday catalogue and verified high-pay ATS boards."""
+    out: list[dict] = []
+    try:
+        from . import bigtech
+        out += [{**w, "ats": "workday-early"} for w in getattr(bigtech, "WORKDAY_BOARDS", [])]
+    except Exception:  # noqa: BLE001
+        log.exception("bigtech Workday catalogue failed to load")
+    try:
+        from . import bigtech_more
+        out += [dict(b) for b in getattr(bigtech_more, "PRIORITY_BOARDS", [])]
+    except Exception:  # noqa: BLE001
+        log.exception("bigtech_more priority boards failed to load")
+    return out
+
+
+# Workday's Cloudflare limit is shared by all *.myworkdayjobs.com tenants per IP: never run many tenants at once
+_WD_SEM = threading.BoundedSemaphore(4)
+
+
 def _fetch_one(http: Http, b: dict, keep):
     fn = ats.ADAPTERS.get(b["ats"])
     first_fetch = b.get("status", "new") in ("new", "dead")  # whole backlog looks new: alert only on recent postings
     try:
-        jobs = fn(http, b["slug"], b.get("name") or "")
+        if b["ats"].startswith("workday"):
+            with _WD_SEM:
+                jobs = fn(http, b["slug"], b.get("name") or "")
+        else:
+            jobs = fn(http, b["slug"], b.get("name") or "")
     except HttpError as exc:
         return b, None, ("dead" if exc.status in (404, 410) else f"http {exc.status}")
     except Exception as exc:  # noqa: BLE001
@@ -186,51 +235,238 @@ def _fetch_one(http: Http, b: dict, keep):
     return b, (total, kept), None
 
 
+def _fetch_boards(http: Http, due: list[dict], keep, seconds: int = 0, workers: int = 16, grace: float | None = None) -> dict:
+    """Fetch `due` boards in parallel and update their records in place. No board is started after the time budget
+    (`seconds`, else env RADAR_BOARD_SECONDS); those count as deferred. With `grace`, in-flight fetches still running
+    `grace` seconds after the budget are abandoned (their boards untouched) so a hung host cannot stall the caller.
+    Returns {jobs, per_company, fetched, touched, counts{ok, dead, failed, skipped, abandoned}, seconds}."""
+    now = iso(now_utc())
+    budget = seconds or int(os.environ.get("RADAR_BOARD_SECONDS", 14 * 60))
+    deadline = time.time() + budget
+    kept_all, per_company, done, touched = [], {}, set(), []
+    counts = Counter(ok=0, dead=0, failed=0, skipped=0, abandoned=0)
+    t0 = time.time()
+
+    def work(b):
+        if time.time() > deadline:
+            return b, None, "deferred"
+        try:
+            return _fetch_one(http, b, keep)
+        except Exception as exc:  # noqa: BLE001  one malformed board record must never end the scan
+            return b, None, (str(exc)[:80] or exc.__class__.__name__)
+
+    pool = ThreadPoolExecutor(max(1, workers))
+    futs = [pool.submit(work, b) for b in due]
+    handled = 0
+    try:
+        for f in as_completed(futs, timeout=None if grace is None else budget + grace):
+            handled += 1
+            b, res, err = f.result()
+            if err == "deferred":
+                counts["skipped"] += 1
+                continue
+            b["last_try"] = now
+            touched.append(b)
+            if err is None:
+                total, kept = res
+                b.update(status="live", last_ok=now, fails=0, jobs=total, fresher=len(kept))
+                counts["ok"] += 1
+                done.add(board_key(b))
+                per_company[b.get("company_key", "")] = per_company.get(b.get("company_key", ""), 0) + total
+                kept_all.extend(kept)
+            elif err == "dead":
+                b.update(status="dead", fails=0, jobs=0, fresher=0)
+                counts["dead"] += 1
+                done.add(board_key(b))
+            else:
+                b["fails"] = min(b.get("fails", 0) + 1, 8)
+                counts["failed"] += 1
+    except FuturesTimeout:
+        counts["abandoned"] = len(futs) - handled
+        log.warning("boards: %d fetch(es) still running %ss after the time budget; abandoned", counts["abandoned"], grace)
+    finally:
+        pool.shutdown(wait=grace is None, cancel_futures=grace is not None)
+    return {"jobs": kept_all, "per_company": per_company, "fetched": done, "touched": touched, "counts": dict(counts),
+            "seconds": round(time.time() - t0, 1)}
+
+
+def _report(boards: dict, health: dict, stats: dict, counts: dict, kept: int, seconds: float, prefix: str = "",
+            **extra) -> None:
+    """The one Status-tab line (and stats row) for the board scan."""
+    live = sum(1 for b in boards.values() if b.get("status") == "live")
+    new_left = sum(1 for b in boards.values() if b.get("status") == "new")
+    skipped = counts.get("skipped", 0) + counts.get("abandoned", 0)
+    health[HEALTH_KEY] = (f"ok ({prefix}{counts.get('ok', 0)} boards fetched, {kept} fresher-eligible jobs; {live} live, "
+                          f"{new_left} not yet probed, {counts.get('dead', 0)} newly dead, {counts.get('failed', 0)} flaky, "
+                          f"{skipped} deferred) {seconds:.0f}s")
+    stats[HEALTH_KEY] = {"kind": "jobs", "status": "ok", "fetched": kept, "seconds": round(seconds, 1), **extra}
+
+
 def fetch_due(http: Http, boards: dict, mode: str, keep, health: dict, stats: dict, new_budget: int = 1500,
               seconds: int = 0, workers: int = 16) -> tuple[list, dict, set]:
     """Fetch the boards that are due. Jobs are classified and filtered in the worker (`keep(job) -> bool`) so only
     fresher-eligible ones are held in memory. Returns (kept jobs, {company_key: open_role_count},
     {board keys fetched OK or newly found dead this run}): the last is the evidence used to close missing jobs."""
     due = select_due(boards, mode, new_budget)
-    now = iso(now_utc())
-    deadline = time.time() + (seconds or int(os.environ.get("RADAR_BOARD_SECONDS", 14 * 60)))
-    kept_all, per_company, done = [], {}, set()
-    ok = dead = failed = skipped = 0
+    res = _fetch_boards(http, due, keep, seconds, workers)
+    _report(boards, health, stats, res["counts"], len(res["jobs"]), res["seconds"])
+    return res["jobs"], res["per_company"], res["fetched"]
+
+
+# ------------------------------------------------------------------ sharding
+# A full run's board scan split over N runners (separate machines, separate IPs, separate ATS rate limits).
+
+def shard_of(key: str, of: int) -> int:
+    """Stable partition of a board key: hashlib, because Python salts str hash() per process."""
+    digest = hashlib.blake2b((key or "").lower().encode("utf-8"), digest_size=8).digest()
+    return int.from_bytes(digest, "big") % max(1, int(of))
+
+
+def select_shard(boards: dict, shard: int, of: int, new_budget: int) -> list[dict]:
+    """What a full run would fetch (hot + rest + new), restricted to partition `shard` of `of`; the new-board budget
+    applies within the partition, so N shards together can probe N x new_budget never-fetched boards."""
+    part = {k: b for k, b in boards.items() if shard_of(k, of) == shard}
+    return select_due(part, "full", new_budget)
+
+
+def run_shard(http: Http, boards: dict, shard: int, of: int, keep, new_budget: int, seconds: int = 0,
+              workers: int = 24, grace: float = 120) -> dict:
+    """Scan one shard and return the JSON-ready payload written to shard-I.json: the touched board records, the kept
+    jobs (Job.to_dict, rebuilt with Job.from_dict), per-company open-role counts, fetched board keys and stats."""
     t0 = time.time()
+    due = select_shard(boards, shard, of, new_budget)
+    res = _fetch_boards(http, due, keep, seconds, workers, grace=grace)
+    st = {**res["counts"], "selected": len(due), "kept": len(res["jobs"]), "seconds": round(time.time() - t0, 1)}
+    payload = {
+        "version": SHARD_VERSION, "shard": int(shard), "of": int(of), "created_at": iso(now_utc()), "new_budget": new_budget,
+        "due": [board_key(b) for b in due],
+        "boards": {board_key(b): dict(b) for b in res["touched"]},
+        "jobs": [j.to_dict() for j in res["jobs"]],
+        "per_company": res["per_company"],
+        "fetched": sorted(res["fetched"]),
+        "stats": st,
+    }
+    payload["health"] = (f"shard {shard}/{of}: {st['ok']} boards fetched of {st['selected']} due, {st['kept']} fresher-eligible "
+                         f"jobs, {st['dead']} newly dead, {st['failed']} flaky, {st['skipped']} deferred, "
+                         f"{st['abandoned']} abandoned, {st['seconds']:.0f}s")
+    log.info("boards %s", payload["health"])
+    return payload
 
-    def work(b):
-        if time.time() > deadline:
-            return b, None, "deferred"
-        return _fetch_one(http, b, keep)
 
-    with ThreadPoolExecutor(workers) as pool:
-        futs = [pool.submit(work, b) for b in due]
-        for f in as_completed(futs):
-            b, res, err = f.result()
-            if err == "deferred":
-                skipped += 1
+def shard_path(out_dir: str, shard: int) -> str:
+    return os.path.join(out_dir, f"shard-{int(shard)}.json")
+
+
+def write_shard(out_dir: str, payload: dict) -> str:
+    path = shard_path(out_dir, payload["shard"])
+    atomic_write_json(path, payload, indent=None)
+    return path
+
+
+def load_shards(path: str, max_age_h: float | None = None) -> list[dict]:
+    """Valid shard payloads under `path` (searched recursively, so per-artifact sub-folders work too). Unreadable,
+    foreign-version or stale (> max_age_h, env RADAR_SHARD_MAX_AGE_H, default 6 h) files are skipped; for a repeated
+    (of, shard) the newest wins. A missing or empty directory gives []."""
+    if not path or not os.path.isdir(path):
+        return []
+    max_age_h = max_age_h if max_age_h is not None else float(os.environ.get("RADAR_SHARD_MAX_AGE_H", 6))
+    now = now_utc()
+    best: dict = {}
+    for fp in sorted(glob.glob(os.path.join(path, "**", "shard-*.json"), recursive=True)):
+        try:
+            with open(fp, encoding="utf-8") as fh:
+                p = json.load(fh)
+            of, shard = int(p["of"]), int(p["shard"])
+            if p.get("version") != SHARD_VERSION or not 0 <= shard < of:
+                raise ValueError(f"version {p.get('version')!r}, shard {shard}/{of}")
+            if _age_h(p.get("created_at"), now) > max_age_h:
+                log.warning("boards: shard file %s is stale (%s), ignored", os.path.basename(fp), p.get("created_at"))
                 continue
-            b["last_try"] = now
-            if err is None:
-                total, kept = res
-                b.update(status="live", last_ok=now, fails=0, jobs=total, fresher=len(kept))
-                ok += 1
-                done.add(board_key(b))
-                per_company[b.get("company_key", "")] = per_company.get(b.get("company_key", ""), 0) + total
-                kept_all.extend(kept)
-            elif err == "dead":
-                b.update(status="dead", fails=0, jobs=0, fresher=0)
-                dead += 1
-                done.add(board_key(b))
-            else:
-                b["fails"] = min(b.get("fails", 0) + 1, 8)
-                failed += 1
-    live = sum(1 for b in boards.values() if b.get("status") == "live")
-    new_left = sum(1 for b in boards.values() if b.get("status") == "new")
-    health["Company job boards (ATS)"] = (f"ok ({ok} boards fetched, {len(kept_all)} fresher-eligible jobs; {live} live, "
-                                          f"{new_left} not yet probed, {dead} newly dead, {failed} flaky, {skipped} deferred) "
-                                          f"{time.time() - t0:.0f}s")
-    stats["Company job boards (ATS)"] = {"kind": "jobs", "status": "ok", "fetched": len(kept_all), "seconds": round(time.time() - t0, 1)}
+        except Exception as exc:  # noqa: BLE001
+            log.warning("boards: shard file %s unusable: %s", os.path.basename(fp), str(exc)[:120])
+            continue
+        cur = best.get((of, shard))
+        if cur is None or (p.get("created_at") or "") > (cur.get("created_at") or ""):
+            best[(of, shard)] = p
+    return [best[k] for k in sorted(best)]
+
+
+def _merge_board(boards: dict, key: str, rec: dict) -> None:
+    """Fold a shard's fetch result for one board into the registry: only what a fetch changes, so whatever this run
+    learned meanwhile (a better src or name from discovery/sync) survives."""
+    cur = boards.get(key)
+    if cur is None:
+        if rec.get("ats") and rec.get("slug"):
+            boards[key] = dict(rec)
+        return
+    for f in FETCH_FIELDS:
+        if f in rec:
+            cur[f] = rec[f]
+    for f in ("name", "company_key"):
+        if rec.get(f) and not cur.get(f):
+            cur[f] = rec[f]
+
+
+def apply_shards(http: Http, boards: dict, shards: list[dict], keep, health: dict, stats: dict, new_budget: int = 1500,
+                 seconds: int = 0, workers: int = 16) -> tuple[list, dict, set]:
+    """Use shard results in place of fetch_due: merge board records (status / backoff persist), rebuild the kept jobs,
+    union per-company counts and fetched boards. Then fetch, within a small time budget (`seconds`, else env
+    RADAR_SHARD_RESIDUAL_SECONDS, default 300), only what no shard covered: due boards of partitions whose shard file
+    is missing, and brand-new boards of known companies added after the shards ran (YC / funding discovery).
+    Same return value as fetch_due."""
+    kept_all: list = []
+    per_company: dict = {}
+    done: set = set()
+    claimed: set = set()
+    counts = Counter(ok=0, dead=0, failed=0, skipped=0, abandoned=0)
+    wall = 0.0
+    bad = 0
+    for p in shards:
+        for key, rec in (p.get("boards") or {}).items():
+            if isinstance(rec, dict):
+                _merge_board(boards, key, rec)
+        for d in p.get("jobs") or []:
+            try:
+                kept_all.append(Job.from_dict(d))
+            except Exception:  # noqa: BLE001
+                bad += 1
+        for k, v in (p.get("per_company") or {}).items():
+            per_company[k] = per_company.get(k, 0) + int(v or 0)
+        done.update(p.get("fetched") or [])
+        claimed.update(p.get("due") or [])
+        st = p.get("stats") or {}
+        for k in counts:
+            counts[k] += int(st.get(k) or 0)
+        wall = max(wall, float(st.get("seconds") or 0))
+    if bad:
+        log.warning("boards: %d shard job record(s) could not be rebuilt", bad)
+    parts = {(int(p["of"]), int(p["shard"])) for p in shards}
+
+    def uncovered(key: str, b: dict) -> bool:
+        if key in claimed:
+            return False
+        if not any(shard_of(key, of) == i for of, i in parts):
+            return True  # its shard failed or never ran
+        return b.get("status", "new") == "new" and not b.get("last_try") and PRIORITY.get(b.get("src"), 9) <= 2
+
+    rest = {k: b for k, b in boards.items() if uncovered(k, b)}
+    due = select_due(rest, "full", new_budget) if rest else []
+    residual = 0
+    if due:
+        res = _fetch_boards(http, due, keep, seconds or int(os.environ.get("RADAR_SHARD_RESIDUAL_SECONDS", 300)), workers)
+        kept_all.extend(res["jobs"])
+        for k, v in res["per_company"].items():
+            per_company[k] = per_company.get(k, 0) + v
+        done |= res["fetched"]
+        for k in counts:
+            counts[k] += res["counts"].get(k, 0)
+        wall += res["seconds"]
+        residual = len(due)
+    of_n = max((of for of, _ in parts), default=0)
+    prefix = f"{len(parts)}/{of_n} shards" + (f" + {residual} unsharded" if residual else "") + ": "
+    _report(boards, health, stats, counts, len(kept_all), wall, prefix, shards=len(parts), unsharded=residual)
+    log.info("boards: merged %d shard file(s): %d fresher-eligible jobs, %d boards fetched, %d residual",
+             len(parts), len(kept_all), counts["ok"], residual)
     return kept_all, per_company, done
 
 

@@ -2,8 +2,10 @@
 
 Order of evidence:
   1. salary posted in the job (ATS field or text)        -> source "posted"
-  2. company pay tier (curated, approximate fresher CTC)  -> source "company tier (estimate)"
-  3. category / startup default                           -> source "category default (estimate)"
+  2. published fresher track at a mass recruiter          -> source "<CO> track (published, approx.)"
+  3. company band (curated fresher CTC range, BANDS)      -> source "company band (estimate)"
+  4. company pay tier (curated, approximate fresher CTC)  -> source "company tier (estimate)"
+  5. category / startup default                           -> source "category default (estimate)"
 
 Tier bands are first-year fresher CTC in India, INR lakhs per annum (LPA). They are rough public
 figures (levels.fyi, AmbitionBox, campus-offer reports) and are always labelled as estimates.
@@ -34,6 +36,28 @@ OVERRIDES = {
     "hp": "C", "samsungrdindia": "B", "thoughtworks": "C", "walmartglobaltech": "A", "target": "B",
     "sahaj": "B", "sahajsoftware": "B", "fractalanalytics": "C", "musigma": "D", "latentviewanalytics": "D",
     "tigeranalytics": "C", "tredence": "C", "mercedesbenzrdindia": "C", "bosch": "C", "siemens": "C",
+    # quant / HFT (boards in data/companies.json and bigtech_more.PRIORITY_BOARDS)
+    "janestreet": "S", "optiver": "S", "imc": "S", "imctrading": "S", "citadel": "S", "citadelsecurities": "S",
+    "hudsonrivertrading": "S", "jumptrading": "S", "twosigma": "S", "squarepointcapital": "S", "akunacapital": "S",
+    "drw": "S", "deshaw": "S", "flowtraders": "S", "virtufinancial": "A", "worldquant": "A", "mavensecurities": "A",
+    "aptportfolio": "A",
+    # big tech / product companies reached through radar/bigtech.py + radar/bigtech_more.py
+    "walmartglobal": "A", "samsara": "A", "datadog": "A", "gitlab": "A", "roblox": "A", "figma": "A", "palantir": "A",
+    "spotify": "A", "plaid": "A", "westerndigital": "B", "infineon": "C", "ericsson": "C",
+    "statestreet": "C", "citi": "C", "hsbc": "C", "intel": "B", "appliedmaterials": "B", "analogdevices": "B",
+    "kla": "B", "globalfoundries": "B", "motorola": "C", "vanguard": "C", "warnerbrosdiscovery": "B",
+}
+# Company-specific first-year fresher CTC bands in India (LPA, incl. joining bonus / first-year stock where usual).
+# Rough public figures (campus-placement reports, levels.fyi India new-grad entries), always shown as estimates.
+# Checked before OVERRIDES so the top payers are ranked apart from each other, not lumped into one tier.
+BANDS = {
+    "uber": (45, 60), "atlassian": (45, 60), "microsoft": (40, 52), "rubrik": (40, 55), "google": (32, 45),
+    "amazon": (28, 45), "nvidia": (30, 45), "salesforce": (32, 45), "servicenow": (30, 42), "intuit": (30, 40),
+    "nutanix": (30, 40), "adobe": (28, 42), "databricks": (35, 50), "visa": (25, 35), "paypal": (25, 35),
+    "walmartglobal": (25, 33), "swiggy": (25, 35), "cisco": (20, 30), "goldmansachs": (20, 30), "qualcomm": (18, 26),
+    "morganstanley": (18, 25), "oracle": (15, 25), "mastercard": (15, 22), "jpmorganchase": (15, 20),
+    "hewlettpackardenterprise": (15, 20), "micron": (15, 20), "westerndigital": (15, 20), "citi": (10, 14),
+    "hp": (10, 14), "infineon": (8, 12), "statestreet": (7, 10), "ericsson": (6, 9), "ibm": (4.5, 8),
 }
 # Specific fresher tracks at mass recruiters (approx. published CTC, LPA)
 TRACKS = [
@@ -85,6 +109,13 @@ def estimate(company_key: str, cat: str, title: str, fx: dict, intern: bool = Fa
     for co, rx, (lo, hi) in TRACKS:
         if company_key.startswith(co) and re.search(rx, title or "", re.I):
             return _band(lo, hi, inr_rate, f"{co.upper()} track (published, approx.)")
+    if company_key in BANDS:
+        lo, hi = BANDS[company_key]
+        res = _band(lo, hi, inr_rate, "company band (estimate)")
+        res["tier"] = tier_of_lpa((lo + hi) / 2)
+        if intern:
+            res["note"] = "intern stipend is usually ~1/12 of this per month or less"
+        return res
     tier = tier_for(company_key, cat) or STAGE_TIER.get(stage)
     if tier:
         lo, hi = TIERS[tier]

@@ -170,6 +170,11 @@ const SORTS = {
   new: (a, b) => (Date.parse(b.posted_at || b.first_seen) || 0) - (Date.parse(a.posted_at || a.first_seen) || 0),
   deadline: (a, b) => (Date.parse(a.deadline) || 9e15) - (Date.parse(b.deadline) || 9e15),
 };
+function liveBadge(l) {
+  if (!l || !l.status || l.status === "unknown") return "";
+  if (l.status === "open") return `<span class="b" title="Checked ${esc(l.via || "")}: ${esc(l.why || "")}">✔ verified open ${ago(l.checked_at)}</span>`;
+  return `<span class="b dl" title="${esc(l.why || "")}">⚠ may be closed</span>`;
+}
 function jobCard(j) {
   const parts = j.score_parts || {};
   const tip = Object.entries(parts).map(([k, v]) => `${k}: ${v}`).join("\n");
@@ -191,6 +196,7 @@ function jobCard(j) {
         ${elig ? `<span class="b">${elig}</span>` : ""}
         ${j.deadline ? `<span class="b dl">⏰ ${fmtDate(j.deadline)} (${until(j.deadline)})</span>` : ""}
         ${j.visa_sponsorship ? '<span class="b">visa sponsorship</span>' : ""}
+        ${liveBadge(j.live)}
       </div></div>
       <div class="score" title="${esc(tip)}">${Math.round(j.score)}<small>score</small></div></div>
     <div class="actions">${link(j.apply_url || j.url, "Apply ↗", "btn primary")}${mailBtn}${trackBtn(j.id, "job", j.title, j.company, j.url)}</div>

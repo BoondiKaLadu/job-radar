@@ -591,6 +591,45 @@ _HARD_NONTECH_RX = re.compile(
 )
 
 
+_GENERIC_WORDS = set("""intern interns internship internships summer winter spring fall autumn college campus graduate graduates grad
+grads university student students trainee trainees apprentice apprentices apprenticeship program programme hire hires
+hiring batch fresher freshers no work experience engineering engineer technology tech early career careers associate
+applied science sciences research and of the for in to role position opportunity off cycle co op coop new
+""".split())
+_GENERIC_CORE_RX = re.compile(r"\b(intern|internship|trainee|apprentice|apprenticeship|graduate|grad|campus|fresher)\b", re.I)
+_DESC_AI_RX = re.compile(r"machine learning|deep learning|artificial intelligence|\bnlp\b|computer vision|\bllms?\b|"
+                         r"generative ai|neural network", re.I)
+_DESC_DATA_RX = re.compile(r"data scien|data analy|analytics|\bsql\b|data engineer", re.I)
+_DESC_SWE_RX = re.compile(r"software|programming|\bcoding\b|computer science|\bdeveloper|\bpython\b|\bjava\b|"
+                          r"c\+\+|full[- ]stack|back[- ]end|front[- ]end|web development|algorithms", re.I)
+_DESC_HW_RX = re.compile(r"\bvlsi\b|\brtl\b|circuit|analog|mechanical|electrical engineering|semiconductor|"
+                         r"\bpcb\b|manufacturing|chemical", re.I)
+
+
+def is_generic_title(title: str) -> bool:
+    """'Intern', 'College Intern', '(IND) Grad Intern - No Work Experience', '2027 Campus Hire': the title names a
+    programme, not a role, so the role has to come from the description."""
+    t = title or ""
+    if not _GENERIC_CORE_RX.search(t):
+        return False
+    words = [w for w in re.findall(r"[a-z]+", re.sub(r"\([^)]*\)|\b20\d\d\b", " ", t.lower())) if len(w) > 1]
+    return bool(words) and all(w in _GENERIC_WORDS for w in words)
+
+
+def _family_from_description(desc: str) -> str:
+    d = (desc or "")[:4000]
+    sw, ai, data, hw = (len(rx.findall(d)) for rx in (_DESC_SWE_RX, _DESC_AI_RX, _DESC_DATA_RX, _DESC_HW_RX))
+    if hw > sw + ai + data:
+        return "other"
+    if ai >= 2 or (ai and ai >= sw):
+        return "ai-ml"
+    if data >= 2 and data > sw:
+        return "data"
+    if sw >= 2 or (sw and (ai or data)):
+        return "swe"
+    return "other"
+
+
 def role_family(title: str, department: str = "", description: str = "") -> str:
     t, dept = title or "", department or ""
     if _GIG_RX.search(t) and not _SOFT_RX.search(t):
@@ -635,6 +674,8 @@ def role_family(title: str, department: str = "", description: str = "") -> str:
         return "ai-ml"
     if re.search(r"\bquant", dept, re.I):
         return "quant"
+    if is_generic_title(t):  # "Grad Intern - No Work Experience": a programme name, so read the description
+        return _family_from_description(description)
     return "other"
 
 

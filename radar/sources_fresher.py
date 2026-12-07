@@ -81,7 +81,17 @@ _SPONSOR = {
     "u.s. citizenship is required": ("US citizenship required", False),
     "does not offer sponsorship": ("does not offer sponsorship", False),
 }
-_PAST_TERMS = {"summer 2026", "spring 2026", "fall 2026", "summer 2025", "winter 2025", "fall 2025"}
+_TERM_END_MONTH = {"winter": 2, "spring": 5, "summer": 8, "fall": 11, "autumn": 11}
+
+
+def _past_term(term: str, now=None) -> bool:
+    """'Summer 2026' is past once its season has ended (Spring from June, Summer from September, Fall from December)."""
+    m = re.match(r"^\s*(winter|spring|summer|fall|autumn)\s+(20\d\d)\s*$", term or "", re.I)
+    if not m:
+        return False
+    now = now or now_utc()
+    year, end = int(m.group(2)), _TERM_END_MONTH[m.group(1).lower()]
+    return year < now.year or (year == now.year and now.month > end)
 
 
 def _simplify_listings(http: Http, repo: str, kind: str, label: str) -> list[Job]:
@@ -94,7 +104,7 @@ def _simplify_listings(http: Http, repo: str, kind: str, label: str) -> list[Job
             if not x.get("active") or x.get("is_visible") is False:
                 continue
             terms = [str(t) for t in (x.get("terms") or []) if t]
-            if terms and all(t.lower() in _PAST_TERMS for t in terms):
+            if terms and all(_past_term(t) for t in terms):
                 continue
             title = (x.get("title") or "").strip()
             url = x.get("url") or ""
@@ -121,18 +131,50 @@ def _simplify_listings(http: Http, repo: str, kind: str, label: str) -> list[Job
     return out
 
 
-def simplify_internships(http: Http) -> list[Job]:
-    """Current-cycle internships list (Summer<next year> in autumn/winter, Summer<this year> before August)."""
-    now = now_utc()
-    year = now.year + 1 if now.month >= 8 else now.year
-    out, ok = [], 0
-    for y in (year + 1, year):  # next cycle's repo appears in late summer; a missing repo is not an error
+_REPO_CACHE: dict[str, bool] = {}
+
+
+def hiring_cycle(now=None) -> int:
+    """Recruiting season year: Summer<next year> internships / class-of-<next year> new grads from August on."""
+    now = now or now_utc()
+    return now.year + 1 if now.month >= 8 else now.year
+
+
+def _repo_exists(http: Http, repo: str, file: str, branch: str) -> bool:
+    url = f"{RAW}/{repo}/{branch}/{file}"
+    if url not in _REPO_CACHE:
         try:
-            out.extend(_simplify_listings(http, f"SimplifyJobs/Summer{y}-Internships", "internship",
-                                          f"SimplifyJobs Summer {y} internships list"))
+            _REPO_CACHE[url] = http.request("HEAD", url, retries=1, timeout=(8, 20)).status_code == 200
+        except Exception as exc:  # noqa: BLE001
+            log.debug("probe %s: %s", repo, exc)
+            return False  # network trouble: not cached, retried next run
+    return _REPO_CACHE[url]
+
+
+def newest_repos(http: Http, pattern: str, file: str = ".github/scripts/listings.json", branch: str = "dev",
+                 both: bool = True) -> list[tuple[str, int]]:
+    """Season-named repos ('SimplifyJobs/Summer{y}-Internships') that exist, newest first.
+
+    Returns the current and (once it appears) next cycle's repos; when neither exists yet, falls back to the newest
+    older one, so a list that is late to roll over never goes dark. `both=False` returns only the newest."""
+    cycle = hiring_cycle()
+    picked = [(pattern.format(y=y), y) for y in (cycle + 1, cycle) if _repo_exists(http, pattern.format(y=y), file, branch)]
+    if not picked:  # older cycles are probed only when needed (one HEAD request each)
+        picked = next(([(pattern.format(y=y), y)] for y in (cycle - 1, cycle - 2)
+                       if _repo_exists(http, pattern.format(y=y), file, branch)), [])
+    return picked if both else picked[:1]
+
+
+def simplify_internships(http: Http) -> list[Job]:
+    """Current-cycle internships list(s): Summer<next year> from August, Summer<this year> before; newest existing
+    repo as a fallback (a missing next-season repo is normal, not an error)."""
+    out, ok = [], 0
+    for repo, y in newest_repos(http, "SimplifyJobs/Summer{y}-Internships"):
+        try:
+            out.extend(_simplify_listings(http, repo, "internship", f"SimplifyJobs Summer {y} internships list"))
             ok += 1
         except Exception as exc:  # noqa: BLE001
-            log.info("Summer%s-Internships unavailable: %s", y, exc)
+            log.warning("%s unavailable: %s", repo, exc)
     if not ok:
         raise RuntimeError("no SimplifyJobs internships repo reachable")
     return out
@@ -144,15 +186,18 @@ def simplify_newgrad(http: Http) -> list[Job]:
 
 # ============================================ 2. dreamworkhq (JSON, interns)
 
-_DW_BASE = f"{RAW}/dreamworkhq/Open-Tech-Internships-2027/main/data"
+_DW_PATTERN = "dreamworkhq/Open-Tech-Internships-{y}"
 
 
 def dreamwork_internships(http: Http) -> list[Job]:
-    """Open-Tech-Internships-2027: US list (with salary) and an international list (96 India roles etc.)."""
+    """Open-Tech-Internships-<cycle>: US list (with salary) and an international list (96 India roles etc.)."""
     out: list[Job] = []
+    repos = newest_repos(http, _DW_PATTERN, file="data/listings.json", branch="main", both=False)
+    repo = repos[0][0] if repos else _DW_PATTERN.format(y=hiring_cycle())
+    base = f"{RAW}/{repo}/main/data"
     for fname, intl in (("listings.json", False), ("international-listings.json", True)):
         try:
-            data = http.get_json(f"{_DW_BASE}/{fname}")
+            data = http.get_json(f"{base}/{fname}")
         except Exception as exc:  # noqa: BLE001
             log.warning("dreamwork %s: %s", fname, exc)
             continue
@@ -172,7 +217,7 @@ def dreamwork_internships(http: Http) -> list[Job]:
                 job = Job(source="dreamwork", source_id=str(x.get("id") or url), company=(x.get("company") or "").strip(),
                           title=title, url=url, apply_url=url, location=loc, posted_at=x.get("postedAt"),
                           employment_type="intern", salary=sal,
-                          description="Open-Tech-Internships-2027 list (student internships)."
+                          description=f"{repo.split('/', 1)[1]} list (student internships)."
                                       + (f" Role kind: {x['aiRoleKind']}." if x.get("aiRoleKind") else ""),
                           remote=(x.get("remoteType") or ("remote" if x.get("globalRemote") else "")))
                 if job.remote == "remote" or x.get("globalRemote"):
@@ -192,7 +237,7 @@ def dreamwork_internships(http: Http) -> list[Job]:
 
 _SA_FILES = (("README.md", "internship", "USA"), ("INTERN_INTL.md", "internship", "International"),
              ("NEW_GRAD_USA.md", "newgrad", "USA"), ("NEW_GRAD_INTL.md", "newgrad", "International"))
-_SA_REPOS = (("2027-SWE-College-Jobs", "SWE"), ("2027-AI-College-Jobs", "AI/ML"))
+_SA_REPOS = (("{y}-SWE-College-Jobs", "SWE"), ("{y}-AI-College-Jobs", "AI/ML"))
 _HREF_RX = re.compile(r'href="([^"]+)"')
 _TAG_RX = re.compile(r"<[^>]+>")
 
@@ -247,7 +292,9 @@ def parse_speedyapply(md: str, kind: str, region: str, topic: str, repo: str) ->
 
 def speedyapply(http: Http) -> list[Job]:
     out: list[Job] = []
-    for repo, topic in _SA_REPOS:
+    for pattern, topic in _SA_REPOS:
+        found = newest_repos(http, "speedyapply/" + pattern, file="README.md", branch="main", both=False)
+        repo = (found[0][0] if found else "speedyapply/" + pattern.format(y=hiring_cycle())).split("/", 1)[1]
         for fname, kind, region in _SA_FILES:
             try:
                 md = http.get_text(f"{RAW}/speedyapply/{repo}/main/{fname}")

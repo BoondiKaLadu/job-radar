@@ -12,14 +12,20 @@ These employers run their own career APIs or Workday tenants, all public and una
 Every fetcher queries early-career keywords server-side and keeps only postings with positive early-career evidence
 (title, source level label, or a description that does not ask for 1+ years). The pipeline still classifies and gates
 afterwards; this module only fetches and normalises. Sources that are blocked by a bot challenge are NOT bypassed.
+
+Searches are scoped to India (location filters / country facets) wherever the API allows: a fresher in India can
+only apply to a foreign posting that offers a visa, which global keyword searches almost never surface, while the
+India early-career postings were being crowded out of the first result pages by foreign ones (2026-12 audit: 620
+Amazon results, 26 in India, 2 kept; Microsoft/NVIDIA/PayPal/Micron/Citi/Netflix all 0 kept).
 """
 from __future__ import annotations
 
 import logging
 import re
+import time
 
-from .classify import detect_countries, remote_info
-from .http import Http
+from .classify import TECH_FAMILIES, detect_countries, experience_years, is_generic_title, is_india_text, remote_info, role_family
+from .http import Http, HttpError
 from .models import Job
 from .util import html_to_text, iso, parse_time
 
@@ -39,7 +45,8 @@ _EARLY_TITLE_RX = re.compile(
     r"student|rotation(al)?|residen(t|cy)|fellow(ship)?|analyst program(me)?|summer analyst|class of 20\d\d|"
     r"20(2[5-9]) (start|graduate|analyst|associate|engineer|software|program|summer|intern)|"
     r"(software|data|ml|ai|research|systems|hardware|firmware|test|design)\s+engineer\s*(-|,)?\s*(i|1)|"
-    r"engineer\s+(i|1)|sde\s*(i|1)|associate (software|engineer|developer|data|ml|ai|consultant))\b",
+    r"engineer\s+(i|1)|sde\s*(i|1)|associate (software|engineer|developer|data|ml|ai|consultant)|"
+    r"associate member of (the )?technical staff|amts)\b",
     re.I,
 )
 _INTERN_TITLE_RX = re.compile(
@@ -85,6 +92,17 @@ def _early_title(title: str) -> bool:
 
 def _too_senior(title: str) -> bool:
     return bool(_SENIOR_TITLE_RX.search(title or "")) and not _INTERN_TITLE_RX.search(title or "")
+
+
+def tech_candidate(title: str, department: str = "") -> bool:
+    """A non-senior tech title with no years demanded in the title itself ('ASIC DFT Engineer - 4 to 8 yrs'): worth
+    one detail request to read the description, because only the description can show it is open to a fresher."""
+    if not title or _too_senior(title) or _LEVEL_UP_TITLE_RX.search(title):
+        return False
+    texp = experience_years(title, title=True)
+    if texp and texp[0] >= 1:
+        return False
+    return role_family(title, department, "") in TECH_FAMILIES or is_generic_title(title)
 
 
 def _level_hint(title: str, default: str = "") -> str:
@@ -134,46 +152,67 @@ _AMZ = "https://www.amazon.jobs/en/search.json"
 
 
 _AMZ_EARLY_QUAL = re.compile(r"university|graduat|recent|entry[- ]level|early career|new college|final (semester|year)|currently (enrolled|pursuing)", re.I)
+# engineering / science job categories (amazon.jobs `category[]` slugs); India alone lists ~600 of these
+AMZ_TECH_CATEGORIES = ["software-development", "machine-learning-science", "data-science", "research-science",
+                       "applied-science", "business-intelligence", "systems-quality-security-engineering",
+                       "database-administration", "solutions-architect"]
+# level numerals above the entry rung ("SDE II", "Applied Scientist III", "Data Engineer 2")
+_LEVEL_UP_TITLE_RX = re.compile(r"\b(ii|iii|iv|[2-5])\b", re.I)
 
 
-def amazon(http: Http, per_page: int = 100) -> list[Job]:
-    """Intern pages (employee_class filter) + early-career keyword queries; <= 12 requests."""
+def amazon(http: Http, per_page: int = 100, max_req: int = 14) -> list[Job]:
+    """amazon.jobs search: every India engineering/science posting (normalized_country_code[]=IND + tech categories),
+    India and global intern classes, and two global early-career queries; <= max_req requests.
+
+    Amazon's 'basic qualifications' are the hard minimum. A non-senior posting below level II whose basic
+    qualifications state no years of experience is open to a new graduate (Amazon titles its entry rung plainly
+    'Software Development Engineer' / 'Business Intelligence Engineer'), so it ships with an entry-level hint."""
     seen: dict[str, dict] = {}
     n_req = 0
 
-    def fetch(**plan):
+    def fetch(plan: dict, offset: int = 0) -> list[dict]:
         nonlocal n_req
         n_req += 1
-        params = {"base_query": "", "result_limit": per_page, "offset": 0, "sort": "recent"}
+        params = {"base_query": "", "result_limit": per_page, "offset": offset, "sort": "recent"}
         params.update(plan)
         try:
             return http.get_json(_AMZ, params=params).get("jobs") or []
         except Exception as exc:  # noqa: BLE001
-            log.warning("amazon %s: %s", plan, exc)
+            log.warning("amazon %s: %s", {k: v for k, v in plan.items() if k != "category[]"}, exc)
             return []
 
-    for offset in range(0, 600, per_page):
-        jobs = fetch(**{"employee_class[]": "Intern", "offset": offset})
-        for j in jobs:
-            seen.setdefault(str(j.get("id_icims") or j.get("id")), j)
-        if len(jobs) < per_page:
-            break
-    for q in ("graduate", "university", "early career", "entry level", "apprentice", "trainee"):
-        if n_req >= 12:
-            break
-        for j in fetch(base_query=q):
-            seen.setdefault(str(j.get("id_icims") or j.get("id")), j)
+    def page_all(plan: dict, max_pages: int) -> None:
+        for page in range(max_pages):
+            if n_req >= max_req:
+                return
+            jobs = fetch(plan, page * per_page)
+            for j in jobs:
+                seen.setdefault(str(j.get("id_icims") or j.get("id")), j)
+            if len(jobs) < per_page:
+                return
+
+    page_all({"normalized_country_code[]": "IND", "category[]": AMZ_TECH_CATEGORIES}, 8)
+    page_all({"normalized_country_code[]": "IND", "employee_class[]": "Intern"}, 1)
+    page_all({"employee_class[]": "Intern"}, 3)  # foreign internships: kept only when the posting offers a visa
+    for q in ("graduate", "university"):
+        page_all({"base_query": q}, 1)
     out: list[Job] = []
     for sid, j in seen.items():
         try:
             title = j.get("title") or ""
             quals = html_to_text(j.get("basic_qualifications") or "")
             is_intern = bool(_INTERN_TITLE_RX.search(title))
+            hint = "internship" if is_intern else _level_hint(title)
             if not is_intern:
-                if _too_senior(title) or (min_years_required(quals) or 0) >= 1:
+                years = min_years_required(quals)
+                if _too_senior(title) or (years or 0) >= 1:
                     continue
                 if not (_early_title(title) or _AMZ_EARLY_QUAL.search(quals)):
-                    continue
+                    # basic qualifications present, no years asked, entry rung: positive evidence for a fresher
+                    if not quals.strip() or years is not None or _LEVEL_UP_TITLE_RX.search(title) \
+                            or role_family(title, j.get("job_category") or "", "") not in TECH_FAMILIES:
+                        continue
+                    hint = "entry_level"
             loc = j.get("normalized_location") or j.get("location") or ""
             cc = _ISO3.get(str(j.get("country_code") or "").upper(), "")
             desc = "\n".join(x for x in (j.get("description"), "Basic qualifications: " + quals if quals else "",
@@ -181,8 +220,7 @@ def amazon(http: Http, per_page: int = 100) -> list[Job]:
             out.append(_job("amazon", sid, "Amazon", title, "https://www.amazon.jobs" + (j.get("job_path") or ""), loc,
                             domain="amazon.com", posted=j.get("posted_date") or j.get("updated_time"), description=desc,
                             employment_type=_emp(title, j.get("job_schedule_type") or ""), department=j.get("job_category") or "",
-                            level_hint="internship" if is_intern else _level_hint(title),
-                            iso_hints=[cc], locations=[loc]))
+                            level_hint=hint, iso_hints=[cc], locations=[loc]))
         except Exception as exc:  # noqa: BLE001
             log.debug("amazon item skipped: %s", exc)
     return out
@@ -204,66 +242,80 @@ def _ef_job(source: str, company: str, domain: str, host: str, p: dict, hint: st
     return job
 
 
+EF_QUERIES = ("intern", "graduate", "university", "new grad", "campus", "fresher", "apprentice", "trainee",
+              "entry level", "early career")
+
+
 def eightfold_pcsx(http: Http, host: str, domain: str, company: str, brand_domain: str, source: str,
-                   level_filter: bool = False, detail_cap: int = 10, intern_pages: int = 5) -> list[Job]:
-    """Eightfold 'pcsx' career API (robots allow /api/pcsx). level_filter: board supports filter_seniority."""
+                   level_filter: bool = False, detail_cap: int = 12, level_pages: int = 3,
+                   regions: tuple = ("India",), max_req: int = 34) -> list[Job]:
+    """Eightfold 'pcsx' career API (robots allow /api/pcsx), scoped to `regions` (location filter).
+
+    1. level_filter boards: the Intern and Entry seniority lists for each region (Entry is loose: verified below);
+    2. early-career keyword queries per region, keeping early-career titles;
+    3. position details for Entry-tagged and plain non-senior tech titles (description decides; any '1+ years' drops)."""
     api = f"https://{host}/api/pcsx/search"
     det = f"https://{host}/api/pcsx/position_details"
     found: dict[str, tuple[dict, str]] = {}
+    verify: dict[str, tuple[dict, str]] = {}  # id -> (position, hint) needing the description
     n_req = 0
 
-    def search(**params):
+    def search(**params) -> dict:
         nonlocal n_req
         n_req += 1
         p = {"domain": domain, "query": "", "start": 0}
         p.update(params)
-        return (http.get_json(api, params=p).get("data") or {})
+        return http.get_json(api, params=p).get("data") or {}
 
-    if level_filter:
-        for start in range(0, intern_pages * 10, 10):
+    def take(p: dict, hint: str = "", entry_tag: bool = False) -> None:
+        pid, name = str(p.get("id")), p.get("name") or ""
+        if pid in found or _too_senior(name):
+            return
+        if hint == "internship" or _early_title(name):
+            found[pid] = (p, hint or _level_hint(name))
+            verify.pop(pid, None)
+        elif tech_candidate(name, p.get("department") or ""):
+            verify.setdefault(pid, (p, "entry_level" if entry_tag else ""))
+
+    for loc in regions:
+        if level_filter:
+            for sen in ("Intern", "Entry"):
+                for start in range(0, level_pages * 10, 10):
+                    try:
+                        d = search(start=start, location=loc, filter_seniority=sen)
+                    except Exception as exc:  # noqa: BLE001
+                        log.warning("%s %s %s list: %s", company, loc, sen, exc)
+                        break
+                    for p in d.get("positions") or []:
+                        take(p, "internship" if sen == "Intern" else "", entry_tag=sen == "Entry")
+                    if start + 10 >= (d.get("count") or 0):
+                        break
+        for q in EF_QUERIES:
+            if n_req >= max_req:
+                break
             try:
-                d = search(start=start, filter_seniority="Intern")
+                d = search(query=q, location=loc)
             except Exception as exc:  # noqa: BLE001
-                log.warning("%s intern list: %s", company, exc)
-                break
+                log.warning("%s %s query %s: %s", company, loc, q, exc)
+                continue
             for p in d.get("positions") or []:
-                found.setdefault(str(p["id"]), (p, "internship"))
-            if start + 10 >= (d.get("count") or 0):
-                break
-    for q in ("intern", "graduate", "new grad", "university", "college", "early career", "entry level"):
-        if n_req >= 13:
-            break
-        try:
-            d = search(query=q)
-        except Exception as exc:  # noqa: BLE001
-            log.warning("%s query %s: %s", company, q, exc)
-            continue
-        for p in d.get("positions") or []:
-            if _early_title(p.get("name") or "") and not _too_senior(p.get("name") or ""):
-                found.setdefault(str(p["id"]), (p, _level_hint(p.get("name") or "")))
+                if _early_title(p.get("name") or ""):
+                    take(p)
     out: list[Job] = []
     for pid, (p, hint) in found.items():
         try:
             out.append(_ef_job(source, company, brand_domain, host, p, hint))
         except Exception as exc:  # noqa: BLE001
             log.debug("%s item skipped: %s", company, exc)
-    if level_filter and detail_cap:
-        # 'Entry'-tagged postings: the label is loose, so verify against the description before shipping
+    for pid, (p, hint) in list(verify.items())[:detail_cap]:
         try:
-            d = search(filter_seniority="Entry")
+            dd = (http.get_json(det, params={"position_id": p["id"], "domain": domain, "hl": "en"}).get("data") or {})
+            text = html_to_text(dd.get("jobDescription") or "", DESC_LIMIT)
+            if not text or (min_years_required(text) or 0) >= 1:
+                continue
+            out.append(_ef_job(source, company, brand_domain, host, p, hint, text))
         except Exception as exc:  # noqa: BLE001
-            log.warning("%s entry list: %s", company, exc)
-            d = {}
-        cands = [p for p in (d.get("positions") or []) if str(p["id"]) not in found and not _too_senior(p.get("name") or "")]
-        for p in cands[:detail_cap]:
-            try:
-                dd = (http.get_json(det, params={"position_id": p["id"], "domain": domain, "hl": "en"}).get("data") or {})
-                text = html_to_text(dd.get("jobDescription") or "", DESC_LIMIT)
-                if (min_years_required(text) or 0) >= 1:
-                    continue
-                out.append(_ef_job(source, company, brand_domain, host, p, "entry_level", text))
-            except Exception as exc:  # noqa: BLE001
-                log.debug("%s detail skipped: %s", company, exc)
+            log.debug("%s detail skipped: %s", company, exc)
     return out
 
 
@@ -328,33 +380,82 @@ def ibm(http: Http) -> list[Job]:
 
 # ============================================================== Oracle HCM (candidate experience)
 
-def oracle_hcm(http: Http, host: str, site: str, company: str, domain: str, source: str, job_url: str) -> list[Job]:
+OHCM_KEYWORDS = ("intern", "graduate", "trainee", "campus", "university", "fresher", "entry level", "early career",
+                 "analyst", "associate")
+
+
+def oracle_hcm(http: Http, host: str, site: str, company: str, domain: str, source: str, job_url: str,
+               location: str = "India", max_pages: int = 4, detail_cap: int = 12,
+               keywords: tuple = OHCM_KEYWORDS) -> list[Job]:
+    """Oracle Recruiting Cloud (candidate experience REST API), scoped to `location` (free-text geography filter):
+    the newest requisitions there (<= max_pages x 50), then early-career keyword searches there. Early-career titles
+    ship as they are; plain non-senior tech titles ship only when their full description asks for no experience."""
     api = f"https://{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
+    det = f"https://{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails"
     found: dict[str, dict] = {}
-    for kw in ("intern", "graduate", "new grad", "early careers", "entry level", "university", "campus", "analyst program", "trainee"):
-        finder = f'findReqs;siteNumber={site},limit=50,offset=0,keyword="{kw}"'
+    verify: dict[str, dict] = {}
+    loc_q = f',location="{location}"' if location else ""
+
+    def fetch(finder: str) -> list[dict]:
+        data = http.get_json(api, params={"onlyData": "true", "expand": "requisitionList.secondaryLocations", "finder": finder})
+        return [r for item in data.get("items") or [] for r in item.get("requisitionList") or []]
+
+    def take(r: dict) -> None:
+        rid, t = str(r.get("Id")), r.get("Title") or ""
+        if rid in found or _too_senior(t):
+            return
+        if _early_title(t):
+            found[rid] = r
+            verify.pop(rid, None)
+        elif tech_candidate(t, r.get("JobFamily") or ""):
+            verify.setdefault(rid, r)
+
+    for page in range(max_pages):
         try:
-            data = http.get_json(api, params={"onlyData": "true", "expand": "requisitionList.secondaryLocations", "finder": finder})
+            reqs = fetch(f"findReqs;siteNumber={site},limit=50,offset={page * 50}{loc_q},sortBy=POSTING_DATES_DESC")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("%s %s page %d: %s", company, location, page, exc)
+            break
+        for r in reqs:
+            take(r)
+        if len(reqs) < 50:
+            break
+    for kw in keywords:
+        try:
+            reqs = fetch(f'findReqs;siteNumber={site},limit=50,offset=0,keyword="{kw}"{loc_q}')
         except Exception as exc:  # noqa: BLE001
             log.warning("%s %s: %s", company, kw, exc)
             continue
-        for item in data.get("items") or []:
-            for r in item.get("requisitionList") or []:
-                t = r.get("Title") or ""
-                if _early_title(t) and not _too_senior(t):
-                    found.setdefault(str(r.get("Id")), r)
+        for r in reqs:
+            if _early_title(r.get("Title") or ""):
+                take(r)
+
+    def build(rid: str, r: dict, description: str) -> Job:
+        loc = r.get("PrimaryLocation") or ""
+        locs = [loc] + [s.get("Name") for s in (r.get("secondaryLocations") or []) if s.get("Name")]
+        wt = (r.get("WorkplaceType") or "").lower()
+        return _job(source, rid, company, r.get("Title") or "", job_url.format(host=host, site=site, id=rid), loc,
+                    domain=domain, posted=r.get("PostedDate"), description=description,
+                    department=r.get("JobFamily") or "", iso_hints=[r.get("PrimaryLocationCountry") or ""],
+                    locations=locs[:6], remote_flag=True if "remote" in wt else None)
+
     out = []
     for rid, r in found.items():
         try:
-            loc = r.get("PrimaryLocation") or ""
-            locs = [loc] + [s.get("Name") for s in (r.get("secondaryLocations") or []) if s.get("Name")]
-            wt = (r.get("WorkplaceType") or "").lower()
-            out.append(_job(source, rid, company, r.get("Title") or "", job_url.format(host=host, site=site, id=rid), loc,
-                            domain=domain, posted=r.get("PostedDate"), description=r.get("ShortDescriptionStr") or "",
-                            department=r.get("JobFamily") or "", iso_hints=[r.get("PrimaryLocationCountry") or ""],
-                            locations=locs[:6], remote_flag=True if "remote" in wt else None))
+            out.append(build(rid, r, r.get("ShortDescriptionStr") or ""))
         except Exception as exc:  # noqa: BLE001
             log.debug("%s item skipped: %s", company, exc)
+    for rid, r in list(verify.items())[:detail_cap]:
+        try:
+            data = http.get_json(det, params={"expand": "all", "onlyData": "true", "finder": f'ById;Id="{rid}",siteNumber={site}'})
+            d = (data.get("items") or [{}])[0]
+            text = html_to_text(" ".join(str(d.get(k) or "") for k in ("ExternalDescriptionStr", "ExternalQualificationsStr",
+                                                                         "ExternalResponsibilitiesStr")), DESC_LIMIT)
+            if not text or (min_years_required(text) or 0) >= 1:
+                continue
+            out.append(build(rid, r, text))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("%s detail skipped: %s", company, exc)
     return out
 
 
@@ -410,73 +511,173 @@ WORKDAY_BOARDS: list[dict] = [
     {"name": 'Piper Sandler', "slug": 'pipersandler|wd501|Piper_Sandler_Careers', "domain": 'pipersandler.com', "cat": "bigtech"},
     {"name": 'Crowe', "slug": 'crowe|wd12|external_careers', "domain": 'crowe.com', "cat": "bigtech"},
     {"name": 'Texas Capital Bank', "slug": 'texascapitalbank|wd12|Careers', "domain": 'texascapital.com', "cat": "bigtech"},
-]
-
-# Real public tenants/sites (seen in search-engine results) that answered with a Cloudflare bot challenge (HTTP 429,
-# cf-mitigated) from the build machine, so they could NOT be verified and are NOT in WORKDAY_BOARDS. They may work from
-# another network; the adapter returns [] (never bypasses) when challenged.
-WORKDAY_BOARDS_UNVERIFIED: list[dict] = [
-    {"name": 'Intel', "slug": 'intel|wd1|External', "domain": 'intel.com', "cat": "bigtech"},
-    {"name": 'Adobe', "slug": 'adobe|wd5|external_experienced', "domain": 'adobe.com', "cat": "bigtech"},
-    {"name": 'Applied Materials', "slug": 'amat|wd1|External', "domain": 'appliedmaterials.com', "cat": "bigtech"},
-    {"name": 'Analog Devices', "slug": 'analogdevices|wd1|External', "domain": 'analog.com', "cat": "bigtech"},
-    {"name": 'State Street', "slug": 'statestreet|wd1|Global', "domain": 'statestreet.com', "cat": "bigtech"},
-    {"name": 'Motorola Solutions', "slug": 'motorolasolutions|wd5|Careers', "domain": 'motorolasolutions.com', "cat": "bigtech"},
-    {"name": 'GlobalFoundries', "slug": 'globalfoundries|wd1|External', "domain": 'gf.com', "cat": "bigtech"},
-    {"name": 'Workday', "slug": 'workday|wd5|Workday', "domain": 'workday.com', "cat": "bigtech"},
+    # verified live 2026-12-07 (HTTP 200, postings + an India location facet); earlier Cloudflare challenges had cleared
+    {"name": 'Intel', "slug": 'intel|wd1|External', "domain": 'intel.com', "cat": "semis"},
+    {"name": 'Applied Materials', "slug": 'amat|wd1|External', "domain": 'appliedmaterials.com', "cat": "semis"},
+    {"name": 'Analog Devices', "slug": 'analogdevices|wd1|External', "domain": 'analog.com', "cat": "semis"},
+    {"name": 'KLA', "slug": 'kla|wd1|search', "domain": 'kla.com', "cat": "semis"},
+    {"name": 'GlobalFoundries', "slug": 'globalfoundries|wd1|External', "domain": 'gf.com', "cat": "semis"},
     {"name": 'Visa', "slug": 'visa|wd5|Visa', "domain": 'visa.com', "cat": "bigtech"},
-    {"name": 'NVIDIA', "slug": 'nvidia|wd5|NVIDIAExternalCareerSite', "domain": 'nvidia.com', "cat": "bigtech"},
-    {"name": 'KLA', "slug": 'kla|wd1|search', "domain": 'kla.com', "cat": "bigtech"},
-    {"name": 'Kyndryl (early careers)', "slug": 'kyndryl|wd5|KyndrylEarlyCareers', "domain": 'kyndryl.com', "cat": "bigtech"},
-    {"name": 'Raymond James (early careers)', "slug": 'raymondjames|wd1|RaymondJamesEarlyCareers', "domain": 'raymondjames.com', "cat": "bigtech"},
-    {"name": 'Vanguard', "slug": 'vanguard|wd5|vanguard_external', "domain": 'vanguard.com', "cat": "bigtech"},
-    {"name": 'T-Mobile', "slug": 'tmobile|wd1|external', "domain": 't-mobile.com', "cat": "bigtech"},
+    {"name": 'Mastercard', "slug": 'mastercard|wd1|CorporateCareers', "domain": 'mastercard.com', "cat": "bigtech"},
+    {"name": 'Motorola Solutions', "slug": 'motorolasolutions|wd5|Careers', "domain": 'motorolasolutions.com', "cat": "bigtech"},
+    {"name": 'Sprinklr', "slug": 'sprinklr|wd1|careers', "domain": 'sprinklr.com', "cat": "india-saas"},
+    {"name": 'Vanguard', "slug": 'vanguard|wd5|vanguard_external', "domain": 'vanguard.com', "cat": "finance-mnc"},
     {"name": 'Warner Bros. Discovery', "slug": 'warnerbros|wd5|global', "domain": 'wbd.com', "cat": "bigtech"},
 ]
 
+# Real public tenants/sites (seen in search-engine results) that answered with a Cloudflare bot challenge (HTTP 429,
+# cf-mitigated) from the build machine, so they could NOT be verified and are NOT in WORKDAY_BOARDS. (2026-12-07: the
+# challenge had cleared for most; the verified ones moved up. Adobe and State Street are covered by their Phenom
+# sites in bigtech_more, NVIDIA by its Eightfold site; Kyndryl's early-careers site had 0 postings.) They may work from
+# another network; the adapter returns [] (never bypasses) when challenged.
+WORKDAY_BOARDS_UNVERIFIED: list[dict] = [
+    {"name": 'Adobe', "slug": 'adobe|wd5|external_experienced', "domain": 'adobe.com', "cat": "bigtech"},
+    {"name": 'Workday', "slug": 'workday|wd5|Workday', "domain": 'workday.com', "cat": "bigtech"},
+    {"name": 'NVIDIA', "slug": 'nvidia|wd5|NVIDIAExternalCareerSite', "domain": 'nvidia.com', "cat": "bigtech"},
+    {"name": 'Kyndryl (early careers)', "slug": 'kyndryl|wd5|KyndrylEarlyCareers', "domain": 'kyndryl.com', "cat": "bigtech"},
+    {"name": 'Raymond James (early careers)', "slug": 'raymondjames|wd1|RaymondJamesEarlyCareers', "domain": 'raymondjames.com', "cat": "bigtech"},
+    {"name": 'T-Mobile', "slug": 'tmobile|wd1|external', "domain": 't-mobile.com', "cat": "bigtech"},
+]
 
-def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detail_cap: int = 12) -> list[Job]:
+
+# Workday's global reference id for the country India: the same in every tenant, whatever the facet is called
+# ("locationCountry", "Location_Country", custom "CF_..._Country..." facets; sometimes nested in a location group)
+WD_INDIA = "c4f78be1a8f14da0ab49ce1162348a5e"
+
+
+def _wd_facet_lists(facets: list | None):
+    """Every (facetParameter, values) list, nested facet groups (e.g. locationMainGroup -> locations) included."""
+    for f in facets or []:
+        if not isinstance(f, dict):
+            continue
+        vals = [v for v in f.get("values") or [] if isinstance(v, dict)]
+        yield f.get("facetParameter") or "", [v for v in vals if "facetParameter" not in v]
+        yield from _wd_facet_lists([v for v in vals if "facetParameter" in v])
+
+
+def wd_country_facet(facets: list | None, ref: str = WD_INDIA) -> tuple[str, int] | None:
+    """(facetParameter, count) of the facet value whose id is `ref`, searching nested facet groups too."""
+    for param, vals in _wd_facet_lists(facets):
+        for v in vals:
+            if v.get("id") == ref:
+                return param, int(v.get("count") or 0)
+    return None
+
+
+def wd_india_facet(facets: list | None) -> tuple[str, list[str], int] | None:
+    """How to restrict a tenant's search to India: (facetParameter, value ids, postings). The country facet when the
+    tenant has one, else the India sites of its location facet ('India, Bangalore', 'IN KA BANGALORE Home Office')."""
+    hit = wd_country_facet(facets)
+    if hit and hit[0] and hit[1] > 0:
+        return hit[0], [WD_INDIA], hit[1]
+    for param, vals in _wd_facet_lists(facets):
+        if "location" not in param.lower():
+            continue
+        sites = [v for v in vals if v.get("id") and is_india_text(v.get("descriptor") or "")]
+        if sites:
+            return param, [v["id"] for v in sites], sum(int(v.get("count") or 0) for v in sites)
+    return None
+
+
+def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detail_cap: int = 12,
+                  budget: float = 80.0, india_list_max: int = 100) -> list[Job]:
     """slug = 'tenant|wdN|site'. Runs early-career keyword searches (<= max_pages x 20 each), dedupes by
     externalPath, keeps postings with early-career title evidence and fetches their detail JSON (description,
-    timeType, startDate, country) for up to `detail_cap` postings."""
+    timeType, startDate, country) for up to `detail_cap` postings.
+
+    One facet-discovery request (empty search, 1 row) tells whether the tenant has India postings. If so, every
+    keyword is searched inside India first (India early-career postings are otherwise buried under foreign ones:
+    Walmart's '(IND) Grad Intern - No Work Experience' never made the global first page), the global pass shrinks to
+    one page per keyword, and India postings get the detail slots. When the tenant has <= `india_list_max` India
+    postings, its whole India list is read instead (<= 5 pages, fewer requests than 10 keyword searches, and it also
+    sees plain-titled India postings). A 404/410 on discovery propagates so the board registry marks the board dead
+    instead of re-trying every keyword each run.
+
+    Workday answers in 1-4 s per request and throttles bursts, so the tenant gets a wall-clock `budget`: searches stop
+    at 60% of it (most productive keywords run first) and detail fetches stop at the full budget."""
+    start = time.monotonic()
+    search_until, detail_until = start + budget * 0.6, start + budget
     tenant, wd, site = slug.split("|")
     host = f"{tenant}.{wd}.myworkdayjobs.com"
     api = f"https://{host}/wday/cxs/{tenant}/{site}/jobs"
     found: dict[str, dict] = {}
-    for kw in EARLY_KW:
-        for page in range(max_pages):
+    india: dict[str, dict] = {}
+    verify: dict[str, dict] = {}  # India postings with plain tech titles: shipped only if the description allows
+
+    def post(kw: str, facets: dict, offset: int = 0, limit: int = 20) -> dict:
+        return http.post_json(api, json={"appliedFacets": facets, "limit": limit, "offset": offset, "searchText": kw},
+                              headers=JSON_HDR)
+
+    def run(kw: str, pages: int, facets: dict, into: dict, scan_all: bool = False) -> bool:
+        """False when the host blocks us (429/403): stop all further requests."""
+        for page in range(pages):
+            if time.monotonic() > search_until:
+                log.info("workday-early %s: search budget used, skipping '%s' and later keywords", company, kw)
+                return False
             try:
-                data = http.post_json(api, json={"appliedFacets": {}, "limit": 20, "offset": page * 20, "searchText": kw}, headers=JSON_HDR)
+                data = post(kw, facets, page * 20)
             except Exception as exc:  # noqa: BLE001
                 log.warning("workday-early %s '%s': %s", company, kw, exc)
-                if "429" in str(exc) or "403" in str(exc):
-                    return _wd_jobs(http, host, tenant, site, company, found, detail_cap)  # blocked: keep what we have
-                break
+                return not ("429" in str(exc) or "403" in str(exc))
             posts = data.get("jobPostings") or []
             good = 0
             for p in posts:
                 path = p.get("externalPath") or ""
                 title = p.get("title") or ""
                 if path and _early_title(title) and not _too_senior(title):
-                    found.setdefault(path, p)
+                    into.setdefault(path, p)
                     good += 1
-            if len(posts) < 20 or good == 0:
+                elif path and into is india and tech_candidate(title):
+                    verify.setdefault(path, p)
+            if len(posts) < 20 or (good == 0 and not scan_all):
                 break
-    return _wd_jobs(http, host, tenant, site, company, found, detail_cap)
+        return True
+
+    try:
+        scope = wd_india_facet(post("", {}, limit=1).get("facets"))
+    except HttpError as exc:
+        if exc.status in (404, 410):
+            raise  # tenant/site gone
+        log.warning("workday-early %s facets: %s", company, exc)
+        if exc.status in (403, 429):
+            return []
+        scope = None
+    except Exception as exc:  # noqa: BLE001
+        log.warning("workday-early %s facets: %s", company, exc)
+        scope = None
+    ok = True
+    if scope and 0 < scope[2] <= india_list_max:
+        ok = run("", -(-scope[2] // 20), {scope[0]: scope[1]}, india, scan_all=True)
+    elif scope and scope[2] > 0:
+        for kw in EARLY_KW:
+            ok = ok and run(kw, max_pages, {scope[0]: scope[1]}, india)
+    for kw in EARLY_KW:
+        ok = ok and run(kw, 1 if scope and scope[2] > 0 else max_pages, {}, found)
+    merged = dict(india)
+    for path, p in verify.items():
+        merged.setdefault(path, p)
+    for path, p in found.items():
+        merged.setdefault(path, p)
+    return _wd_jobs(http, host, tenant, site, company, merged, detail_cap, set(verify) - set(india), detail_until)
 
 
-def _wd_jobs(http: Http, host: str, tenant: str, site: str, company: str, found: dict[str, dict], detail_cap: int) -> list[Job]:
+def _wd_jobs(http: Http, host: str, tenant: str, site: str, company: str, found: dict[str, dict], detail_cap: int,
+             verify: set[str] | frozenset = frozenset(), deadline: float | None = None) -> list[Job]:
+    """Build jobs, fetching detail JSON for the first `detail_cap` (none after `deadline`, a time.monotonic() value).
+    Paths in `verify` (no early-career title) ship only when their description was fetched and asks for no experience."""
     out: list[Job] = []
     for i, (path, p) in enumerate(found.items()):
         try:
             title = (p.get("title") or "").strip()
             info: dict = {}
-            if i < detail_cap:
+            if i < detail_cap and (deadline is None or time.monotonic() < deadline):
                 try:
                     info = (http.get_json(f"https://{host}/wday/cxs/{tenant}/{site}{path}", headers={"Accept": "application/json"}) or {}).get("jobPostingInfo") or {}
                 except Exception:  # noqa: BLE001
                     info = {}
             desc = html_to_text(info.get("jobDescription") or "", DESC_LIMIT)
+            if path in verify and not desc:
+                continue  # plain title and no description to prove it is open to a fresher
             if desc and (min_years_required(desc) or 0) >= 1 and not _INTERN_TITLE_RX.search(title):
                 continue  # posting itself asks for experience
             loc = info.get("location") or p.get("locationsText") or ""

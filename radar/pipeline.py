@@ -17,8 +17,9 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import yaml
 
-from . import ats, boards, notify, rank, registry, sources
-from .classify import TECH_FAMILIES, classify_job, detect_countries, eligible_for_india, remote_info, role_family
+from . import ats, boards, digest, liveness, notify, rank, registry, sources
+from .classify import (TECH_FAMILIES, classify_job, detect_countries, eligible_for_india, is_generic_title, remote_info,
+                       role_family)
 from .config import ROOT, secret
 from .contacts import cold_email, hunter_domain, job_links, people
 from .http import Http
@@ -286,12 +287,21 @@ def fresher_keep(cfg: dict):
 
 def collect_jobs(http: Http, cfg: dict, mode: str, boards_reg: dict, health: dict, stats: dict) -> tuple[list[Job], dict, set]:
     """Feeds/APIs from the source registry + the due company job boards.
+    Full runs: when env RADAR_SHARDS_DIR holds shard-*.json files from `radar boards-shard` (parallel CI runners), the
+    boards they covered come from those files instead of being fetched here (boards.apply_shards); no files, the
+    usual single-runner scan. Fast runs never use shards.
     Returns (jobs, {company_key: open_roles}, {board keys fetched OK or newly dead this run})."""
     feed_jobs, _ = registry.collect("jobs", http, cfg, mode, health, stats)
     board_jobs, per_company, fetched_boards = [], {}, set()
     if cfg["sources"].get("ats", True):
-        board_jobs, per_company, fetched_boards = boards.fetch_due(
-            http, boards_reg, mode, fresher_keep(cfg), health, stats, new_budget=int(os.environ.get("RADAR_NEW_BOARDS", 1500)))
+        new_budget = int(os.environ.get("RADAR_NEW_BOARDS", 1500))
+        shards = boards.load_shards(os.environ.get("RADAR_SHARDS_DIR", "")) if mode == "full" else []
+        if shards:
+            board_jobs, per_company, fetched_boards = boards.apply_shards(
+                http, boards_reg, shards, fresher_keep(cfg), health, stats, new_budget=new_budget)
+        else:
+            board_jobs, per_company, fetched_boards = boards.fetch_due(
+                http, boards_reg, mode, fresher_keep(cfg), health, stats, new_budget=new_budget)
     return list(feed_jobs) + board_jobs, per_company, fetched_boards
 
 
@@ -499,12 +509,7 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
     companies = load_json(os.path.join(DATA, "companies.json"), []) or []
     companies_by_key = {c["key"]: c for c in companies}
     boards_reg = boards.load()
-    try:
-        from . import bigtech
-        workday_extra = [{**w, "ats": "workday-early"} for w in getattr(bigtech, "WORKDAY_BOARDS", [])]
-    except Exception:  # noqa: BLE001
-        workday_extra = []
-    boards.sync(boards_reg, companies, workday_extra)
+    boards.sync(boards_reg, companies, boards.extra_boards())
 
     # YC directory: daily is enough; reuse the cached copy in fast mode
     yc_cache = os.path.join(DATA, "yc_cache.json")
@@ -550,8 +555,12 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
     jobs = process_jobs(raw_jobs, cfg, fx, companies_by_key, signals)
     gate = cfg["jobs"].get("min_fresher_fit", 0.8)
     fams = set(cfg["jobs"].get("families") or TECH_FAMILIES)
-    for jid in [i for i, j in state["jobs"].items()
-                if (j.get("fresher_fit") or 0) < gate or role_family(j.get("title", ""), j.get("department", "")) not in fams]:
+    def _fam_ok(j: dict) -> bool:
+        if is_generic_title(j.get("title", "")):  # family came from the full description, which state doesn't keep
+            return j.get("role_family") in fams
+        return role_family(j.get("title", ""), j.get("department", ""), j.get("snippet", "")) in fams
+
+    for jid in [i for i, j in state["jobs"].items() if (j.get("fresher_fit") or 0) < gate or not _fam_ok(j)]:
         del state["jobs"][jid]  # stored under an older, looser rule: not provably open to freshers / not a tech role
     elig = set(cfg["jobs"].get("eligibility") or [])
     for jid, j in list(state["jobs"].items()):  # re-check reachability from India with the current rules
@@ -563,6 +572,8 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         j["eligible_india"] = eligible_for_india(ctry, j["remote"], scope, bool(j.get("visa_sponsorship")))
         if elig and j["eligible_india"] not in elig:
             del state["jobs"][jid]
+    dead = state.setdefault("dead_jobs", {})  # confirmed-closed links: an aggregator must not re-add them
+    jobs = [d for d in jobs if not liveness.is_dead(d, dead)]
     new_jobs = merge_jobs(state, jobs, now)
     boards.update_yield(boards_reg, jobs)
     boards.save(boards_reg)
@@ -580,6 +591,20 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
 
     _expire(state, cfg, mode, set(per_company), now, fetched_boards)
 
+    # ----------------------------------------------- is the posting still open?
+    try:
+        lt = time.time()
+        budget = int(os.environ.get("RADAR_LIVENESS_BUDGET", 240 if mode == "full" else 90))
+        live = liveness.check_jobs(http, list(state["jobs"].values()), budget_seconds=budget,
+                                   max_checks=400 if mode == "full" else 120)
+        lc = liveness.apply_liveness(state["jobs"], live, tombstones=state.setdefault("dead_jobs", {}))
+        health["Link liveness"] = (f"ok ({len(live)}) {time.time() - lt:.0f}s  open {lc['open']}, closed-once "
+                                   f"{lc['closed_once']}, dropped {lc['dropped']}, unknown {lc['unknown']}")
+    except Exception as exc:  # noqa: BLE001
+        health["Link liveness"] = f"error: {str(exc)[:160]}"
+    # never alert a job that was just dropped or is waiting for a second closed verdict
+    new_jobs = [j for j in new_jobs if j["id"] in state["jobs"] and (j.get("live") or {}).get("status") != "closed"]
+
     # ------------------------------------------------------------- alerts
     alert_report = {}
     if first_run and not notify_enabled:
@@ -591,6 +616,21 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         # this run's new items + anything from the last 2 days not yet delivered (held for quiet hours, send failed)
         alert_report = send_alerts(http, cfg, state, _pending(state, "jobs", new_jobs), _pending(state, "funding", new_funding),
                                    _pending(state, "events", new_events), first_run, site_url)
+
+    # ------------------------------------------- daily "apply today" shortlist
+    if notify_enabled and not first_run and digest.should_send_digest(state, now_utc()):
+        try:
+            d_items = digest.build_digest(state["jobs"], now_utc(), n=15, history=(state.get("digest") or {}).get("sent"))
+            if not d_items:
+                digest.mark_sent(state, [], now_utc())  # nothing new worth sending today; don't retry every run
+            else:
+                d_res = notify.send_all(cfg, http, f"Top {len(d_items)} jobs to apply today", d_items, site_url)
+                alert_report["digest"] = d_res
+                any_channel = any(cfg["alerts"].get(k) for k in ("email", "telegram", "ntfy", "whatsapp_callmebot"))
+                if any(_delivered(v) for v in d_res.values()) or not any_channel:
+                    digest.mark_sent(state, d_items, now_utc())  # undelivered: retried next run inside the window
+        except Exception as exc:  # noqa: BLE001
+            alert_report["digest"] = f"error: {type(exc).__name__}"
 
     state["runs"] += 1
     state["last_run"] = {"at": now, "mode": mode, "seconds": round(time.time() - t0)}
@@ -684,6 +724,8 @@ def pick_alerts(cfg: dict, state: dict, new_jobs, new_funding, new_events, silen
     jobs = []
     for j in sorted(new_jobs, key=lambda j: -(j.get("score") or 0)):
         if _was_notified(state, j) or (j.get("score") or 0) < a.get("job_min_score", 55):
+            continue
+        if (j.get("live") or {}).get("status") == "closed":
             continue
         ex = j.get("extra") or {}
         posted = age_days(j.get("posted_at"))
@@ -841,7 +883,7 @@ def _event_open(e: dict) -> bool:
 JOB_FIELDS = ("id", "source", "company", "company_key", "title", "url", "apply_url", "location", "countries", "remote",
               "remote_scope", "employment_type", "posted_at", "first_seen", "seniority", "fresher_fit", "role_family",
               "eligible_india", "visa_sponsorship", "emails", "comp", "score", "score_parts", "cat", "snippet",
-              "experience_years", "department")
+              "experience_years", "department", "live")
 
 
 def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode, boards_reg=None, yields=None, stats=None,

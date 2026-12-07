@@ -10,7 +10,81 @@ permissions:
   actions: write   # keep-alive: re-enable this workflow so GitHub's 60-day inactivity rule never stops the schedule
 concurrency: {group: radar, cancel-in-progress: false}
 jobs:
+  # Decides fast vs full from the last full scan recorded in the data branch (not the clock). No checkout, ~10 s.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+    steps:
+      - name: Pick mode (from the last full scan recorded in state, not the clock)
+        id: m
+        env:
+          IN: ${{ github.event.inputs.mode }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          meta="$RUNNER_TEMP/meta.json"
+          for _ in 1 2 3; do
+            if gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/site/data/meta.json?ref=data" > "$meta" 2>/dev/null; then break; fi
+            rm -f "$meta"; sleep 3
+          done
+          age=$(python3 - "$meta" <<'P'
+          import datetime as d, json, sys
+          try:
+              t = json.load(open(sys.argv[1]))["last_full_at"]
+              print(int((d.datetime.now(d.timezone.utc) - d.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds()))
+          except Exception:
+              print(10**9)
+          P
+          )
+          case "$IN" in full|fast) m=$IN ;; *) if [ "$age" -ge 10200 ]; then m=full; else m=fast; fi ;; esac
+          echo "last full scan ${age}s ago -> mode=$m"
+          echo "mode=$m" >> "$GITHUB_OUTPUT"
+  # Full runs only: the company job-board scan split over parallel runners (own machine + IP each, so ATS rate limits
+  # are per shard). Each scans the boards whose stable hash lands in its slice and uploads shard-I.json; the run job
+  # merges them instead of scanning those boards itself. 8 x 4500 new boards covers the whole never-probed backlog.
+  boards:
+    needs: plan
+    if: ${{ needs.plan.outputs.mode == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]   # N = the length of this list (passed as --of)
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Restore state from the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --depth 1 origin data
+            git checkout FETCH_HEAD -- _state 2>/dev/null || true
+            # data/companies.json is the committed seed list and is never part of _state
+            if [ -d _state ]; then rm -f _state/companies.json; cp -r _state/. data/; fi
+          fi
+      - name: Scan board shard ${{ matrix.shard }}
+        timeout-minutes: 31
+        env:
+          RADAR_NEW_BOARDS: "4500"      # never-probed boards per shard
+          RADAR_BOARD_SECONDS: "1500"   # no new fetch starts after this; stragglers get 2 more minutes, then the file is written
+          RADAR_BOARD_WORKERS: "24"
+        run: python -m radar boards-shard --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --out shards
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shards/shard-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
   run:
+    needs: [plan, boards]
+    # runs when the boards job was skipped (fast) or some shards failed: their boards are then scanned here
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -33,23 +107,11 @@ jobs:
             # data/companies.json is the committed seed list and is never part of _state
             if [ -d _state ]; then rm -f _state/companies.json; cp -r _state/. data/; fi
           fi
-      - name: Pick mode (from the last full scan recorded in state, not the clock)
-        id: m
-        env:
-          IN: ${{ github.event.inputs.mode }}
-        run: |
-          age=$(python - <<'P'
-          import datetime as d, json
-          try:
-              t = json.load(open("site/data/meta.json"))["last_full_at"]
-              print(int((d.datetime.now(d.timezone.utc) - d.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds()))
-          except Exception:
-              print(10**9)
-          P
-          )
-          case "$IN" in full|fast) m=$IN ;; *) if [ "$age" -ge 10200 ]; then m=full; else m=fast; fi ;; esac
-          echo "last full scan ${age}s ago -> mode=$m"
-          echo "mode=$m" >> "$GITHUB_OUTPUT"
+      - name: Collect the board shards (full runs)
+        if: ${{ needs.plan.outputs.mode == 'full' && needs.boards.result != 'skipped' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: {pattern: shard-*, path: shards, merge-multiple: true}
       - name: Mask phone digits in logs
         env:
           ALERT_PHONE: ${{ secrets.ALERT_PHONE }}
@@ -60,7 +122,7 @@ jobs:
         id: run
         timeout-minutes: 42
         env:
-          MODE: ${{ steps.m.outputs.mode }}
+          MODE: ${{ needs.plan.outputs.mode }}
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
           ALERT_PHONE: ${{ secrets.ALERT_PHONE }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
@@ -74,8 +136,11 @@ jobs:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
-          RADAR_NEW_BOARDS: ${{ steps.m.outputs.mode == 'full' && '4000' || '1500' }}
-          RADAR_BOARD_SECONDS: ${{ steps.m.outputs.mode == 'full' && '1500' || '600' }}
+          # without shard files (fast runs, or every shard failed) the boards are scanned here, as before
+          RADAR_NEW_BOARDS: ${{ needs.plan.outputs.mode == 'full' && '4000' || '1500' }}
+          RADAR_BOARD_SECONDS: ${{ needs.plan.outputs.mode == 'full' && '1500' || '600' }}
+          RADAR_SHARDS_DIR: ${{ github.workspace }}/shards   # full runs only; missing/empty dir = scan here
+          RADAR_SHARD_RESIDUAL_SECONDS: "300"   # boards of failed shards + boards discovered this run
           RADAR_DISCOVER_BUDGET: "400"
         run: python -m radar run --mode "$MODE"
       # Hosting (free). Preferred: Cloudflare Pages *Direct Upload* project (no Git integration, so the
