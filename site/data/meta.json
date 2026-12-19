@@ -1,0 +1,793 @@
+{
+ "updated_at": "2026-12-19T16:27:21Z",
+ "mode": "full",
+ "fx_inr_per_usd": 92.47,
+ "counts": {
+  "jobs": 2261,
+  "funding": 615,
+  "events": 698,
+  "yc": 4022,
+  "companies": 431
+ },
+ "health": {
+  "YC directory (yc-oss)": "ok (4407) 0s",
+  "Funding news": "ok (187) 6s",
+  "Funding feeds (more)": "ok (132) 12s",
+  "SEC Form D": "ok (0) 1s",
+  "Adzuna fresher": "skipped (free key needed: ADZUNA_APP_ID, ADZUNA_APP_KEY)",
+  "Jooble fresher": "skipped (free key needed: JOOBLE_API_KEY)",
+  "Remotive": "ok (52) 1s",
+  "RemoteOK": "ok (99) 0s",
+  "Himalayas": "ok (800) 18s",
+  "Jobicy": "ok (100) 0s",
+  "Arbeitnow": "ok (300) 0s",
+  "HN Who's Hiring": "ok (227) 1s",
+  "Unstop jobs": "ok (99) 3s",
+  "Unstop internships": "ok (98) 4s",
+  "Himalayas (entry-level)": "ok (165) 10s",
+  "Jobicy (junior)": "ok (9) 2s",
+  "Arbeitnow (early-career)": "ok (47) 2s",
+  "RemoteOK (junior/intern)": "ok (0) 2s",
+  "Working Nomads (entry-level)": "ok (54) 2s",
+  "We Work Remotely (early-career)": "ok (9) 7s",
+  "Jobspresso (early-career)": "ok (1) 2s",
+  "NoDesk (early-career)": "ok (0) 0s",
+  "Real Work From Anywhere (early-career)": "ok (3) 2s",
+  "JobsCollider (early-career)": "ok (6) 3s",
+  "Simplify internships": "ok (4300) 4s",
+  "Simplify new-grad": "ok (2814) 2s",
+  "Open-Tech-Internships": "ok (3396) 4s",
+  "SpeedyApply college jobs": "ok (4890) 13s",
+  "FresherFlow India": "ok (115) 2s",
+  "HN job stories": "ok (1) 11s",
+  "GullyHire India (interns + 0-1 yr)": "ok (10556) 3s",
+  "devsunite India fresher SDE": "ok (244) 1s",
+  "vanshb03 internships + new-grad": "ok (3822) 8s",
+  "zapply new-grad / intern / visa lists": "ok (1879) 11s",
+  "lampzi India fresher list": "ok (128) 1s",
+  "Tivrin India fresher list": "ok (254) 6s",
+  "Workable job search (India entry-level)": "ok (167) 9s",
+  "Amazon jobs (early career)": "ok (354) 6s",
+  "Microsoft careers (early career)": "ok (5) 4s",
+  "Qualcomm careers (early career)": "ok (13) 9s",
+  "NVIDIA careers (early career)": "ok (5) 9s",
+  "PayPal careers (early career)": "ok (1) 3s",
+  "Micron careers (early career)": "ok (5) 3s",
+  "Morgan Stanley careers (early career)": "ok (0) 4s",
+  "Citi careers (early career)": "ok (5) 4s",
+  "Netflix careers (early career)": "ok (5) 2s",
+  "IBM careers (entry level + intern)": "ok (303) 1s",
+  "Oracle careers (early career)": "ok (3) 13s",
+  "JPMorgan Chase careers (early career)": "ok (3) 10s",
+  "Google careers (early career, India)": "ok (8) 2s",
+  "Goldman Sachs careers (campus)": "ok (142) 1s",
+  "Atlassian careers": "ok (0) 0s",
+  "Uber careers (India)": "ok (0) 4s",
+  "Adobe careers (India)": "ok (1) 0s",
+  "Cisco careers (India)": "ok (2) 5s",
+  "HPE careers (India)": "ok (9) 5s",
+  "Mastercard careers (India)": "ok (0) 0s",
+  "State Street careers (India)": "ok (0) 1s",
+  "Infineon careers (India)": "ok (4) 6s",
+  "HP careers (India)": "ok (1) 3s",
+  "Ericsson careers (India)": "ok (0) 7s",
+  "Company job boards (ATS)": "ok (8/8 shards: 7954 boards fetched, 121 fresher-eligible jobs; 29577 live, 1 not yet probed, 4 newly dead, 1 flaky, 34 deferred) 1620s",
+  "Devpost": "ok (147) 1s",
+  "Hack Club": "ok (14) 10s",
+  "Unstop hackathons": "ok (48) 2s",
+  "Codeforces": "ok (9) 0s",
+  "Exam & drive announcements (news)": "ok (19) 10s",
+  "Contests & hiring challenges": "ok (48) 5s",
+  "Link liveness": "ok (239) 52s  open 209, closed-once 6, dropped 11, unknown 13"
+ },
+ "funding_feeds": {
+  "Inc42": "ok (4 rounds / 24 items)",
+  "ET Startups": "ok (30 rounds / 50 items)",
+  "ET Funding": "ok (2 rounds / 50 items)",
+  "YourStory": "ok (1 rounds / 20 items)",
+  "TechCrunch Venture": "ok (3 rounds / 20 items)",
+  "TechCrunch Startups": "ok (5 rounds / 20 items)",
+  "EU-Startups": "ok (3 rounds / 10 items)",
+  "Tech.eu": "HTTP 403",
+  "Silicon Canals": "ok (1 rounds / 10 items)",
+  "UKTN": "ok (3 rounds / 10 items)",
+  "BetaKit": "ok (10 rounds / 150 items)",
+  "The SaaS News": "ok (13 rounds / 15 items)",
+  "Google News (US): startup raises seed round": "ok (12 rounds / 16 items)",
+  "Google News (US): startup raises pre-seed": "ok (6 rounds / 10 items)",
+  "Google News (US): \"Series A\" startup raises": "ok (9 rounds / 9 items)",
+  "Google News (US): AI startup raises funding": "ok (28 rounds / 61 items)",
+  "Google News (GB): startup raises seed funding": "ok (15 rounds / 21 items)",
+  "Google News (IN): startup raises funding India": "ok (19 rounds / 33 items)",
+  "Google News (IN): AI startup raises funding India": "ok (18 rounds / 51 items)",
+  "Google News (IN): startup \"in talks to raise\"": "ok (5 rounds / 9 items)",
+  "Entrackr": "ok (18 rounds / 50 items)",
+  "YourStory Funding": "ok (17 rounds / 20 items)",
+  "Inc42 Buzz": "ok (3 rounds / 24 items)",
+  "Inc42 Startups": "ok (1 rounds / 24 items)",
+  "Mint Companies": "ok (2 rounds / 35 items)",
+  "BusinessLine Companies": "ok (2 rounds / 60 items)",
+  "Analytics India Mag": "ok (2 rounds / 50 items)",
+  "Crunchbase News": "ok (0 rounds / 10 items)",
+  "Sifted": "ok (3 rounds / 24 items)",
+  "e27": "ok (1 rounds / 50 items)",
+  "PR Newswire VC": "ok (6 rounds / 20 items)",
+  "TechCrunch AI": "ok (0 rounds / 20 items)",
+  "TechCrunch (all)": "ok (0 rounds / 20 items)",
+  "Google News+ (US): AI startup raises seed round": "ok (32 rounds / 52 items)",
+  "Google News+ (US): SaaS startup raises Series A": "ok (3 rounds / 3 items)",
+  "Google News+ (US): developer tools startup raises funding": "ok (5 rounds / 18 items)",
+  "Google News+ (US): AI startup \"pre-seed\" raises": "ok (17 rounds / 26 items)",
+  "Google News+ (US): startup \"in talks to raise\" AI": "ok (5 rounds / 17 items)",
+  "Google News+ (US): startup \"plans to raise\" OR \"looking to raise\" seed": "ok (0 rounds / 0 items)",
+  "Google News+ (GB): AI startup raises seed": "ok (35 rounds / 57 items)",
+  "Google News+ (GB): UK startup \"Series A\" raises": "ok (12 rounds / 18 items)",
+  "Google News+ (GB): startup \"in talks to raise\"": "ok (5 rounds / 9 items)",
+  "Google News+ (GB): AI startup \"in talks to raise\" OR \"set to raise\" Europe": "ok (0 rounds / 2 items)",
+  "Google News+ (GB): European AI startup raises seed OR \"Series A\"": "ok (35 rounds / 57 items)",
+  "Google News+ (IN): SaaS startup raises seed OR pre-seed India": "ok (2 rounds / 2 items)",
+  "Google News+ (IN): Indian AI startup raises Series A": "ok (40 rounds / 59 items)",
+  "Google News+ (IN): Indian startup \"pre-seed\" OR \"seed round\"": "ok (7 rounds / 13 items)",
+  "SEC Form D": "ok (0 kept / 0 fetched / 0 D filings in 4d)"
+ },
+ "last_full_at": "2026-12-19T16:27:21Z",
+ "yield": {
+  "qualcomm": {
+   "fetched": 13,
+   "kept": 9,
+   "new": 0
+  },
+  "paypal": {
+   "fetched": 1,
+   "kept": 0,
+   "new": 0
+  },
+  "jpmorgan": {
+   "fetched": 3,
+   "kept": 0,
+   "new": 0
+  },
+  "amazon": {
+   "fetched": 354,
+   "kept": 14,
+   "new": 0
+  },
+  "hn_jobs": {
+   "fetched": 1,
+   "kept": 0,
+   "new": 0
+  },
+  "remoteok": {
+   "fetched": 99,
+   "kept": 0,
+   "new": 0
+  },
+  "hpe": {
+   "fetched": 9,
+   "kept": 2,
+   "new": 0
+  },
+  "infineon": {
+   "fetched": 4,
+   "kept": 0,
+   "new": 0
+  },
+  "arbeitnow": {
+   "fetched": 347,
+   "kept": 2,
+   "new": 0
+  },
+  "himalayas": {
+   "fetched": 965,
+   "kept": 13,
+   "new": 0
+  },
+  "tivrin": {
+   "fetched": 254,
+   "kept": 75,
+   "new": 0
+  },
+  "adobe": {
+   "fetched": 1,
+   "kept": 0,
+   "new": 0
+  },
+  "lever": {
+   "fetched": 23,
+   "kept": 23,
+   "new": 1
+  },
+  "jobicy": {
+   "fetched": 109,
+   "kept": 1,
+   "new": 0
+  },
+  "workable_search": {
+   "fetched": 167,
+   "kept": 7,
+   "new": 0
+  },
+  "weworkremotely": {
+   "fetched": 9,
+   "kept": 0,
+   "new": 0
+  },
+  "remotive": {
+   "fetched": 52,
+   "kept": 0,
+   "new": 0
+  },
+  "speedyapply": {
+   "fetched": 4890,
+   "kept": 167,
+   "new": 1
+  },
+  "lampzi": {
+   "fetched": 128,
+   "kept": 63,
+   "new": 0
+  },
+  "google": {
+   "fetched": 8,
+   "kept": 0,
+   "new": 0
+  },
+  "hp": {
+   "fetched": 1,
+   "kept": 0,
+   "new": 0
+  },
+  "micron": {
+   "fetched": 5,
+   "kept": 0,
+   "new": 0
+  },
+  "netflix": {
+   "fetched": 5,
+   "kept": 0,
+   "new": 0
+  },
+  "zapply": {
+   "fetched": 1879,
+   "kept": 332,
+   "new": 7
+  },
+  "realworkfromanywhere": {
+   "fetched": 3,
+   "kept": 0,
+   "new": 0
+  },
+  "oracle": {
+   "fetched": 3,
+   "kept": 0,
+   "new": 0
+  },
+  "simplify": {
+   "fetched": 7114,
+   "kept": 5,
+   "new": 0
+  },
+  "jobspresso": {
+   "fetched": 1,
+   "kept": 0,
+   "new": 0
+  },
+  "fresherflow": {
+   "fetched": 115,
+   "kept": 31,
+   "new": 1
+  },
+  "jobscollider": {
+   "fetched": 6,
+   "kept": 0,
+   "new": 0
+  },
+  "smartrecruiters": {
+   "fetched": 3,
+   "kept": 2,
+   "new": 0
+  },
+  "devsunite": {
+   "fetched": 244,
+   "kept": 92,
+   "new": 0
+  },
+  "cisco": {
+   "fetched": 2,
+   "kept": 0,
+   "new": 0
+  },
+  "bamboohr": {
+   "fetched": 19,
+   "kept": 19,
+   "new": 0
+  },
+  "goldman": {
+   "fetched": 142,
+   "kept": 0,
+   "new": 0
+  },
+  "unstop": {
+   "fetched": 197,
+   "kept": 11,
+   "new": 5
+  },
+  "citi": {
+   "fetched": 5,
+   "kept": 0,
+   "new": 0
+  },
+  "hn": {
+   "fetched": 227,
+   "kept": 1,
+   "new": 0
+  },
+  "microsoft": {
+   "fetched": 5,
+   "kept": 1,
+   "new": 0
+  },
+  "vansh": {
+   "fetched": 3822,
+   "kept": 31,
+   "new": 0
+  },
+  "ibm": {
+   "fetched": 303,
+   "kept": 0,
+   "new": 0
+  },
+  "nvidia": {
+   "fetched": 5,
+   "kept": 1,
+   "new": 0
+  },
+  "workday-early": {
+   "fetched": 3,
+   "kept": 3,
+   "new": 0
+  },
+  "greenhouse": {
+   "fetched": 56,
+   "kept": 55,
+   "new": 3
+  },
+  "workingnomads": {
+   "fetched": 54,
+   "kept": 6,
+   "new": 0
+  },
+  "gullyhire": {
+   "fetched": 10556,
+   "kept": 990,
+   "new": 0
+  },
+  "dreamwork": {
+   "fetched": 3396,
+   "kept": 35,
+   "new": 0
+  },
+  "ashby": {
+   "fetched": 17,
+   "kept": 17,
+   "new": 0
+  }
+ },
+ "source_stats": {
+  "Funding news": {
+   "status": "ok",
+   "fetched": 187,
+   "seconds": 5.5,
+   "kind": "funding"
+  },
+  "Funding feeds (more)": {
+   "status": "ok",
+   "fetched": 132,
+   "seconds": 12.0,
+   "kind": "funding"
+  },
+  "SEC Form D": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 1.3,
+   "kind": "funding"
+  },
+  "Adzuna fresher": {
+   "kind": "jobs",
+   "status": "skipped",
+   "fetched": 0,
+   "needs": [
+    "ADZUNA_APP_ID",
+    "ADZUNA_APP_KEY"
+   ]
+  },
+  "Jooble fresher": {
+   "kind": "jobs",
+   "status": "skipped",
+   "fetched": 0,
+   "needs": [
+    "JOOBLE_API_KEY"
+   ]
+  },
+  "Remotive": {
+   "status": "ok",
+   "fetched": 52,
+   "seconds": 1.1,
+   "kind": "jobs"
+  },
+  "RemoteOK": {
+   "status": "ok",
+   "fetched": 99,
+   "seconds": 0.5,
+   "kind": "jobs"
+  },
+  "Himalayas": {
+   "status": "ok",
+   "fetched": 800,
+   "seconds": 18.0,
+   "kind": "jobs"
+  },
+  "Jobicy": {
+   "status": "ok",
+   "fetched": 100,
+   "seconds": 0.3,
+   "kind": "jobs"
+  },
+  "Arbeitnow": {
+   "status": "ok",
+   "fetched": 300,
+   "seconds": 0.2,
+   "kind": "jobs"
+  },
+  "HN Who's Hiring": {
+   "status": "ok",
+   "fetched": 227,
+   "seconds": 1.2,
+   "kind": "jobs"
+  },
+  "Unstop jobs": {
+   "status": "ok",
+   "fetched": 99,
+   "seconds": 2.7,
+   "kind": "jobs"
+  },
+  "Unstop internships": {
+   "status": "ok",
+   "fetched": 98,
+   "seconds": 4.1,
+   "kind": "jobs"
+  },
+  "Himalayas (entry-level)": {
+   "status": "ok",
+   "fetched": 165,
+   "seconds": 9.6,
+   "kind": "jobs"
+  },
+  "Jobicy (junior)": {
+   "status": "ok",
+   "fetched": 9,
+   "seconds": 1.7,
+   "kind": "jobs"
+  },
+  "Arbeitnow (early-career)": {
+   "status": "ok",
+   "fetched": 47,
+   "seconds": 1.6,
+   "kind": "jobs"
+  },
+  "RemoteOK (junior/intern)": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 1.9,
+   "kind": "jobs"
+  },
+  "Working Nomads (entry-level)": {
+   "status": "ok",
+   "fetched": 54,
+   "seconds": 2.1,
+   "kind": "jobs"
+  },
+  "We Work Remotely (early-career)": {
+   "status": "ok",
+   "fetched": 9,
+   "seconds": 6.9,
+   "kind": "jobs"
+  },
+  "Jobspresso (early-career)": {
+   "status": "ok",
+   "fetched": 1,
+   "seconds": 1.8,
+   "kind": "jobs"
+  },
+  "NoDesk (early-career)": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 0.2,
+   "kind": "jobs"
+  },
+  "Real Work From Anywhere (early-career)": {
+   "status": "ok",
+   "fetched": 3,
+   "seconds": 2.2,
+   "kind": "jobs"
+  },
+  "JobsCollider (early-career)": {
+   "status": "ok",
+   "fetched": 6,
+   "seconds": 3.4,
+   "kind": "jobs"
+  },
+  "Simplify internships": {
+   "status": "ok",
+   "fetched": 4300,
+   "seconds": 3.9,
+   "kind": "jobs"
+  },
+  "Simplify new-grad": {
+   "status": "ok",
+   "fetched": 2814,
+   "seconds": 1.8,
+   "kind": "jobs"
+  },
+  "Open-Tech-Internships": {
+   "status": "ok",
+   "fetched": 3396,
+   "seconds": 3.7,
+   "kind": "jobs"
+  },
+  "SpeedyApply college jobs": {
+   "status": "ok",
+   "fetched": 4890,
+   "seconds": 12.9,
+   "kind": "jobs"
+  },
+  "FresherFlow India": {
+   "status": "ok",
+   "fetched": 115,
+   "seconds": 1.6,
+   "kind": "jobs"
+  },
+  "HN job stories": {
+   "status": "ok",
+   "fetched": 1,
+   "seconds": 11.1,
+   "kind": "jobs"
+  },
+  "GullyHire India (interns + 0-1 yr)": {
+   "status": "ok",
+   "fetched": 10556,
+   "seconds": 2.7,
+   "kind": "jobs"
+  },
+  "devsunite India fresher SDE": {
+   "status": "ok",
+   "fetched": 244,
+   "seconds": 1.1,
+   "kind": "jobs"
+  },
+  "vanshb03 internships + new-grad": {
+   "status": "ok",
+   "fetched": 3822,
+   "seconds": 8.2,
+   "kind": "jobs"
+  },
+  "zapply new-grad / intern / visa lists": {
+   "status": "ok",
+   "fetched": 1879,
+   "seconds": 10.9,
+   "kind": "jobs"
+  },
+  "lampzi India fresher list": {
+   "status": "ok",
+   "fetched": 128,
+   "seconds": 1.4,
+   "kind": "jobs"
+  },
+  "Tivrin India fresher list": {
+   "status": "ok",
+   "fetched": 254,
+   "seconds": 5.6,
+   "kind": "jobs"
+  },
+  "Workable job search (India entry-level)": {
+   "status": "ok",
+   "fetched": 167,
+   "seconds": 9.3,
+   "kind": "jobs"
+  },
+  "Amazon jobs (early career)": {
+   "status": "ok",
+   "fetched": 354,
+   "seconds": 6.2,
+   "kind": "jobs"
+  },
+  "Microsoft careers (early career)": {
+   "status": "ok",
+   "fetched": 5,
+   "seconds": 4.0,
+   "kind": "jobs"
+  },
+  "Qualcomm careers (early career)": {
+   "status": "ok",
+   "fetched": 13,
+   "seconds": 8.9,
+   "kind": "jobs"
+  },
+  "NVIDIA careers (early career)": {
+   "status": "ok",
+   "fetched": 5,
+   "seconds": 9.3,
+   "kind": "jobs"
+  },
+  "PayPal careers (early career)": {
+   "status": "ok",
+   "fetched": 1,
+   "seconds": 3.4,
+   "kind": "jobs"
+  },
+  "Micron careers (early career)": {
+   "status": "ok",
+   "fetched": 5,
+   "seconds": 3.3,
+   "kind": "jobs"
+  },
+  "Morgan Stanley careers (early career)": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 3.6,
+   "kind": "jobs"
+  },
+  "Citi careers (early career)": {
+   "status": "ok",
+   "fetched": 5,
+   "seconds": 3.9,
+   "kind": "jobs"
+  },
+  "Netflix careers (early career)": {
+   "status": "ok",
+   "fetched": 5,
+   "seconds": 1.9,
+   "kind": "jobs"
+  },
+  "IBM careers (entry level + intern)": {
+   "status": "ok",
+   "fetched": 303,
+   "seconds": 1.4,
+   "kind": "jobs"
+  },
+  "Oracle careers (early career)": {
+   "status": "ok",
+   "fetched": 3,
+   "seconds": 13.3,
+   "kind": "jobs"
+  },
+  "JPMorgan Chase careers (early career)": {
+   "status": "ok",
+   "fetched": 3,
+   "seconds": 10.4,
+   "kind": "jobs"
+  },
+  "Google careers (early career, India)": {
+   "status": "ok",
+   "fetched": 8,
+   "seconds": 1.6,
+   "kind": "jobs"
+  },
+  "Goldman Sachs careers (campus)": {
+   "status": "ok",
+   "fetched": 142,
+   "seconds": 1.4,
+   "kind": "jobs"
+  },
+  "Atlassian careers": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 0.1,
+   "kind": "jobs"
+  },
+  "Uber careers (India)": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 4.5,
+   "kind": "jobs"
+  },
+  "Adobe careers (India)": {
+   "status": "ok",
+   "fetched": 1,
+   "seconds": 0.4,
+   "kind": "jobs"
+  },
+  "Cisco careers (India)": {
+   "status": "ok",
+   "fetched": 2,
+   "seconds": 5.2,
+   "kind": "jobs"
+  },
+  "HPE careers (India)": {
+   "status": "ok",
+   "fetched": 9,
+   "seconds": 5.2,
+   "kind": "jobs"
+  },
+  "Mastercard careers (India)": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 0.5,
+   "kind": "jobs"
+  },
+  "State Street careers (India)": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 1.4,
+   "kind": "jobs"
+  },
+  "Infineon careers (India)": {
+   "status": "ok",
+   "fetched": 4,
+   "seconds": 6.2,
+   "kind": "jobs"
+  },
+  "HP careers (India)": {
+   "status": "ok",
+   "fetched": 1,
+   "seconds": 3.4,
+   "kind": "jobs"
+  },
+  "Ericsson careers (India)": {
+   "status": "ok",
+   "fetched": 0,
+   "seconds": 6.6,
+   "kind": "jobs"
+  },
+  "Company job boards (ATS)": {
+   "kind": "jobs",
+   "status": "ok",
+   "fetched": 121,
+   "seconds": 1620.1,
+   "shards": 8,
+   "unsharded": 0
+  },
+  "Devpost": {
+   "status": "ok",
+   "fetched": 147,
+   "seconds": 1.3,
+   "kind": "events"
+  },
+  "Hack Club": {
+   "status": "ok",
+   "fetched": 14,
+   "seconds": 9.6,
+   "kind": "events"
+  },
+  "Unstop hackathons": {
+   "status": "ok",
+   "fetched": 48,
+   "seconds": 2.5,
+   "kind": "events"
+  },
+  "Codeforces": {
+   "status": "ok",
+   "fetched": 9,
+   "seconds": 0.3,
+   "kind": "events"
+  },
+  "Exam & drive announcements (news)": {
+   "status": "ok",
+   "fetched": 19,
+   "seconds": 10.2,
+   "kind": "events"
+  },
+  "Contests & hiring challenges": {
+   "status": "ok",
+   "fetched": 48,
+   "seconds": 4.8,
+   "kind": "events"
+  }
+ },
+ "boards": {
+  "live": 29577,
+  "hot": 72,
+  "new": 1,
+  "dead": 9897
+ }
+}
