@@ -640,7 +640,7 @@ def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detai
             raise  # tenant/site gone
         log.warning("workday-early %s facets: %s", company, exc)
         if exc.status in (403, 429):
-            return []
+            raise  # blocked, not empty: the board scanner retries it later with backoff
         scope = None
     except Exception as exc:  # noqa: BLE001
         log.warning("workday-early %s facets: %s", company, exc)

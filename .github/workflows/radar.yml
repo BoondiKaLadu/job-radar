@@ -4,7 +4,7 @@ on:
     - cron: "*/30 * * * *"   # every 30 min; a full scan whenever the last one is >= 2h50m old
   workflow_dispatch:
     inputs:
-      mode: {description: "Scan mode", type: choice, options: [full, fast], default: full}
+      mode: {description: "Scan mode (auto = full when the last full scan is >= 2h50m old)", type: choice, options: [auto, full, fast], default: auto}
 permissions:
   contents: write
   actions: write   # keep-alive: re-enable this workflow so GitHub's 60-day inactivity rule never stops the schedule
@@ -178,7 +178,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with: {path: site}
       - name: Keep the schedule alive (once a day)
-        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        if: ${{ !cancelled() }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -186,6 +186,29 @@ jobs:
           if [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 30 ]; then
             gh api -X PUT "repos/${{ github.repository }}/actions/workflows/radar.yml/enable"
           fi
+  # GitHub starts only a fraction of "*/30" scheduled runs when it is busy (about 5 a day here). Each run therefore
+  # queues the next one itself, ~30 min after it started; the cron above stays as the backstop if the chain breaks.
+  # (workflow_dispatch is one of the two events a GITHUB_TOKEN may trigger.) Waiting on a runner is free for public repos.
+  next:
+    needs: [plan, run]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Queue the next scan ~30 min after this one started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
+          wait=$(( $(date -d "$started" +%s) + 1800 - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then echo "waiting ${wait}s"; sleep "$wait"; fi
+          others=$(gh run list -R "$REPO" -w radar.yml --json databaseId,status \
+                   --jq "[.[] | select(.databaseId != $RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length")
+          if [ "$others" != "0" ]; then echo "another scan is already queued or running; not queueing"; exit 0; fi
+          gh workflow run radar.yml -R "$REPO" --ref "${{ github.ref_name }}" -f mode=auto
+          echo "next scan queued"
   pages:
     needs: run
     if: ${{ !cancelled() && vars.USE_GH_PAGES == 'true' }}

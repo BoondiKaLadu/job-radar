@@ -139,7 +139,7 @@ def _age_h(value, now) -> float:
 
 def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> list[dict]:
     now = now_utc()
-    hot, rest, fresh = [], [], []
+    hot, rest, fresh, low = [], [], [], []
     for b in boards.values():
         age = _age_h(b.get("last_try"), now)
         fails = b.get("fails", 0)
@@ -155,7 +155,10 @@ def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> 
         elif b.get("fresher", 0) > 0:
             hot.append(b)
         elif mode == "full":
-            if b.get("jobs", 0) > 0 and age >= 20:
+            if _low_value_workday(b):
+                if age >= 24 * 14:  # ~11k such boards, 2 fresher jobs ever: a fortnightly look is plenty
+                    low.append(b)
+            elif b.get("jobs", 0) > 0 and age >= 20:
                 rest.append(b)
             elif b.get("jobs", 0) == 0 and age >= 72:
                 rest.append(b)
@@ -164,7 +167,8 @@ def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> 
     if mode != "full":
         # fast runs: the hot boards (instant alerts) plus brand-new boards of companies we care about
         return hot[:hot_cap] + [b for b in fresh if b.get("status") == "new" and PRIORITY.get(b.get("src"), 9) <= 1][:60]
-    return hot + rest + fresh[:new_budget]
+    low.sort(key=lambda b: _age_h(b.get("last_try"), now), reverse=True)  # longest-unchecked first
+    return hot + rest + fresh[:new_budget] + low  # low-value Workday last: the first to be deferred when time runs out
 
 
 # ------------------------------------------------------------------ fetching
@@ -194,8 +198,22 @@ def extra_boards() -> list[dict]:
     return out
 
 
-# Workday's Cloudflare limit is shared by all *.myworkdayjobs.com tenants per IP: never run many tenants at once
+# Workday's Cloudflare limit is shared by all *.myworkdayjobs.com tenants per IP: never run many tenants at once,
+# and once this machine is being blocked, stop spending the run's time on low-value (bulk-list) Workday boards.
 _WD_SEM = threading.BoundedSemaphore(4)
+_WD_LOCK = threading.Lock()
+_WD_BLOCKS = {"n": 0}
+WD_BLOCK_LIMIT = 6
+
+
+def _low_value_workday(b: dict) -> bool:
+    """A Workday board from the bulk crawl lists that has never had a fresher job (hospitals, colleges, utilities...)."""
+    return b["ats"].startswith("workday") and b.get("src") == "crawl" and not b.get("fresher", 0)
+
+
+def reset_workday_breaker() -> None:
+    with _WD_LOCK:
+        _WD_BLOCKS["n"] = 0
 
 
 def _fetch_one(http: Http, b: dict, keep):
@@ -203,11 +221,16 @@ def _fetch_one(http: Http, b: dict, keep):
     first_fetch = b.get("status", "new") in ("new", "dead")  # whole backlog looks new: alert only on recent postings
     try:
         if b["ats"].startswith("workday"):
+            if _low_value_workday(b) and _WD_BLOCKS["n"] >= WD_BLOCK_LIMIT:
+                return b, None, "deferred"  # blocked this run: leave the board untouched for a later run
             with _WD_SEM:
                 jobs = fn(http, b["slug"], b.get("name") or "")
         else:
             jobs = fn(http, b["slug"], b.get("name") or "")
     except HttpError as exc:
+        if b["ats"].startswith("workday") and exc.status in (403, 429):
+            with _WD_LOCK:
+                _WD_BLOCKS["n"] += 1
         return b, None, ("dead" if exc.status in (404, 410) else f"http {exc.status}")
     except Exception as exc:  # noqa: BLE001
         msg = str(exc)
