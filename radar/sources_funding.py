@@ -65,9 +65,16 @@ _PROMO_RX = re.compile(r"\b(webinar|podcast|newsletter|sponsored|week in review|
 def _feed_events(http: Http, fx: dict, feeds: list[tuple[str, str, str]]) -> tuple[list[FundingEvent], dict]:
     events: list[FundingEvent] = []
     health: dict = {}
+    blocked = 0  # Google News refusals in a row
     for name, url, hint0 in feeds:
+        google = "news.google.com" in url
+        if google and blocked >= 2:
+            health[name] = "HTTP 503 (skipped: Google News is blocking)"
+            continue
         try:
             resp = http.get(url, timeout=(8, 30), retries=1)
+            if google:
+                blocked = blocked + 1 if resp.status_code in (429, 503) else 0
             if resp.status_code != 200:
                 health[name] = f"HTTP {resp.status_code}"
                 continue

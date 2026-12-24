@@ -566,10 +566,10 @@ _SWE_RX = re.compile(
     r"mobile|android|ios|web|platform|embedded|firmware|programmer|coder|technical staff|mts|compiler|kernel|device drivers?|linux|windows|"
     r"distributed systems|blockchain|web3|smart contracts?|solidity|rust|golang|java|javascript|python|react|node|php|sql|database|dba|"
     r"game (developer|engineer|programmer)|graphics|graduate engineer trainee|systems? (development )?(engineer|engr)|technology analyst|programmer analyst|"
-    r"application (development|support)|api|cloud|iot|ui|ui/ux|shopify|salesforce|servicenow|dialogflow|mainframe|"
+    r"application (development|support)|api|cloud|iot|ui|ui/ux|(shopify|salesforce|servicenow|dialogflow|mainframe|sap) (\w+ )?(engineer|admin\w*)|"
     r"solutions? engineer(ing)?|forward[- ]deploy(ed|ment)?|(implementation|integrations?) engineer(ing)?|network(ing)? (\w+ )?engineer(ing)?|ux engineer|(it|desktop|technical|product|application) support( engineer)?|"
     r"support engineer|service desk|algorithm(s|ic)?|simulator|computer|information technology|"
-    r"technology (intern|analyst|trainee)|(technical|it|sap|abap|mainframe) trainee|sap|abap|it (intern|engineer|analyst))\b|\.net\b|c\+\+",
+    r"technology (intern|analyst|trainee)|(technical|it|sap|abap|mainframe) trainee|abap|it (intern|engineer|analyst))\b|\.net\b|c\+\+",
     re.I,
 )
 # engineers of an unstated kind: the description has to show it is software
@@ -630,7 +630,8 @@ _HW_DEPT_RX = re.compile(r"\bhardware\b|\basic\b|mechanical|electrical|manufactu
 _HARD_NONTECH_RX = re.compile(
     r"\b(sales|business development|bpo|telecaller|tele-?calling|educator|coordinator|co-ordinator|writer|proofread\w*|"
     r"locali[sz]ation|video creator|content (writer|writing|creator|moderat\w+|specialist|strategist|manager|marketing|editor|"
-    r"developer|analyst)|strategist|data collection|contributor|operator)\b",
+    r"developer|analyst)|strategist|data collection|contributor|operator|artist|animator|illustrator|graphics? design(er)?|"
+    r"navigation data|aeronautical)\b",
     re.I,
 )
 

@@ -19,7 +19,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from .classify import structured_salary
-from .http import Http
+from .http import Http, HttpError
 from .models import Job
 from .util import html_to_text
 
@@ -309,6 +309,8 @@ def pinpoint(http: Http, slug: str, company: str) -> list[Job]:
 def bamboohr(http: Http, slug: str, company: str) -> list[Job]:
     base = f"https://{slug}.bamboohr.com/careers"
     resp = http.get(f"{base}/list", retries=0)
+    if resp.status_code in (403, 429) or resp.status_code >= 500:
+        raise HttpError(f"{base}/list", resp.status_code)  # trouble on their side; a closed board answers 401 or an HTML 200
     if resp.status_code != 200 or "json" not in resp.headers.get("content-type", ""):
         raise RuntimeError(f"bamboohr board {slug} not found")  # unknown slugs return an HTML 200
     rows = (resp.json() or {}).get("result") or []

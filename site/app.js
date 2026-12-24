@@ -337,7 +337,7 @@ const YC_PRESETS = {
 const SEASON = { winter: 0, spring: 1, summer: 2, fall: 3, autumn: 3 };
 function batchKey(b) { const m = /(\w+)\s+(\d{4})/.exec(b || ""); return m ? +m[2] * 4 + (SEASON[m[1].toLowerCase()] ?? 0) : 0; }
 function ycCard(c) {
-  return `<div class="card" data-id="${esc(c.key)}"><div class="row"><div style="flex:1;min-width:240px">
+  return `<div class="card" data-id="${esc(c.slug)}"><div class="row"><div style="flex:1;min-width:240px">
       <div class="title">${link(c.url, esc(c.name))} <span class="b">YC ${esc(c.batch || "")}</span></div>
       <div class="sub">${esc(c.one_liner || "")}</div>
       <div class="badges">${c.team_size ? `<span class="b">${esc(c.team_size)} people</span>` : '<span class="b">team size ?</span>'}
@@ -398,7 +398,7 @@ function evCard(e) {
   const close = e.registration_close || e.end || e.start;
   const pcls = { P1: "p1", P2: "p2", P3: "p3" }[e.priority] || "";
   const plabel = { P1: "P1 · job / PPI", P2: "P2 · big-company AI/dev", P3: "P3 · winnable" }[e.priority] || "";
-  return `<div class="card"><div class="row"><div style="flex:1;min-width:240px">
+  return `<div class="card" data-id="${esc(e.id)}"><div class="row"><div style="flex:1;min-width:240px">
       <div class="title">${link(e.url, esc(e.name))}</div>
       <div class="sub">${esc(e.organizer || "")}${e.location ? " · " + esc(e.location) : ""}${e.mode ? " · " + esc(e.mode) : ""} · <span class="small">via ${esc(e.source)}</span></div>
       <div class="badges">${plabel ? `<span class="b ${pcls}">${plabel}</span>` : ""}
@@ -664,14 +664,30 @@ function showUpdated() {
   el.className = stale ? "err small" : "muted small";
   el.textContent = d === null ? "⚠ no data loaded" : stale ? `⚠ last scan ${ago(at)}: newer jobs are missing` : `updated ${ago(at)}`;
 }
-function renderKeepingOpen() {  // a background refresh must not close the card you are reading
+function renderKeepingOpen() {  // a background refresh must not close, move or drop the card you are reading
+  const at = (id) => document.querySelector(`#app .card[data-id="${CSS.escape(id)}"]`);
   const open = [...document.querySelectorAll("#app .card[data-id] details[open]")].map((d) => d.closest(".card").dataset.id);
+  const head = document.querySelector(".top").offsetHeight;
+  const a = window.scrollY > 0 && [...document.querySelectorAll("#app .card[data-id]")].find((c) => c.getBoundingClientRect().bottom > head);
+  const id = a && a.dataset.id, y = a && a.getBoundingClientRect().top;
   render();
-  open.forEach((id) => document.querySelector(`#app .card[data-id="${CSS.escape(id)}"] details`)?.setAttribute("open", ""));
+  if (id && !at(id)) { shown[tab] += PAGE; render(); }
+  open.forEach((i) => at(i)?.querySelector("details")?.setAttribute("open", ""));
+  if (id && at(id)) window.scrollBy(0, at(id).getBoundingClientRect().top - y);
 }
+let lastKey = 0;
+document.addEventListener("input", () => { lastKey = Date.now(); }, true);
 function safeRender() {  // never yank the page while you are typing in a filter or a note
   const a = document.activeElement;
-  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderQueued = true; return; }
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+    const f = a.dataset.f;
+    if (f === undefined || Date.now() - lastKey < 10000) { renderQueued = true; return; }  // a note or profile field, or still typing
+    const pos = a.type === "search" ? a.selectionStart : null;  // a filter box that merely kept the focus: update and give it back
+    renderKeepingOpen();
+    const again = document.querySelector(`[data-f="${f}"]`);
+    if (again) { again.focus({ preventScroll: true }); if (pos !== null) again.setSelectionRange(pos, pos); }
+    return;
+  }
   renderKeepingOpen();
 }
 // once you leave the box; a moment later, so the click that took you out of it still lands on its button
@@ -682,16 +698,17 @@ async function refresh() {
   try {
     const fresh = (n) => fetch(`data/${n}.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const m = await fresh("meta");
-    if (!m || !m.updated_at || m.updated_at === (D.meta || {}).updated_at) return;
+    const partial = !D.jobs.length || !(D.yc.companies || []).length;  // a file failed to load earlier: fetch it again
+    if (!m || !m.updated_at || (m.updated_at === (D.meta || {}).updated_at && !partial)) return;
     const [jobs, funding, events, companies] = await Promise.all([fresh("jobs"), fresh("funding"), fresh("events"), fresh("companies")]);
     if (!Array.isArray(jobs)) return;  // caught mid-deploy: try again on the next tick
     const known = new Set((D.jobs || []).map((j) => j.id));
-    const added = jobs.filter((j) => !known.has(j.id)).length;
+    const added = known.size ? jobs.filter((j) => !known.has(j.id)).length : 0;
     D.jobs = jobs; D.meta = m;
     if (Array.isArray(funding)) D.funding = funding;
     if (Array.isArray(events)) D.events = events;
     if (Array.isArray(companies)) D.companies = companies;
-    if (D.yc && (D.yc.companies || []).length) fresh("yc").then((v) => { if (v) { D.yc = v; if (tab === "yc") safeRender(); } });
+    fresh("yc").then((v) => { if (v) { D.yc = v; if (tab === "yc") safeRender(); } });
     updateTrackCount();
     safeRender();
     if (added) toast(`${added} new job${added > 1 ? "s" : ""} just added`);
@@ -701,6 +718,6 @@ async function refresh() {
   }
 }
 setInterval(refresh, REFRESH_MS);
-setInterval(showUpdated, 60 * 1000);
+setInterval(() => { showUpdated(); if (renderQueued) safeRender(); }, 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 load();

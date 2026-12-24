@@ -229,6 +229,8 @@ def _dedupe_state_jobs(state: dict) -> int:
     for r in store.values():  # records alerted before dkeys existed
         if r["id"] in notified and r.get("dkey") and r["dkey"] not in notified:
             notified[r["dkey"]] = notified[r["id"]]
+        if r["id"] in notified and _req_key(r):
+            notified.setdefault(_req_key(r), notified[r["id"]])
     if removed:
         log.info("state: folded %d duplicate jobs", removed)
     return removed
@@ -261,17 +263,26 @@ def merge_jobs(state: dict, jobs: list[dict], now: str) -> list[dict]:
 SAME_ROLE_DAYS = 3  # the same company + title under another id within this time is the same posting from another source
 
 
+def _req_key(x: dict) -> str:
+    """company|title + the requisition number in the link: the same posting even when a list swaps its links."""
+    nums = [n for n in re.findall(r"\d{4,}", canon_url(x.get("url"))) if not re.fullmatch(r"20[23]\d", n)]
+    return f"req:{x['dkey']}|{nums[-1]}" if nums and x.get("dkey") else ""
+
+
 def _was_notified(state: dict, x: dict) -> bool:
     """Already alerted: this very record, or its twin from another source (same company and title, same country, within
     a few days). The same title weeks later, or in another country, is a new opening and gets its own alert."""
     n = state["notified"]
-    if x.get("id") in n:
+    if x.get("id") in n or _req_key(x) in n:
         return True
     dk = x.get("dkey")
     if not dk or dk not in n or (age_days(n[dk]) or 0) > SAME_ROLE_DAYS:
         return False
     told = (state.get("notified_countries") or {}).get(dk)
-    return not told or not x.get("countries") or bool(set(told) & set(x["countries"]))
+    same = not told or not x.get("countries") or bool(set(told) & set(x["countries"]))
+    if same and x.get("id"):
+        n[x["id"]] = n[dk]  # settle the twin now, or it would alert once the window ends
+    return same
 
 
 def _mark_notified(state: dict, x: dict, now: str) -> None:
@@ -282,6 +293,8 @@ def _mark_notified(state: dict, x: dict, now: str) -> None:
         seen = told.get(dk, []) if (age_days(state["notified"].get(dk)) or 99) <= SAME_ROLE_DAYS else []
         told[dk] = sorted(set(seen) | set(x.get("countries") or []))
         state["notified"][dk] = now
+        if _req_key(x):
+            state["notified"][_req_key(x)] = now
 
 
 # --------------------------------------------------------------- collection
@@ -648,8 +661,9 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
                 d_res = notify.send_all(cfg, http, f"Top {len(d_items)} jobs to apply today", d_items, site_url)
                 alert_report["digest"] = d_res
                 any_channel = any(cfg["alerts"].get(k) for k in ("email", "telegram", "ntfy", "whatsapp_callmebot"))
-                if any(_delivered(v) for v in d_res.values()) or not any_channel:
-                    digest.mark_sent(state, d_items, now_utc())  # undelivered: retried next run inside the window
+                if any(_delivered(v) for v in d_res.values()) or not any_channel:  # undelivered: retried inside the window
+                    whole = not any_channel or _delivered(d_res.get("email")) or _delivered(d_res.get("whatsapp"))
+                    digest.mark_sent(state, d_items if whole else [x for x in d_items if x.get("_sent")], now_utc())
         except Exception as exc:  # noqa: BLE001
             alert_report["digest"] = f"error: {type(exc).__name__}"
 
@@ -863,7 +877,7 @@ def send_alerts(http: Http, cfg: dict, state: dict, new_jobs, new_funding, new_e
             cfg["alerts"].get(k) for k in ("email", "telegram", "ntfy", "whatsapp_callmebot")):
         done = ordered
     elif any(_delivered(v) for v in res_phone.values()):
-        done = phone
+        done = phone if _delivered(res_phone.get("whatsapp")) else [x for x in phone if x.get("_sent")]
     else:
         done = []
     for x in done:

@@ -125,7 +125,36 @@ def test_shard_keeps_watch_fields():
     print("ok   test_shard_keeps_watch_fields")
 
 
+def test_outage_is_not_a_closed_board():
+    class Lever:
+        def __init__(self, us, eu):
+            self.codes = {"api.lever.co": us, "api.eu.lever.co": eu}
+
+        def get(self, url, **kw):
+            code = self.codes[url.split("/")[2]]
+            return Resp(code, [] if code == 200 else None)
+
+    got = lambda us, eu: boards._fetch_one(Lever(us, eu), board("acme", "lever"), lambda j: True)[2]
+    assert [got(503, 404), got(429, 404), got(404, 500)] == ["http 503", "http 429", "http 500"]
+    assert got(404, 404) == "dead" and got(404, 200) is None and got(200, 404) is None
+    print("ok   test_outage_is_not_a_closed_board")
+
+
+def test_dead_boards_get_another_chance():
+    def dead(tried_h, ok_h):
+        b = board("gone", hours=tried_h, status="dead", jobs=0)
+        b["last_ok"] = ago(ok_h) if ok_h else None
+        return bool(boards.select_due({"x": b}, "full", 10))
+
+    assert not dead(20, 21) and dead(25, 26)            # was live yesterday: ask again after a day
+    assert not dead(100, 24 * 40) and dead(250, 24 * 40)  # gone for weeks: about every tenth of a month
+    assert not dead(24 * 20, None) and dead(24 * 31, None)  # never live: monthly
+    print("ok   test_dead_boards_get_another_chance")
+
+
 test_etag_round_trip()
+test_outage_is_not_a_closed_board()
+test_dead_boards_get_another_chance()
 test_full_read_daily_and_after_rule_change()
 test_errors_still_classified()
 test_who_is_looked_at_when()

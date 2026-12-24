@@ -10,7 +10,8 @@ coverage can grow to thousands of companies without every run paying for all of 
   warm boards  (jobs, but no tech ones)             a few times a day (daily on systems without "not modified")
   cold boards  (no jobs right now)                  every 1-3 days
   new boards   (never fetched)                      probed in priority order up to a per-run budget
-  dead boards  (404)                                re-probed after 30 days; flaky ones back off exponentially
+  dead boards  (404)                                once-live ones asked again after a day, then ever more rarely; the rest
+                                                    after 30 days; flaky ones back off exponentially
 
 Looking often is cheap because Greenhouse, Lever and Ashby answer "304 Not Modified" (an empty reply) when a board has
 not changed since the ETag we stored. Once a day the ETag is ignored, so every open job is still re-read daily.
@@ -197,7 +198,8 @@ def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> 
             continue
         st = b.get("status", "new")
         if st == "dead":
-            if age >= 24 * 30:
+            # a board that was live once is often back after a short 404: ask after a day, then at growing intervals
+            if age >= min(24 * 30, max(24, _age_h(b.get("last_ok"), now) / 4)):
                 fresh.append(b)
             continue
         if st == "new":

@@ -133,6 +133,7 @@ def send_telegram(http: Http, items: list[dict], site_url: str = "") -> str:
         misses = 0
         if r.status_code == 200:
             sent += 1
+            it["_sent"] = True  # the caller marks exactly these as delivered; the rest is offered again next run
         else:
             log.warning("telegram HTTP %s: %s", r.status_code, r.text[:200])
     return f"sent {sent}/{len(items)}"
@@ -161,6 +162,7 @@ def send_ntfy(http: Http, items: list[dict]) -> str:
         misses = 0
         if r.status_code == 200:
             sent += 1
+            it["_sent"] = True  # the caller marks exactly these as delivered; the rest is offered again next run
         else:
             log.warning("ntfy HTTP %s", r.status_code)
     return f"sent {sent}/{len(items)}"

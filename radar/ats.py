@@ -17,7 +17,7 @@ import logging
 import re
 
 from .classify import structured_salary
-from .http import Http
+from .http import Http, HttpError
 from .models import Job
 from .util import html_to_text
 
@@ -52,10 +52,13 @@ def greenhouse(http: Http, slug: str, company: str) -> list[Job]:
 def lever(http: Http, slug: str, company: str) -> list[Job]:
     data = None
     for base in ("https://api.lever.co", "https://api.eu.lever.co"):
-        resp = http.get(f"{base}/v0/postings/{slug}?mode=json")
+        url = f"{base}/v0/postings/{slug}?mode=json"
+        resp = http.get(url)
         if resp.status_code == 200:
             data = resp.json()
             break
+        if resp.status_code not in (404, 410):
+            raise HttpError(url, resp.status_code)  # outage or rate limit: try again later, the board is not gone
     if data is None:
         raise RuntimeError(f"lever board {slug} not found")
     out = []

@@ -205,11 +205,17 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           # one push at the second failure in a row (a single blip repairs itself), then quiet until it works again
-          before=$(gh run list -R "$REPO" -w radar.yml -L 30 --json databaseId,status,conclusion \
-                   --jq "[.[] | select(.databaseId != $RUN_ID and .status == \"completed\" and (.conclusion == \"success\" or .conclusion == \"failure\")) | .conclusion][0:2] | join(\",\")")
-          echo "before this failed run: $before"
-          if [ "$before" = "failure,success" ] && [ -n "$NTFY_TOPIC" ]; then
-            curl -sS -m 20 -o /dev/null -H "Title: Job Radar: scans are failing" -H "Priority: high" -H "Tags: warning" \
+          # (earlier runs are judged by their scan job: a failed Pages deploy or board shard is not a failed scan)
+          before=""; n=0
+          for id in $(gh run list -R "$REPO" -w radar.yml -L 15 --json databaseId,status \
+                      --jq ".[] | select(.databaseId != $RUN_ID and .status == \"completed\") | .databaseId"); do
+            c=$(gh api "repos/$REPO/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name == "run") | .conclusion][0] // ""' || true)
+            case "$c" in success|failure) before="$before$c,"; n=$((n+1)) ;; esac
+            if [ "$n" -ge 2 ]; then break; fi
+          done
+          echo "scans before this failed one: $before"
+          if [ "$before" = "failure,success," ] && [ -n "$NTFY_TOPIC" ]; then
+            curl -fsS -m 20 --retry 5 --retry-all-errors --retry-delay 20 --retry-max-time 300 -o /dev/null -H "Title: Job Radar: scans are failing" -H "Priority: high" -H "Tags: warning" \
               -H "Click: https://github.com/$REPO/actions" \
               -d "The last two scans failed, so new jobs are not coming in. It keeps retrying by itself." "https://ntfy.sh/$NTFY_TOPIC"
           fi

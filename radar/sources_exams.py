@@ -118,7 +118,7 @@ _DROP_RX = re.compile(
 _NON_GRAD_RX = re.compile(r"\b(technician|constable|clerk|driver|iti|10th|12th|matric|class (?:10|12)|steno\w*|peon|havildar|tradesman|"
                           r"nurse|teacher|medical officer|pharmacist|agniveer|cds|nda|capf|civil services|sub[- ]inspector|loco|railway|rrb|mba|neet|clat|jee|wbjee|"
                           r"cutoff|admission|b-schools?|cat )\b", re.I)
-_YEAR_RX = re.compile(r"\b(20\d\d)(?:-(\d\d))?\b")  # "2026" or "2026-27"
+_YEAR_RX = re.compile(r"\b(20[1-9]\d)(?:-(\d\d))?\b")  # "2026" or "2026-27"; 2000-2009 are vacancy counts
 _FRESHER_RX = re.compile(r"exam|posts|vacanc\w+|recruitment|hiring|internship|competition|challenge|fresher|graduate|trainee|entry[- ]level|batch|campus|intern|student|apprentice|engineer|scientist|officer|executive|"
                          r"developer|analyst|associate|NQT|GenC|CodeVita|HackWithInfy|GRiD|ML Challenge|Summer School|STEP|Explore|GATE|NTH|exceller", re.I)
 _MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
@@ -244,13 +244,18 @@ def exam_news(http: Http, per_query: int = 25, return_dropped: bool = False):
     dropped: list[str] = []
     seen_links: set[str] = set()
     now = datetime.now(timezone.utc)
+    blocked = 0
     for query, gl in news_queries(now):
         hl, lang = ("en-IN", "en") if gl == "IN" else ("en-US", "en")
         url = _GN.format(q=quote_plus(query + " when:60d"), hl=hl, gl=gl, lang=lang)
         try:
-            resp = http.get(url, timeout=(8, 30))
+            resp = http.get(url, timeout=(8, 30), retries=1)
+            blocked = blocked + 1 if resp.status_code in (429, 503) else 0
             if resp.status_code != 200:
                 log.warning("exam_news %s: HTTP %s", query, resp.status_code)
+                if blocked >= 2:
+                    log.warning("Google News is blocking this runner: skipping the remaining queries")
+                    break
                 continue
             entries = feedparser.parse(resp.content).entries[:per_query]
         except Exception as exc:  # noqa: BLE001

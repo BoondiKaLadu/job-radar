@@ -34,6 +34,19 @@ def test_new_opening_same_title_alerts_again():
     assert pipeline._was_notified(st, first)                                        # this very record: never again
     pipeline._mark_notified(st, {**first, "id": "d", "countries": ["US"]}, ago(hours=1))
     assert st["notified_countries"]["kla|software engineer"] == ["US"]              # old countries do not linger
+    # the same requisition number behind a changed link is the same opening, however late it comes back
+    st = {"notified": {}}
+    a = {"id": "x", "dkey": "ciena|swe new grad", "countries": ["IN"], "url": "https://ciena.wd5.myworkdayjobs.com/job/Swe_R030779"}
+    pipeline._mark_notified(st, a, ago(days=20))
+    assert pipeline._was_notified(st, {**a, "id": "y", "url": "https://list.example/go/swe-R030779"})
+    assert not pipeline._was_notified(st, {**a, "id": "z", "url": "https://ciena.wd5.myworkdayjobs.com/job/Swe_R031200"})
+    # a twin held back inside the window stays held back afterwards
+    st = {"notified": {}}
+    pipeline._mark_notified(st, {"id": "p", "dkey": "acme|sde", "countries": []}, ago(days=2))
+    twin = {"id": "q", "dkey": "acme|sde", "countries": []}
+    assert pipeline._was_notified(st, twin)
+    st["notified"]["acme|sde"] = ago(days=9)
+    assert pipeline._was_notified(st, twin)
     print("ok   test_new_opening_same_title_alerts_again")
 
 
@@ -89,6 +102,8 @@ def test_exam_queries_roll_over():
     assert not ok("DRDO recruitment 2026: apply online for scientist engineer posts", 2027, 5)  # over
     assert ok("DRDO recruitment 2026-27: apply online for scientist engineer posts", 2027, 5)
     assert ok("DRDO recruitment: apply online for scientist engineer posts", 2031, 5)
+    assert ok("ISRO recruitment 2000 posts: apply online for engineer", 2027, 5)                # a count, not a year
+    assert not ok("TCS off campus drive 2025 for freshers: apply online", 2027, 5)
     print("ok   test_exam_queries_roll_over")
 
 
@@ -173,6 +188,9 @@ def test_alert_channel_failures():
         down = []
         dead = Http(raises=lambda url: down.append(1) or ConnectionError("x"))
         assert notify.send_ntfy(dead, items) == "sent 0/5" and len(down) == notify.MAX_MISSES  # gives up early, retried next run
+        half, n = [{k: v for k, v in i.items() if k != "_sent"} for i in items], []
+        drops = Http(raises=lambda url: n.append(1) or (ConnectionError("x") if len(n) > 3 else None))
+        assert notify.send_ntfy(drops, half) == "sent 3/5" and [bool(i.get("_sent")) for i in half] == [True] * 3 + [False] * 2
         ch = notify.channels(copy.deepcopy(DEFAULTS))
         assert ch["ntfy"] == "on" and ch["email"] in ("not set up", "on") and "t" not in ch.values(), ch
     finally:

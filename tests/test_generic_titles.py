@@ -13,6 +13,9 @@ CASES = [
     ("Applied Sciences INTERN", ML, "ai-ml"), ("2027 Campus Hire", ML, "ai-ml"), ("Intern", HW, "other"),
     ("Intern", "", "other"), ("Marketing Intern", SW, "other"), ("HR Intern", SW, "other"),
     ("Summer Intern - Finance", SW, "other"), ("Software Engineer Intern", "", "swe"),
+    ("Research Intern", ML, "ai-ml"), ("R&D Intern", SW, "swe"), ("Product Engineer", SW, "swe"), ("Engineer I", SW, "swe"),
+    ("Product Engineer", HW, "other"), ("Engineer Trainee", "", "other"),
+    ("Engineering Intern", "Prepare drawings in AutoCAD and Revit, visit construction sites, use software such as MS Office.", "other"),
 ]
 bad = 0
 for title, desc, want in CASES:

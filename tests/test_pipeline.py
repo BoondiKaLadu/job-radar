@@ -122,6 +122,10 @@ def run_alerts(results_email, results_phone, items_jobs, **alerts):
     def fake_send_all(c, http, subject, items, site_url=""):
         phone = not c["alerts"].get("email")
         calls.append((phone, [i["id"] for i in items]))
+        if phone:  # the real channels tag what they delivered
+            n = max([int(str(v)[5:].split("/")[0]) for v in results_phone.values() if str(v).startswith("sent ")] or [0])
+            for i in items[:n]:
+                i["_sent"] = True
         return results_phone if phone else results_email
 
     real = notify.send_all
@@ -146,7 +150,8 @@ def test_failed_send_keeps_items_pending():
 def test_phone_delivery_marks_phone_items():
     jobs = [job(f"J{i}", title=f"ML Engineer Intern {i}", first_seen=ago(0.1)) for i in range(3)]
     st, rep, calls = run_alerts({"email": "error: X"}, {"telegram": "sent 2/3"}, jobs)
-    assert {"J0", "J1", "J2"} <= set(st["notified"]), st["notified"]
+    assert {"J0", "J1"} <= set(st["notified"]), st["notified"]
+    assert [j["id"] for j in pipeline._pending(st, "jobs", [])] == ["J2"]  # not sent: offered again next run
 
 
 def test_quiet_hours_hold():

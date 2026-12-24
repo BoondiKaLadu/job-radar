@@ -363,9 +363,16 @@ def funding_news(http: Http, fx: dict) -> tuple[list[FundingEvent], dict]:
                {"US": "global", "GB": "uk", "IN": "india"}[gl]) for q, hl, gl, lang in GOOGLE_NEWS_QUERIES]
     events: list[FundingEvent] = []
     health: dict = {}
+    blocked = 0  # Google News refusals in a row
     for name, url, region_hint in feeds:
+        google = "news.google.com" in url
+        if google and blocked >= 2:
+            health[name] = "HTTP 503 (skipped: Google News is blocking)"
+            continue
         try:
-            resp = http.get(url, timeout=(8, 30))
+            resp = http.get(url, timeout=(8, 30), retries=1)
+            if google:
+                blocked = blocked + 1 if resp.status_code in (429, 503) else 0
             if resp.status_code != 200:
                 health[name] = f"HTTP {resp.status_code}"
                 continue
