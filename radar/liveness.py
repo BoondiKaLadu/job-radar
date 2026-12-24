@@ -595,7 +595,7 @@ def _deadline_passed(job: dict, now: datetime) -> str:
 def links_of(job: dict) -> list[str]:
     """Links to check, most authoritative first: the apply link when it points at an ATS, then the posting URL."""
     out = []
-    for u in (job.get("apply_url"), job.get("url")):
+    for u in (job.get("official_url"), job.get("apply_url"), job.get("url")):
         u = (u or "").strip()
         if u.startswith(("http://", "https://")) and u not in out:
             out.append(u)
@@ -649,7 +649,7 @@ def _status(ctx: _Ctx, job: dict) -> Verdict:
 
 def due(job: dict, now: datetime) -> int | None:
     """Priority bucket (lower first) or None when the job needs no check now.
-    0: closed once, waiting for its confirming check; 1: never checked; 2: verdict stale."""
+    0: closed once, waiting for its confirming check; 1: never checked; 2: its requirements were never read; 3: stale."""
     if job.get("closed_at") or not links_of(job):
         return None
     live = job.get("live") or {}
@@ -659,8 +659,10 @@ def due(job: dict, now: datetime) -> int | None:
     age = now - at
     if live.get("status") == "closed":
         return 0 if age >= CONFIRM_GAP else None
+    if live.get("status") == "open" and "req" not in job:
+        return 2
     limit = RECHECK_UNKNOWN if live.get("status") == "unknown" else RECHECK_AFTER
-    return 2 if age >= limit else None
+    return 3 if age >= limit else None
 
 
 def check_jobs(http, jobs: list[dict], budget_seconds: int = 240, max_checks: int = 150,
@@ -730,13 +732,20 @@ def is_dead(job: dict, tombstones: dict | None) -> bool:
     return any(k in tombstones for k in _tomb_keys(job))
 
 
+def _bury(job: dict, tombstones: dict | None, now: datetime) -> None:
+    if tombstones is not None:
+        for k in _tomb_keys(job):
+            tombstones[k] = iso(now)
+
+
 def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
-                   tombstones: dict | None = None) -> dict:
+                   tombstones: dict | None = None, refuted: dict | None = None) -> dict:
     """Store each verdict on its job (job["live"]) and drop jobs confirmed closed: two closed verdicts at least
     CONFIRM_GAP apart, or one certain one (deadline passed). Dropped jobs are remembered in `tombstones`
-    (state["dead_jobs"]) so an aggregator that still lists them can't bring them back. Returns counts."""
+    (state["dead_jobs"]) so an aggregator that still lists them can't bring them back. A job whose own posting asks for
+    experience goes the same way at once, and its company|title is noted in `refuted`. Returns counts."""
     now = now or now_utc()
-    counts = {"open": 0, "closed_once": 0, "dropped": 0, "unknown": 0}
+    counts = {"open": 0, "closed_once": 0, "dropped": 0, "unknown": 0, "not_fresher": 0}
     for jid, v in (results or {}).items():
         job = state_jobs.get(jid)
         if not job or not isinstance(v, dict):
@@ -750,9 +759,7 @@ def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
             t0, t1 = parse_time(live["closed_since"]), parse_time(v.get("checked_at")) or now
             confirmed = v.get("certain") or (live["closed_checks"] >= 2 and t0 is not None and t1 - t0 >= CONFIRM_GAP)
             if confirmed:
-                if tombstones is not None:
-                    for k in _tomb_keys(job):
-                        tombstones[k] = iso(now)
+                _bury(job, tombstones, now)
                 del state_jobs[jid]
                 counts["dropped"] += 1
                 continue
@@ -762,6 +769,18 @@ def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
             if v.get("status") == "unknown" and prev.get("status") == "closed":
                 # a flaky re-check neither confirms nor clears a closed verdict: keep it pending
                 live = {**prev, "last_try": v.get("checked_at")}
+        if v.get("official"):
+            job["official_url"] = v["official"]
+        req = v.get("req") or {}
+        if v.get("status") == "open" and req.get("status") == "no":
+            _bury(job, tombstones, now)
+            if refuted is not None and job.get("dkey"):
+                refuted[job["dkey"]] = iso(now)
+            del state_jobs[jid]
+            counts["not_fresher"] += 1
+            continue
+        if req and not (req.get("status") == "unread" and (job.get("req") or {}).get("status") in ("ok", "unstated")):
+            job["req"] = {**req, "at": v.get("checked_at")}
         job["live"] = live
     if tombstones is not None:
         cutoff = now - timedelta(days=TOMBSTONE_DAYS)

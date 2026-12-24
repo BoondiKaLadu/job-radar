@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from . import evidence
 from .classify import TECH_FAMILIES
 from .rank import _pay_points
 from .util import iso, parse_time
@@ -70,8 +71,8 @@ def eligible(job: dict, now: datetime, history: dict | None = None) -> bool:
         return False
     if (job.get("fresher_fit") or 0) < MIN_FIT or job.get("role_family") not in TECH_FAMILIES:
         return False
-    if job.get("eligible_india") not in ELIGIBLE:
-        return False
+    if job.get("eligible_india") not in ELIGIBLE or not evidence.confirmed(job):
+        return False  # the daily list holds only roles whose level the company's own words back up
     ex = job.get("extra") or {}
     if ex.get("evergreen"):
         return False

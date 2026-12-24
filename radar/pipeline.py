@@ -17,8 +17,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import yaml
 
-from . import ats, boards, digest, liveness, notify, rank, registry, sources
-from .classify import (TECH_FAMILIES, classify_job, detect_countries, eligible_for_india, is_generic_title, remote_info,
+from . import ats, boards, digest, evidence, liveness, notify, rank, registry, sources
+from .classify import (TECH_FAMILIES, classify_job, detect_countries, eligible_for_india, may_be_tech, remote_info,
                        role_family)
 from .config import ROOT, secret
 from .contacts import cold_email, hunter_domain, job_links, people
@@ -189,7 +189,7 @@ def _new_index() -> dict:
 
 def _index_add(idx: dict, rec: dict) -> None:
     idx["dkey"][rec.get("dkey") or _dkey(rec)].append(rec["id"])
-    for u in {canon_url(rec.get("url")), canon_url(rec.get("apply_url"))} - {""}:
+    for u in {canon_url(rec.get("url")), canon_url(rec.get("apply_url")), canon_url(rec.get("official_url"))} - {""}:
         idx["url"][u].append(rec["id"])
 
 
@@ -589,9 +589,9 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
     gate = cfg["jobs"].get("min_fresher_fit", 0.8)
     fams = set(cfg["jobs"].get("families") or TECH_FAMILIES)
     def _fam_ok(j: dict) -> bool:
-        if is_generic_title(j.get("title", "")):  # family came from the full description, which state doesn't keep
-            return j.get("role_family") in fams
-        return role_family(j.get("title", ""), j.get("department", ""), j.get("snippet", "")) in fams
+        if role_family(j.get("title", ""), j.get("department", ""), j.get("snippet", "")) in fams:
+            return True  # else: a vague title keeps the family its full description gave it (state doesn't keep that text)
+        return j.get("role_family") in fams and may_be_tech(j.get("title", ""), j.get("department", ""))
 
     for jid in [i for i, j in state["jobs"].items() if (j.get("fresher_fit") or 0) < gate or not _fam_ok(j)]:
         del state["jobs"][jid]  # stored under an older, looser rule: not provably open to freshers / not a tech role
@@ -608,7 +608,8 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         if elig and j["eligible_india"] not in elig:
             del state["jobs"][jid]
     dead = state.setdefault("dead_jobs", {})  # confirmed-closed links: an aggregator must not re-add them
-    jobs = [d for d in jobs if not liveness.is_dead(d, dead)]
+    refuted = state.setdefault("refuted_roles", {})  # company|title whose own posting asked for experience after all
+    jobs = [d for d in jobs if not liveness.is_dead(d, dead) and not evidence.is_refuted(d, refuted)]
     new_jobs = merge_jobs(state, jobs, now)
     boards.update_yield(boards_reg, jobs)
     yields = {}
@@ -625,19 +626,26 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
 
     _expire(state, cfg, mode, set(per_company), now, fetched_boards)
 
-    # ----------------------------------------------- is the posting still open?
+    # ----------------------------------------------- is the posting still open, and does the company itself take freshers?
     try:
         lt = time.time()
-        budget = int(os.environ.get("RADAR_LIVENESS_BUDGET", 240 if mode == "full" else 90))
+        budget = int(os.environ.get("RADAR_LIVENESS_BUDGET", 300 if mode == "full" else 120))
         live = liveness.check_jobs(http, list(state["jobs"].values()), budget_seconds=budget,
-                                   max_checks=400 if mode == "full" else 120)
-        lc = liveness.apply_liveness(state["jobs"], live, tombstones=state.setdefault("dead_jobs", {}))
-        health["Link liveness"] = (f"ok ({len(live)}) {time.time() - lt:.0f}s  open {lc['open']}, closed-once "
-                                   f"{lc['closed_once']}, dropped {lc['dropped']}, unknown {lc['unknown']}")
+                                   max_checks=700 if mode == "full" else 300)
+        lc = liveness.apply_liveness(state["jobs"], live, tombstones=dead, refuted=refuted)
+        health["Posting checks"] = (f"ok ({len(live)} checked) {time.time() - lt:.0f}s: {lc['open'] - lc['not_fresher']} open, {lc['not_fresher']} "
+                                    f"dropped (company asks for experience), {lc['dropped']} dropped (closed), {lc['closed_once']} "
+                                    f"closed once, {lc['unknown']} unreadable")
     except Exception as exc:  # noqa: BLE001
-        health["Link liveness"] = f"error: {str(exc)[:160]}"
-    # never alert a job that was just dropped or is waiting for a second closed verdict
-    new_jobs = [j for j in new_jobs if j["id"] in state["jobs"] and (j.get("live") or {}).get("status") != "closed"]
+        log.exception("posting checks failed")
+        health["Posting checks"] = f"error: {str(exc)[:160]}"
+    for k in [k for k, at in refuted.items() if (age_days(at) or 0) > evidence.REFUTED_DAYS]:
+        del refuted[k]
+    for j in state["jobs"].values():
+        evidence.apply_score(j)
+    # never alert a job that was just dropped or is waiting for a second closed verdict (and use its record as it is now)
+    new_jobs = [state["jobs"][j["id"]] for j in new_jobs if j["id"] in state["jobs"]]
+    new_jobs = [j for j in new_jobs if (j.get("live") or {}).get("status") != "closed"]
 
     # ------------------------------------------------------------- alerts
     alert_report = {}
@@ -959,7 +967,8 @@ def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode
         row["deadline"] = (j.get("extra") or {}).get("deadline")
         row["eligibility_tags"] = (j.get("extra") or {}).get("eligibility")
         row["new"] = (age_days(j.get("first_seen")) or 99) <= 1
-        row["why"] = j.get("fresher_why") or (j.get("extra") or {}).get("fresher_why") or ""
+        row["why"], row["confirmed"] = evidence.explain(j)
+        row["apply_url"] = j.get("official_url") or j.get("apply_url")
         jobs.append(row)
     jobs.sort(key=lambda r: -(r.get("score") or 0))
     atomic_write_json(os.path.join(SITE_DATA, "jobs.json"), jobs, indent=None)

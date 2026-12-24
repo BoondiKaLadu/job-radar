@@ -16,8 +16,8 @@ import re
 from html import unescape
 from urllib.parse import urlsplit
 
-from .classify import seniority_detail
-from .util import html_to_text
+from .classify import _BACHELOR_RX, seniority_detail
+from .util import age_days, html_to_text
 
 # sources that relay other companies' postings: their "entry level" is an opinion, not a fact
 RELAYS = {"gullyhire", "devsunite", "vansh", "zapply", "lampzi", "tivrin", "speedyapply", "simplify", "dreamwork", "fresherflow",
@@ -25,6 +25,7 @@ RELAYS = {"gullyhire", "devsunite", "vansh", "zapply", "lampzi", "tivrin", "spee
           "realworkfromanywhere", "jobscollider", "arbeitnow", "adzuna", "jooble"}
 PENALTY = {"unread": -10.0, "unstated": -4.0}  # score points for a role whose level only a relay vouches for
 MIN_TEXT = 200
+REFUTED_DAYS = 30  # how long a relay's label for a company + title stays disbelieved after the company's posting refuted it
 
 _LD_RX = re.compile(r"<script[^>]+application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
 _DROP_RX = re.compile(r"<(script|style|noscript|template|svg)\b.*?(</\1\s*>|\Z)", re.I | re.S)
@@ -48,9 +49,66 @@ _EXPERIENCED_RX = re.compile(
 _LEARNER_RX = re.compile(r"\b(freshers?|new grads?|recent graduates?|entry[- ]level|early[- ]career|0\s*(?:-|–|to)\s*\d+ years?|no (prior )?experience)\b", re.I)
 
 
+# a PhD or Master's is asked for (not merely mentioned, nor "nice to have") and no bachelor's degree appears anywhere
+_PHD_ASK_RX = re.compile(r"\b(?:pursuing|enroll?ed|enroll?ment|completing|completed|obtain\w*|hold(?:ing)?|have|requires?|required|must|ideal for|seeking|"
+                         r"qualifications?|education\w*|for|as a|fellow)\b[^.\n]{0,60}?\b(?:ph\.?\s?d\b|doctora(?:l|te)\b)|"
+                         r"\b(?:ph\.?\s?d\b\.?|doctora(?:l|te)\b)[^.\n]{0,20}\b(?:students?|candidates?|program(?:me)?|required|degree|level|research intern)\b", re.I)
+_SOFT_ASK_RX = re.compile(r"nice to have|preferred|preferably|a plus|bonus|desirable|advantage", re.I)
+_ADVANCED_RX = re.compile(r"\b(ph\.?\s?d\.?|doctora(l|te)|master'?s?|m\.?\s?tech|m\.?s\.?c?)\b['’s]*\s*(degree|program(me)?|students?)?\s*(in\b)?", re.I)
+_MASTERS_ONLY_RX = re.compile(r"(pursuing|enrolled in|completing|completed|requires?|must (have|hold)|hold(ing)?|have) (an? |your )?(master'?s?|m\.?tech|ms)\b(?![^.\n]{0,60}(preferred|a plus|desirable))",
+                              re.I)
+_DEGREE_RX = re.compile(r"(college|university|engineering|related|technical|any|computer science|4[- ]year|four[- ]year) (degree|graduates?)|degree in|graduat(e|ion) in|any graduate", re.I)
+# levels a title states in a company's own ladder
+_BANKS = re.compile(r"goldman|jp ?morgan|morgan stanley|citi\b|citigroup|barclays|\bbny\b|state street|deutsche bank|\bubs\b|bank of america|wells fargo|"
+                    r"blackrock|jefferies|nomura|\bhsbc\b|standard chartered|natwest|macquarie|\brbc\b|bnp paribas|societe generale|credit suisse", re.I)
+_ASSOCIATE_LEVEL_RX = re.compile(r"(^|[-–|,/(])\s*associate\s*($|[-–|,/)])", re.I)
+
+
+def _advanced_degree_only(text: str) -> bool:
+    if _BACHELOR_RX.search(text) or _DEGREE_RX.search(_ADVANCED_RX.sub(" ", text)):
+        return False
+    if _MASTERS_ONLY_RX.search(text):
+        return True
+    return any(not _SOFT_ASK_RX.search(text[max(0, m.start() - 60): m.end() + 40]) for m in _PHD_ASK_RX.finditer(text))
+
+
 def is_label_only(job: dict) -> bool:
     """The only sign that a beginner may apply is a relay's own label."""
     return job.get("source") in RELAYS and str(job.get("fresher_why") or "").startswith("source lists it")
+
+
+def is_refuted(job: dict, refuted: dict | None) -> bool:
+    """A relay's label for a role whose own posting (seen through another list) already asked for experience."""
+    at = (refuted or {}).get(job.get("dkey") or "")
+    return bool(at) and is_label_only(job) and (age_days(at) or 0) <= REFUTED_DAYS
+
+
+def explain(job: dict) -> tuple[str, bool]:
+    """(why a beginner may apply, confirmed by the company) as shown on the site and in alerts."""
+    why, req = str(job.get("fresher_why") or ""), job.get("req") or {}
+    if job.get("source") not in RELAYS:
+        return why, True
+    if req.get("status") == "ok":
+        return f"company's posting: {req.get('why') or 'open to freshers'}", True
+    if is_label_only(job):
+        if req.get("status") == "unstated":
+            return "company's posting asks for no experience", True
+        return "a job list calls it entry-level, the company's posting could not be read", False
+    return why.split(", 0 yrs")[0], True  # its title says so; the years are the list's guess
+
+
+def confirmed(job: dict) -> bool:
+    return explain(job)[1]
+
+
+def _above_entry(job: dict) -> str:
+    """A level above entry that the title states in the company's own terms, "" when it does not."""
+    title, company = job.get("title") or "", job.get("company") or ""
+    if _BANKS.search(company) and _ASSOCIATE_LEVEL_RX.search(title):
+        return "Associate at a bank is the level after 2-3 years"
+    if "genpact" in company.lower() and re.search(r"\b[34][A-D]?\s*$", title):
+        return "Genpact band 4 and above is for experienced hires"
+    return ""
 
 
 # ------------------------------------------------------------- getting the text
@@ -147,10 +205,13 @@ def official_link(host: str, html: str) -> str:
 def judge(job: dict, text: str, retold: bool = False) -> dict:
     """The verdict on one job from its posting text. The aggregator's label plays no part in it."""
     text = (text or "").strip()
+    level = _above_entry(job)
     if len(text) < MIN_TEXT:
-        return {"status": "unread", "why": ""}
+        return {"status": "no", "why": level} if level else {"status": "unread", "why": ""}
     sen, fit, exp, why = seniority_detail(job.get("title") or "", text, job.get("employment_type") or "", "")
-    if fit >= 0.8:
+    if _advanced_degree_only(text):
+        return {"status": "no", "why": "Masters/PhD only"}
+    if fit >= 0.8 and not level:
         if retold and not re.search(r"title|intern", why):
             return {"status": "unread", "why": ""}
         return {"status": "ok", "why": why}
@@ -158,6 +219,8 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
         return {"status": "no", "why": why}
     if exp and exp[0] >= 1:
         return {"status": "no", "why": f"company asks for {exp[0]}+ year{'s' * (exp[0] > 1)}"}
+    if level:
+        return {"status": "no", "why": level}
     if sen in ("mid", "senior"):
         return {"status": "no", "why": "not an entry-level title"}
     if _EXPERIENCED_RX.search(text) and not _LEARNER_RX.search(text):

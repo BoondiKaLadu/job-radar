@@ -169,13 +169,14 @@ def test_api_beats_aggregator_page():
 # ------------------------------------------------------------- driver/state
 
 def test_priority_and_budget():
-    jobs = [job("old-open", "https://a.com/jobs/1", score=99, live={"status": "open", "checked_at": iso(NOW - timedelta(days=1))}),
-            job("stale", "https://a.com/jobs/1", score=50, live={"status": "open", "checked_at": iso(NOW - timedelta(days=4))}),
+    known = {"status": "ok", "why": ""}  # what the posting asks for has been read
+    jobs = [job("old-open", "https://a.com/jobs/1", score=99, req=known, live={"status": "open", "checked_at": iso(NOW - timedelta(days=1))}),
+            job("stale", "https://a.com/jobs/1", score=50, req=known, live={"status": "open", "checked_at": iso(NOW - timedelta(days=4))}),
             job("never", "https://a.com/jobs/1", score=10),
             job("pending", "https://a.com/jobs/2", score=5, live={"status": "closed", "checked_at": iso(NOW - timedelta(hours=7))}),
             job("too-soon", "https://a.com/jobs/2", score=5, live={"status": "closed", "checked_at": iso(NOW - timedelta(hours=1))}),
             job("gone", "https://a.com/jobs/1", closed_at=iso(NOW))]
-    assert [liveness.due(j, NOW) for j in jobs] == [None, 2, 1, 0, None, None]
+    assert [liveness.due(j, NOW) for j in jobs] == [None, 3, 1, 0, None, None]
     http = FakeHttp({"https://a.com/jobs/1": Resp(200, "<p>ok</p>"), "https://a.com/jobs/2": Resp(410, "")})
     res = liveness.check_jobs(http, jobs, budget_seconds=30, max_checks=2, now=NOW)
     assert set(res) == {"pending", "never"}, res  # confirmation first, then never-checked; max_checks honoured

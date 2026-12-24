@@ -16,6 +16,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from urllib.parse import quote
 
+from . import evidence
 from .config import secret
 from .http import Http
 
@@ -46,10 +47,12 @@ def describe(item: dict, private: bool = False) -> dict:
                     or "not stated (apply early)")
         lines = [f"Deadline: {deadline}", f"Location: {item.get('location') or '-'}", f"Pay: {pay or 'not posted'}",
                  f"Posted: {_fmt_date(item.get('posted_at')) or _fmt_date(item.get('first_seen'))}"]
+        if item.get("fresher_why"):
+            lines.append(f"Level: {evidence.explain(item)[0]}")
         for e in (item.get("emails") or [])[:1]:
             lines.append(f"Email (from the posting): {e}")
         return {"head": f"💼 {item['company']} — {item['title']}", "lines": lines,
-                "url": item.get("url", ""), "label": "Apply"}
+                "url": item.get("official_url") or item.get("url", ""), "label": "Apply"}
     if kind == "funding":
         bits = [b for b in (item.get("round", "").replace("-", " ").title(), item.get("amount_text")) if b]
         lines = [f"Round: {' · '.join(bits) or 'undisclosed'}", f"Region: {item.get('region') or '-'}"]

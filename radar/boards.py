@@ -39,7 +39,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FuturesTimeout
 
 from . import ats
-from .classify import TECH_FAMILIES, classify_job, is_generic_title, role_family
+from .classify import TECH_FAMILIES, classify_job, may_be_tech
 from .http import Http, HttpError
 from .models import Job
 from .util import atomic_write_json, company_key, domain_of, iso, load_json, now_utc, parse_time
@@ -227,8 +227,8 @@ def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> 
 # ------------------------------------------------------------------ fetching
 
 def _tech_title(job) -> bool:
-    # a programme-name title ("Grad Intern") goes on to classify_job, which reads the description
-    return role_family(job.title, job.department or "", "") in TECH_FAMILIES or is_generic_title(job.title)
+    # titles that do not say what the work is ("Grad Intern", "Engineer I") go on to classify_job, which reads the description
+    return may_be_tech(job.title, job.department or "")
 
 
 def board_key(b: dict) -> str:
@@ -340,11 +340,11 @@ def _fetch_one(http: Http, b: dict, keep):
             j.company = j.company or b["name"]
             if not _tech_title(j):
                 continue
-            tech += 1
             j.company_key = b.get("company_key") or company_key(j.company)
             j.company_domain = b.get("domain", "")
             j.extra["cat"] = b.get("cat", "")
             classify_job(j)
+            tech += j.role_family in TECH_FAMILIES
             if keep(j):
                 j.extra["board"] = board_key(b)
                 if first_fetch:

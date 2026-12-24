@@ -390,6 +390,7 @@ _NOT_ABOUT_APPLICANT = re.compile(r"mentor|manag|supervis|guid|coach|onboard|\bl
 _N = r"(?<![\d.])(\d{1,2})(?:\.\d+)?"  # "1.5+ years" -> 1, never the 5 after the decimal point
 _Y = r"(?:years?|yrs?)\b"
 _EXP_PATTERNS = [
+    re.compile(_N + r"\s*" + _Y + r"\s*(?:-|–|to)\s*(\d{1,2})(?:\.\d+)?\s*\+?\s*" + _Y, re.I),  # "2.5 years to 4 years"
     re.compile(_N + r"\s*(?:-|–|to)\s*(\d{1,2})(?:\.\d+)?\s*\+?\s*" + _Y, re.I),
     re.compile(_N + r"\s*\+\s*" + _Y, re.I),
     re.compile(r"(?:minimum|min\.?|at least|atleast)\s*(?:of\s*)?" + _N + r"\s*\+?\s*" + _Y, re.I),
@@ -458,12 +459,25 @@ def experience_years(text: str, title: bool = False) -> list[int] | None:
     return None
 
 
+_BACHELOR_RX = re.compile(r"bachelor|undergrad|\bb\.?\s?s\.?c?\b(?!\w)|\bb\.?\s?tech\b|(?-i:\bB\.E\b|\bBE\b)|\bbca\b|\bmca\b", re.I)
+_ELSEWHERE_RX = re.compile(r"[^.\n]{0,30}\b(see|visit|check( out)?|refer to|apply (to|via|through)|go to)\b[^.\n]{0,25}\b(campus|university|student|early)", re.I)
+_OUR_TEAM_RX = re.compile(r"\bour (team|people|staff|group|company|engineers)\b|consists? of|made up of|comprised|team of", re.I)
+
+
 def _early_phrase(desc: str, rx: re.Pattern = _EARLY_DESC_RX) -> str:
     """First explicit 'freshers welcome' style phrase that is about the applicant (not about mentoring juniors)."""
     for m in rx.finditer(desc or ""):
-        before = desc[max(0, m.start() - 45): m.start()]
+        before, after = desc[max(0, m.start() - 45): m.start()], desc[m.end(): m.end() + 60]
         if _NOT_ABOUT_APPLICANT.search(before):
             continue
+        wide = desc[max(0, m.start() - 160): m.start()]
+        if (re.search(r"\bph\.?\s?d\b[^.\n]{0,25}$", before, re.I) or re.match(r"\W{0,3}(final[- ]year )?ph\.?\s?d", after, re.I)) \
+                and not _BACHELOR_RX.search(wide):
+            continue  # "PhD with 0-4 years", "early career (final year PhD students)"
+        if _ELSEWHERE_RX.match(after):
+            continue  # "if you are a recent graduate, please see our Campus postings"
+        if re.search(r"\bfrom\s+$", before, re.I) and re.match(r"\s+to\b", after, re.I) and _OUR_TEAM_RX.search(wide):
+            continue  # "our team consists of individuals from new graduates to domain experts"
         return m.group(0).strip().lower()[:40]
     return ""
 
