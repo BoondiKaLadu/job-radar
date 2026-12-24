@@ -29,6 +29,10 @@ def test_judge():
     assert st(B + "0-2 years of experience.") == "ok"
     assert st(B + "New graduates are welcome.") == "ok"
     assert st(B + "Experience programming in at least one language.") == "unstated"
+    assert st(B + "Experience in cloud-native architectures, consulting, or technical pre-sales solution-selling roles.") == "vague"
+    assert st(B + "Professional software development experience.") == "vague"
+    assert st(B + "New graduates welcome. U.S. citizenship is required.", eligible_india="relocation") == "no"
+    assert st(B + "New graduates welcome. U.S. citizenship is required.") == "ok"  # an India job: such lines are boilerplate
     assert st(B + "2+ years of experience", title="Software Engineer Intern") == "ok"       # an internship is an internship
     assert st("We are seeking a highly skilled and experienced Linux engineer to join our team. " + B) == "no"
     assert st("Work alongside experienced engineers. " + B) == "unstated"
@@ -88,6 +92,7 @@ def test_reading_postings():
     text, _ = evidence.page_text("x.com", page * 1)
     assert "10+ years" not in text or evidence.judge(job(), text)["status"] == "ok"
     assert evidence.page_text("x.com", "<p>Loading...</p>") == ("", False)
+    assert evidence.page_text("devsunite.com", f"<html>{ld}</html>")[1]  # a relay's own structured data is still a retelling
     html = '<link href="https://accounts.google.com"><a href="https://apps.apple.com/in/app/id1">App</a><a href="https://www.acme.com/careers/sde-11224">x</a>'
     assert evidence.official_link("tivrin.com", html) == "https://www.acme.com/careers/sde-11224"
     assert evidence.official_link("devsunite.com", html) == ""  # its robots.txt keeps the apply links off limits
@@ -150,7 +155,9 @@ def test_what_happens_to_the_job():
     for j in list(jobs.values()) * 2:
         evidence.apply_score(j)  # twice: must not add up
     assert [jobs[k]["score"] for k in ("ok", "quiet", "dark")] == [80.0, 76.0, 70.0], [j["score"] for j in jobs.values()]
-    assert evidence.explain(jobs["ok"]) == ("company's posting: posting says '0-2 years'", True)
+    assert evidence.explain(jobs["ok"]) == ("company's posting says '0-2 years'", True)
+    assert evidence.explain(job(req={"status": "vague"})) == ("company asks for some experience, no years named", False)
+    assert evidence.explain(job(req={"status": "ok", "why": "junior-level title"}))[0] == "checked with the company: junior-level title"
     assert evidence.explain(jobs["quiet"])[1] and not evidence.explain(jobs["dark"])[1]
     assert evidence.explain(job(source="greenhouse", why="posting says 'freshers'")) == ("posting says 'freshers'", True)
     assert evidence.explain(job(why="junior-level title, 0 yrs experience")) == ("junior-level title", True)  # the list's guess goes

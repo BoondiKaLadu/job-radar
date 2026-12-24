@@ -637,7 +637,7 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
                                    max_checks=700 if mode == "full" else 300)
         lc = liveness.apply_liveness(state["jobs"], live, tombstones=dead, refuted=refuted)
         health["Posting checks"] = (f"ok ({len(live)} checked) {time.time() - lt:.0f}s: {lc['open'] - lc['not_fresher']} open, {lc['not_fresher']} "
-                                    f"dropped (company asks for experience), {lc['dropped']} dropped (closed), {lc['closed_once']} "
+                                    f"dropped (their own posting rules freshers out), {lc['dropped']} dropped (closed), {lc['closed_once']} "
                                     f"closed once, {lc['unknown']} unreadable")
     except Exception as exc:  # noqa: BLE001
         log.exception("posting checks failed")

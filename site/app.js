@@ -191,8 +191,8 @@ function jobCard(j) {
       <div class="badges">${isNew(j) ? '<span class="b new">NEW</span>' : ""}${pay(j.comp)}
         <span class="b ${j.role_family === "ai-ml" ? "ai" : ""}">${esc(j.role_family)}</span>
         <span class="b">${esc(j.seniority || "")}${exp ? " · " + exp : ""}</span>
-        ${j.confirmed === false ? `<span class="b est" title="${esc(j.why)}. Check the requirements before you apply.">⚠ level not confirmed by the company</span>`
-          : j.why ? `<span class="b pay" title="Why this counts as a fresher role">🎓 ${esc(j.why)}</span>` : ""}
+        ${!j.why ? "" : j.confirmed === false ? `<span class="b est" title="Check the requirements before you apply">⚠ ${esc(j.why)}</span>`
+          : `<span class="b pay" title="Why this counts as a fresher role">🎓 ${esc(j.why)}</span>`}
         ${j.employment_type ? `<span class="b">${esc(j.employment_type)}</span>` : ""}
         ${j.remote ? `<span class="b">${esc(j.remote)}${j.remote_scope && j.remote_scope !== "unspecified" ? " · " + esc(j.remote_scope) : ""}</span>` : ""}
         ${elig ? `<span class="b">${elig}</span>` : ""}

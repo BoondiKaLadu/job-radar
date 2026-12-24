@@ -792,7 +792,7 @@ def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
             del state_jobs[jid]
             counts["not_fresher"] += 1
             continue
-        if req and not (req.get("status") == "unread" and (job.get("req") or {}).get("status") in ("ok", "unstated")):
+        if req and not (req.get("status") == "unread" and (job.get("req") or {}).get("status") in ("ok", "vague", "unstated")):
             job["req"] = {**req, "at": v.get("checked_at")}
         job["live"] = live
     if tombstones is not None:

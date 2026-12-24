@@ -5,7 +5,8 @@ many turned out to ask for 1-5 years once the company's own posting was read. Th
 posting anyway; this module takes the description out of that same answer and lets the company's words decide:
 
   ok        the posting admits someone with no experience, or its own title says intern / graduate / junior
-  no        it asks for experience (or a Master's/PhD): the job is dropped, and lists cannot bring it back
+  no        it asks for experience, a Master's/PhD, or a work permit you cannot get: dropped, and lists cannot bring it back
+  vague     it asks for "professional experience" without naming years: kept, marked and ranked lower
   unstated  read, and it says nothing about experience
   unread    nothing readable (bot wall, script-only page): a bare label then stays unconfirmed and ranks lower
 """
@@ -16,14 +17,14 @@ import re
 from html import unescape
 from urllib.parse import urlsplit
 
-from .classify import _BACHELOR_RX, seniority_detail
+from .classify import _BACHELOR_RX, seniority_detail, work_auth_blocked
 from .util import age_days, html_to_text
 
 # sources that relay other companies' postings: their "entry level" is an opinion, not a fact
 RELAYS = {"gullyhire", "devsunite", "vansh", "zapply", "lampzi", "tivrin", "speedyapply", "simplify", "dreamwork", "fresherflow",
           "himalayas", "jobicy", "weworkremotely", "remotive", "remoteok", "workingnomads", "jobspresso", "nodesk",
           "realworkfromanywhere", "jobscollider", "arbeitnow", "adzuna", "jooble"}
-PENALTY = {"unread": -10.0, "unstated": -4.0}  # score points for a role whose level only a relay vouches for
+PENALTY = {"unread": -10.0, "vague": -10.0, "unstated": -4.0}  # score points for a role whose level only a relay vouches for
 MIN_TEXT = 200
 REFUTED_DAYS = 30  # how long a relay's label for a company + title stays disbelieved after the company's posting refuted it
 
@@ -46,6 +47,10 @@ _EXPERIENCED_RX = re.compile(
     r"\b(?:seeking|looking for|hiring|need|require|ideal candidate is|you are|join us as|for)\s+(?:an?|our next|the)?\s*"
     r"(?:(?:highly|very|skilled|talented|qualified|motivated|passionate|dynamic|proactive|dedicated|technically|strong|hands[- ]on|and|&)[\s,]+){0,6}"
     r"(?:experienced|seasoned|senior|veteran)\b", re.I)
+# "Experience in ... consulting, or technical pre-sales solution-selling roles": experience, only without a number
+_SOME_EXPERIENCE_RX = re.compile(
+    r"\b(?:prior|previous|proven|professional|industry|demonstrated|substantial|significant|extensive) (?:[\w/-]+ ){0,3}experience\b|\btrack record\b|"
+    r"\bexperience (?:in|as|with|working)\b[^.\n]{0,200}\b(?:roles?|consulting|clients?|stakeholders|lifecycles?|leading|managing|mentoring)\b", re.I)
 _LEARNER_RX = re.compile(r"\b(freshers?|new grads?|recent graduates?|entry[- ]level|early[- ]career|0\s*(?:-|–|to)\s*\d+ years?|no (prior )?experience)\b", re.I)
 
 
@@ -87,13 +92,16 @@ def explain(job: dict) -> tuple[str, bool]:
     """(why a beginner may apply, confirmed by the company) as shown on the site and in alerts."""
     why, req = str(job.get("fresher_why") or ""), job.get("req") or {}
     if job.get("source") not in RELAYS:
-        return why, True
+        return why.replace("source lists it", "company lists it"), True
     if req.get("status") == "ok":
-        return f"company's posting: {req.get('why') or 'open to freshers'}", True
+        said = req.get("why") or "open to freshers"
+        return f"company's {said}" if said.startswith("posting says") else f"checked with the company: {said}", True
     if is_label_only(job):
         if req.get("status") == "unstated":
-            return "company's posting asks for no experience", True
-        return "a job list calls it entry-level, the company's posting could not be read", False
+            return "company names no experience requirement", True
+        if req.get("status") == "vague":
+            return "company asks for some experience, no years named", False
+        return "entry-level according to a job list, not confirmed by the company", False
     return why.split(", 0 yrs")[0], True  # its title says so; the years are the list's guess
 
 
@@ -165,6 +173,7 @@ def _ld_posting(html: str) -> dict:
 
 def page_text(host: str, html: str) -> tuple[str, bool]:
     """(requirements text, retold) of a posting page: its schema.org JobPosting, else the part that lists requirements."""
+    retold = any(host == site or host.endswith("." + site) for site in _RETOLD)
     ld = _ld_posting(html)
     if ld:
         exp = ld.get("experienceRequirements")
@@ -175,7 +184,7 @@ def page_text(host: str, html: str) -> tuple[str, bool]:
             stated = ""
         if isinstance(exp, str):
             stated = f"Experience required: {exp}"
-        return _join(stated, ld.get("qualifications") if isinstance(ld.get("qualifications"), str) else "", ld.get("description")), False
+        return _join(stated, ld.get("qualifications") if isinstance(ld.get("qualifications"), str) else "", ld.get("description")), retold
     text = html_to_text(_DROP_RX.sub(" ", html), 80000)
     low = text.lower()
     for site, (start, end) in _RETOLD.items():
@@ -223,6 +232,8 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
         sen, fit, exp, why = seniority_detail(job.get("title") or "", _required_part(text), job.get("employment_type") or "", "")
     if _advanced_degree_only(text):
         return {"status": "no", "why": "Masters/PhD only"}
+    if job.get("eligible_india") == "relocation" and work_auth_blocked(text):
+        return {"status": "no", "why": "needs a citizenship or work permit you do not have"}
     if fit >= 0.8 and not level:
         if retold and not re.search(r"title|intern", why):
             return {"status": "unread", "why": ""}
@@ -237,7 +248,9 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
         return {"status": "no", "why": "not an entry-level title"}
     if _EXPERIENCED_RX.search(text) and not _LEARNER_RX.search(text):
         return {"status": "no", "why": "company asks for an experienced hire"}
-    return {"status": "unread" if retold else "unstated", "why": ""}
+    if retold:
+        return {"status": "unread", "why": ""}
+    return {"status": "vague" if _SOME_EXPERIENCE_RX.search(_required_part(text)) else "unstated", "why": ""}
 
 
 def apply_score(job: dict) -> None:
