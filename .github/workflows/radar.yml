@@ -187,7 +187,7 @@ jobs:
             gh api -X PUT "repos/${{ github.repository }}/actions/workflows/radar.yml/enable"
           fi
   # GitHub starts only a fraction of "*/30" scheduled runs when it is busy (about 5 a day here). Each run therefore
-  # queues the next one itself, ~30 min after it started; the cron above stays as the backstop if the chain breaks.
+  # queues the next one itself, ~15 min after it started; the cron above stays as the backstop if the chain breaks.
   # (workflow_dispatch is one of the two events a GITHUB_TOKEN may trigger.) Waiting on a runner is free for public repos.
   next:
     needs: [plan, run]
@@ -195,14 +195,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Queue the next scan ~30 min after this one started
+      - name: Queue the next scan ~15 min after this one started
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
           started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
-          wait=$(( $(date -d "$started" +%s) + 1800 - $(date +%s) ))
+          wait=$(( $(date -d "$started" +%s) + 900 - $(date +%s) ))
           if [ "$wait" -gt 0 ]; then echo "waiting ${wait}s"; sleep "$wait"; fi
           others=$(gh run list -R "$REPO" -w radar.yml --json databaseId,status \
                    --jq "[.[] | select(.databaseId != $RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length")
