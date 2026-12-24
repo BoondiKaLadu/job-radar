@@ -37,7 +37,7 @@ log = logging.getLogger("radar.liveness")
 READ_LIMIT = 400_000            # bytes of a posting page we read at most
 API_TIMEOUT = (6, 15)
 PAGE_TIMEOUT = (6, 15)
-READ_LIMITS = {"www.google.com": 1_400_000}  # Google puts a megabyte of styles before the posting
+READ_LIMITS = {"www.google.com": 1_400_000, "www.amazon.jobs": 1_000_000}  # these put megabytes of code before the posting
 RECHECK_AFTER = timedelta(days=3)       # an open verdict is trusted this long
 RECHECK_UNKNOWN = timedelta(days=1)     # an unknown verdict is retried sooner
 CONFIRM_GAP = timedelta(hours=6)        # two closed verdicts this far apart drop the job
@@ -448,6 +448,13 @@ def check_amazon(ctx: _Ctx, url: str, job: dict) -> Verdict | None:
         if hit:
             ctx.remember("api", api, hit)
             return _v("open", "Amazon's job search lists it", "api", url, ctx.now)
+        try:  # student programmes are missing from the search, but their page still names the job
+            _, final, _, text = _fetch_page(ctx.http, url)
+        except Exception as exc:  # noqa: BLE001
+            return _v("unknown", f"Amazon posting page: {type(exc).__name__}", "page", url, ctx.now)
+        if f"Job ID: {m.group(1)}" in text:
+            ctx.remember("page", final, text)
+            return _v("open", "Amazon's posting page still shows it", "page", url, ctx.now)
         return _v("closed", "Amazon's job search no longer lists it", "api", url, ctx.now)
     return _v("unknown", f"Amazon job search HTTP {code}" if code > 0 else f"Amazon job search {body}", "api", url, ctx.now)
 
@@ -690,6 +697,9 @@ def check_jobs(http, jobs: list[dict], budget_seconds: int = 240, max_checks: in
         with ctx.gate(host):
             if time.monotonic() > t_end:
                 return job["id"], None
+            links = links_of(job)
+            if links and all(ctx.blocked(u) for u in links):
+                return job["id"], None  # never asked: stays due instead of counting as checked for a day
             return job["id"], check_one(ctx, job)
 
     pool = ThreadPoolExecutor(max_workers=WORKERS, thread_name_prefix="liveness")
@@ -721,7 +731,10 @@ def _tomb_keys(job: dict) -> list[str]:
     """id and exact posting links. Never company+title: big employers reuse one title for many live requisitions."""
     keys = [f"id:{job.get('id')}"] if job.get("id") else []
     for u in links_of(job):
-        keys.append(f"url:{_safe(u).rstrip('/').lower()}")
+        # many career sites have one page for all jobs and the number in the query (stripe.com/jobs/search?gh_jid=8332467)
+        q = "&".join(sorted(f"{k}={v}".lower() for k, vs in parse_qs(urlsplit(u).query).items() for v in vs
+                            if re.search(r"\d{4,}", v) and not k.lower().startswith(("utm_", "gh_src"))))
+        keys.append(f"url:{_safe(u).rstrip('/').lower()}" + (f"?{q}" if q else ""))
     return keys
 
 

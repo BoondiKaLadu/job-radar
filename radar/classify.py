@@ -394,7 +394,7 @@ _EXP_PATTERNS = [
     re.compile(_N + r"\s*(?:-|–|to)\s*(\d{1,2})(?:\.\d+)?\s*\+?\s*" + _Y, re.I),
     re.compile(_N + r"\s*\+\s*" + _Y, re.I),
     re.compile(r"(?:minimum|min\.?|at least|atleast)\s*(?:of\s*)?" + _N + r"\s*\+?\s*" + _Y, re.I),
-    re.compile(_N + r"\s*" + _Y + r"['’]?\s*(?:of\s*)?(?:professional\s*|industry\s*|relevant\s*|work\s*|hands[- ]on\s*|software\s*)?exp(?:erience)?\b", re.I),
+    re.compile(_N + r"\s*" + _Y + r"['’]?\s*(?:of\s*)?(?:[\w/&-]+\s+){0,3}?exp(?:eriences?)?\b", re.I),
     # Indian phrasings: "Experience: 2 Years", "Exp - 2-4 yrs", "Experience Required: 1 year", "experience of 2 years"
     re.compile(r"\b(?:experience|exp)\.?\s*(?:required|level)?\s*(?:[:\-–]|of)\s*(?:minimum\s*|min\.?\s*|at least\s*)?" + _N
                + r"(?:\s*(?:-|–|to)\s*(\d{1,2})(?:\.\d+)?)?\s*\+?\s*" + _Y, re.I),
@@ -412,11 +412,11 @@ _WORDNUM_RX = re.compile(r"\b(zero|one|two|three|four|five|six|seven|eight|nine|
 
 # "2+ years of analyzing data with Redshift, Oracle, NoSQL etc. experience", "3+ years of programming in Java": years spent
 # doing something are work experience even when the word comes late or never. Not: age, company history, money, perks.
-_DOING_RX = re.compile(r"\s*(?:of|in|as|working|writing|building|developing|programming|coding|designing)\s+(?!(?:the\s+)?(?:age|old|innovation|"
+_DOING_RX = re.compile(r"\s*(?:of|in|as|working|writing|building|developing|programming|coding|designing|shipping|securing|engineering|managing|operating)\s+(?!(?:the\s+)?(?:age|old|innovation|"
                        r"excellence|histor\w+|runway|funding|revenue|profit\w*|growth|operations?\b(?! (?:support|engineer|experience))|existence|success|"
                        r"trust|heritage|tradition|combined|commitment|warranty|service\b|serving|business\b|a row|maternity|paternity|vesting|"
                        r"partnership|collaboration|leadership\b|experience in delivering)\b)", re.I)
-_BOAST_RX = re.compile(r"(?:\b(?:we|our|company|firm|group|over|nearly|celebrat\w+|past|last|next|spanning|backed by|combined|within)\b[^.\n]{0,18})$", re.I)
+_BOAST_RX = re.compile(r"(?:\b(?:we|our|company|firm|group|over|nearly|celebrat\w+|past|last|next|spanning|backed by|combined|within)\b[^.\n]{0,18})\Z", re.I)
 
 
 def experience_years(text: str, title: bool = False) -> list[int] | None:
@@ -435,8 +435,12 @@ def experience_years(text: str, title: bool = False) -> list[int] | None:
                     continue
             # "4 year degree", "3 years of study": the number describes the course, not the work history
             # (looked for only up to the word "experience": "5+ years experience, Bachelor's degree" is work history)
-            if _NOT_WORK_HISTORY.search(re.split(r"\bexp", text[m.end(): m.end() + 28], maxsplit=1, flags=re.I)[0]):
+            years_end = m.start() + re.search(_Y, m.group(0), re.I).end()
+            if _NOT_WORK_HISTORY.search(re.split(r"\bexp", text[years_end: m.end() + 28], maxsplit=1, flags=re.I)[0]):
                 continue
+            if re.match(r"[^.\n]{0,40}\b(substitut|in lieu)", text[m.end(): m.end() + 60], re.I) \
+                    or re.search(r"\(or\s*$", text[max(0, m.start() - 6): m.start()], re.I):
+                continue  # "5 years of experience may be substituted for a degree", "(or 4 years of experience)"
             nums = [int(g) for g in m.groups() if g is not None]
             if not nums or nums[0] > 25:
                 continue
@@ -645,7 +649,9 @@ _HARD_NONTECH_RX = re.compile(
     r"\b(sales|business development|bpo|telecaller|tele-?calling|educator|coordinator|co-ordinator|writer|proofread\w*|"
     r"locali[sz]ation|video creator|content (writer|writing|creator|moderat\w+|specialist|strategist|manager|marketing|editor|"
     r"developer|analyst)|strategist|data collection|contributor|operator|artist|animator|illustrator|graphics? design(er)?|"
-    r"navigation data|aeronautical)\b",
+    r"navigation data|aeronautical|speakers? needed|language freelancers?|videos? at home|video (editing|making)|campus ambassador|"
+    r"content (creation|assistant|author)|creative designer|digital creator|screenwriter|outreach|client servicing|event management)\b|"
+    r"\bai content\b|content & video|\bseo\b(?!.*engineer)",
     re.I,
 )
 
@@ -737,6 +743,9 @@ def role_family(title: str, department: str = "", description: str = "") -> str:
     if _DEVOPS_RX.search(t):
         return "devops"
     if _QA_RX.search(t):
+        if re.search(r"\b(officer|executive|credential\w*|kyc|aml|tax|audits?|assistant)\b|/QA/", t, re.I) \
+                and not re.search(r"software|automation|engineer|test", t, re.I):
+            return "other"  # pharma, banking and call-centre quality desks
         return "qa"
     if _SWE_RX.search(t):
         # a generic "Software Engineer" on an ML team is still ML work

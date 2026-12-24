@@ -24,7 +24,7 @@ import logging
 import re
 import time
 
-from .classify import TECH_FAMILIES, detect_countries, experience_years, is_generic_title, is_india_text, remote_info, role_family
+from .classify import TECH_FAMILIES, detect_countries, experience_years, is_india_text, may_be_tech, remote_info, role_family
 from .http import Http, HttpError
 from .models import Job
 from .util import html_to_text, iso, parse_time
@@ -102,7 +102,7 @@ def tech_candidate(title: str, department: str = "") -> bool:
     texp = experience_years(title, title=True)
     if texp and texp[0] >= 1:
         return False
-    return role_family(title, department, "") in TECH_FAMILIES or is_generic_title(title)
+    return may_be_tech(title, department)
 
 
 def _level_hint(title: str, default: str = "") -> str:

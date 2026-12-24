@@ -202,6 +202,16 @@ def official_link(host: str, html: str) -> str:
 
 # ------------------------------------------------------------------- deciding
 
+_REQUIRED_HEAD_RX = re.compile(r"\b(minimum|basic|required) (qualifications?|requirements?|skills)", re.I)
+_PREFERRED_HEAD_RX = re.compile(r"\n\W*(preferred|desired|nice[- ]to[- ]have|additional) (qualifications?|requirements?|skills|experience)\W*(?=\n)", re.I)
+
+
+def _required_part(text: str) -> str:
+    """The text without its "Preferred qualifications" section, when the posting has separate sections for both."""
+    m = _PREFERRED_HEAD_RX.search(text)
+    return text[:m.start()] if m and _REQUIRED_HEAD_RX.search(text, 0, m.start()) else text
+
+
 def judge(job: dict, text: str, retold: bool = False) -> dict:
     """The verdict on one job from its posting text. The aggregator's label plays no part in it."""
     text = (text or "").strip()
@@ -209,6 +219,8 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
     if len(text) < MIN_TEXT:
         return {"status": "no", "why": level} if level else {"status": "unread", "why": ""}
     sen, fit, exp, why = seniority_detail(job.get("title") or "", text, job.get("employment_type") or "", "")
+    if fit < 0.8 and exp and exp[0] >= 1:  # years asked for only under "Preferred qualifications" are no bar
+        sen, fit, exp, why = seniority_detail(job.get("title") or "", _required_part(text), job.get("employment_type") or "", "")
     if _advanced_degree_only(text):
         return {"status": "no", "why": "Masters/PhD only"}
     if fit >= 0.8 and not level:

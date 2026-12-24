@@ -38,6 +38,14 @@ def test_judge():
     assert st("We turned down our Stanford PhD offers to build this.", title="Research Intern") == "ok"
     assert st(B, title="GBM-Bengaluru-Associate-Software Engineering", company="Goldman Sachs") == "no"
     assert st(B, title="Associate Software Engineer", company="Barclays") == "ok"
+    two = "Minimum Qualifications:\n" + B + "\nPreferred Qualifications:\n{}+ years of experience in a large organization.\n"
+    assert st(two.format(1), title="2027 Campus Hire_ System Engineer") != "no"        # only preferred
+    assert st("Required Qualifications:\n3+ years of experience.\n" + two.format(1)) == "no"
+    for asks in ("2+ years shipping production software", "What We Are Looking For \n4+ years in a technical support role",
+                 "7 years' experience as an SE in programs and contracts", "Must have 4 years of directly related experience",
+                 "10 years of demonstrated experience", "5+ years engineering large-scale Linux systems"):
+        assert st(B + asks + ".") == "no", asks
+    assert st("Bachelor's degree (or 4 years of experience).") == "unstated"
     assert evidence.judge(job(), "Apply now")["status"] == "unread"
     assert evidence.judge(job(), B + "Great team." + PAD, retold=True)["status"] == "unread"  # a retelling never confirms
     assert evidence.judge(job(), "Needs 5+ years of experience." + PAD, retold=True)["status"] == "no"  # but it can refute
@@ -109,12 +117,19 @@ class Http:
 
 def test_amazon_is_asked_not_its_page():
     posting = {"id_icims": "10635089", "basic_qualifications": "- 1+ years of conveyor maintenance experience" + PAD}
-    http = Http(lambda url, kw: Resp(200, {"jobs": [posting] if (kw.get("params") or {}).get("base_query") == "10635089" else []}))
+    page = "<title>SDE Intern - 2027 - Job ID: 10498161 | AtoZ Amazon</title>"  # a student programme: not in the search
+
+    def answers(url, kw):
+        if "search.json" in url:
+            return Resp(200, {"jobs": [posting] if (kw.get("params") or {}).get("base_query") == "10635089" else []})
+        return Resp(200, None, page if "10498161" in url else "<title>Job Details - Candidate Hub - A to Z</title>")
+
+    http = Http(answers)
     check = lambda n: liveness.check_jobs(http, [job(id="a", url=f"https://www.amazon.jobs/en/jobs/{n}/x")], budget_seconds=5)["a"]
     v = check(10635089)
     assert v["status"] == "open" and v["req"]["status"] == "no" and v["via"] == "api", v
-    assert check(99999999)["status"] == "closed"  # the page would have said 200
-    assert all("search.json" in u for u in http.asked), http.asked
+    assert check(99999999)["status"] == "closed"  # its page answers 200 as well, but names no job
+    assert check(10498161)["status"] == "open"
     print("ok   test_amazon_is_asked_not_its_page")
 
 
@@ -148,6 +163,25 @@ def test_what_happens_to_the_job():
     print("ok   test_what_happens_to_the_job")
 
 
+def test_one_dropped_job_never_blocks_its_company():
+    dead = {}
+    one = job(id="1", url="https://stripe.com/jobs/search?gh_jid=8332467&utm_source=1234567")
+    liveness._bury(one, dead, NOW)
+    assert liveness.is_dead({"id": "x", "url": "https://stripe.com/jobs/search?gh_jid=8332467"}, dead)
+    assert not liveness.is_dead({"id": "2", "url": "https://stripe.com/jobs/search?gh_jid=7000001"}, dead)
+    assert not liveness.is_dead({"id": "3", "url": "https://stripe.com/jobs/search?gh_jid=7000002"},
+                                {"url:https://stripe.com/jobs/search": iso(NOW)})  # a tombstone the older version left behind
+    print("ok   test_one_dropped_job_never_blocks_its_company")
+
+
+def test_blocked_host_leaves_jobs_due():
+    http = Http(lambda url, kw: Resp(429, None, "slow down"))
+    jobs = [job(id=str(i), url=f"https://a.wd1.myworkdayjobs.com/en-US/site/job/City/Engineer_R{i}") for i in range(5)]
+    res = liveness.check_jobs(http, jobs, budget_seconds=5)
+    assert len(res) == 1 and len(http.asked) == 1, (len(res), http.asked)  # one refusal; the other four stay due, not "checked"
+    print("ok   test_blocked_host_leaves_jobs_due")
+
+
 def test_order_of_checks():
     live = lambda h, **kw: {"live": {"status": "open", "checked_at": iso(NOW - timedelta(hours=h))}, **kw}
     due = lambda **kw: liveness.due(job(**kw), NOW)
@@ -160,4 +194,6 @@ test_phrases_about_someone_else()
 test_reading_postings()
 test_amazon_is_asked_not_its_page()
 test_what_happens_to_the_job()
+test_one_dropped_job_never_blocks_its_company()
+test_blocked_host_leaves_jobs_due()
 test_order_of_checks()

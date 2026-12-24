@@ -590,7 +590,10 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
     fams = set(cfg["jobs"].get("families") or TECH_FAMILIES)
     def _fam_ok(j: dict) -> bool:
         if role_family(j.get("title", ""), j.get("department", ""), j.get("snippet", "")) in fams:
-            return True  # else: a vague title keeps the family its full description gave it (state doesn't keep that text)
+            return True
+        if len(j.get("snippet") or "") < 300:
+            return False  # the snippet was the whole description, and it does not say software
+        # else: a vague title keeps the family its full description gave it (state doesn't keep that text)
         return j.get("role_family") in fams and may_be_tech(j.get("title", ""), j.get("department", ""))
 
     for jid in [i for i, j in state["jobs"].items() if (j.get("fresher_fit") or 0) < gate or not _fam_ok(j)]:
