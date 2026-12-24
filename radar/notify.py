@@ -22,6 +22,9 @@ from .http import Http
 log = logging.getLogger("radar.notify")
 
 
+MAX_MISSES = 2  # connection failures in a row before a channel is given up for this run
+
+
 def _fmt_date(value) -> str:
     if not value:
         return ""
@@ -111,7 +114,7 @@ def send_telegram(http: Http, items: list[dict], site_url: str = "") -> str:
     token, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
     if not (token and chat):
         return "skipped (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set)"
-    sent = 0
+    sent = misses = 0
     for it in items:
         d = describe(it)
         text = f"<b>{html.escape(d['head'])}</b>\n" + "\n".join(html.escape(l) for l in d["lines"])
@@ -119,7 +122,15 @@ def send_telegram(http: Http, items: list[dict], site_url: str = "") -> str:
                    "link_preview_options": {"is_disabled": True}}
         if d["url"]:
             payload["reply_markup"] = {"inline_keyboard": [[{"text": d["label"], "url": d["url"]}]]}
-        r = http.post(f"https://api.telegram.org/bot{token}/sendMessage", json=payload)
+        try:
+            r = http.post(f"https://api.telegram.org/bot{token}/sendMessage", json=payload)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("telegram item failed: %s", type(exc).__name__)  # never the message: it can hold the token
+            misses += 1
+            if misses >= MAX_MISSES:
+                break
+            continue
+        misses = 0
         if r.status_code == 200:
             sent += 1
         else:
@@ -133,12 +144,21 @@ def send_ntfy(http: Http, items: list[dict]) -> str:
     topic = secret("NTFY_TOPIC")
     if not topic:
         return "skipped (NTFY_TOPIC not set)"
-    sent = 0
+    sent = misses = 0
     for it in items:
         d = describe(it)
-        r = http.post(f"https://ntfy.sh/{quote(topic)}", data="\n".join(d["lines"]).encode("utf-8"),
-                      headers={"Title": d["head"].encode("utf-8").decode("latin-1", "ignore")[:200] or "Job Radar",
-                               "Click": d["url"], "Tags": "briefcase"})
+        headers = {"Title": d["head"].encode("utf-8").decode("latin-1", "ignore")[:200] or "Job Radar", "Tags": "briefcase"}
+        if d["url"]:
+            headers["Click"] = quote(d["url"], safe=":/?#[]@!$&'()*+,;=%~")  # headers must be ASCII
+        try:
+            r = http.post(f"https://ntfy.sh/{quote(topic)}", data="\n".join(d["lines"]).encode("utf-8"), headers=headers)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("ntfy item failed: %s", type(exc).__name__)  # never the message: it can hold the topic
+            misses += 1
+            if misses >= MAX_MISSES:
+                break  # the service is down: what was not sent stays pending for the next run
+            continue
+        misses = 0
         if r.status_code == 200:
             sent += 1
         else:
@@ -162,6 +182,16 @@ def send_whatsapp(http: Http, phone: str, items: list[dict], site_url: str = "")
     if not ok:
         log.warning("whatsapp (CallMeBot) not delivered: HTTP %s", r.status_code)
     return f"sent {int(ok)}/1"
+
+
+def channels(cfg: dict) -> dict:
+    """Which alert channels are set up, for the Status tab: {name: "on" | "off" | "not set up"}. Never any value."""
+    a, prof = cfg["alerts"], cfg["profile"]
+    ready = {"ntfy": secret("NTFY_TOPIC"), "email": secret("SMTP_USER") and secret("SMTP_APP_PASSWORD") and prof.get("email"),
+             "telegram": secret("TELEGRAM_BOT_TOKEN") and secret("TELEGRAM_CHAT_ID"),
+             "whatsapp": secret("CALLMEBOT_APIKEY") and prof.get("phone")}
+    on = {"whatsapp": a.get("whatsapp_callmebot")}
+    return {k: "off" if not on.get(k, a.get(k)) else "on" if v else "not set up" for k, v in ready.items()}
 
 
 def send_all(cfg: dict, http: Http, subject: str, items: list[dict], site_url: str = "") -> dict:

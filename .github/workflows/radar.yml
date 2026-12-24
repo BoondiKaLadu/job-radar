@@ -1,13 +1,12 @@
 name: radar
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 min; a full scan whenever the last one is >= 2h50m old
+    - cron: "7,22,37,52 * * * *"   # backstop only: every run queues the next one itself (job `next`)
   workflow_dispatch:
     inputs:
-      mode: {description: "Scan mode (auto = full when the last full scan is >= 2h50m old)", type: choice, options: [auto, full, fast], default: auto}
+      mode: {description: "Scan mode (auto = full when the last full scan is about 2 hours old)", type: choice, options: [auto, full, fast], default: auto}
 permissions:
-  contents: write
-  actions: write   # keep-alive: re-enable this workflow so GitHub's 60-day inactivity rule never stops the schedule
+  contents: read   # each job below asks for exactly what it needs on top of this
 concurrency: {group: radar, cancel-in-progress: false}
 jobs:
   # Decides fast vs full from the last full scan recorded in the data branch (not the clock). No checkout, ~10 s.
@@ -38,12 +37,11 @@ jobs:
               print(10**9)
           P
           )
-          case "$IN" in full|fast) m=$IN ;; *) if [ "$age" -ge 10200 ]; then m=full; else m=fast; fi ;; esac
+          case "$IN" in full|fast) m=$IN ;; *) if [ "$age" -ge 7000 ]; then m=full; else m=fast; fi ;; esac
           echo "last full scan ${age}s ago -> mode=$m"
           echo "mode=$m" >> "$GITHUB_OUTPUT"
-  # Full runs only: the company job-board scan split over parallel runners (own machine + IP each, so ATS rate limits
-  # are per shard). Each scans the boards whose stable hash lands in its slice and uploads shard-I.json; the run job
-  # merges them instead of scanning those boards itself. 8 x 4500 new boards covers the whole never-probed backlog.
+  # Full runs only: the company job-board scan split over parallel runners. Each scans the boards whose stable hash
+  # lands in its slice and uploads shard-I.json; the run job merges them instead of scanning those boards itself.
   boards:
     needs: plan
     if: ${{ needs.plan.outputs.mode == 'full' }}
@@ -52,24 +50,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]   # N = the length of this list (passed as --of)
+        shard: [0, 1, 2, 3]   # N = the length of this list (passed as --of)
     steps:
       - uses: actions/checkout@v5
+        with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
-      - run: pip install -r requirements.txt
+      - run: pip install --disable-pip-version-check --require-hashes -r requirements.txt
       - name: Restore state from the data branch
-        run: |
-          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
-            git fetch --depth 1 origin data
-            git checkout FETCH_HEAD -- _state 2>/dev/null || true
-            # data/companies.json is the committed seed list and is never part of _state
-            if [ -d _state ]; then rm -f _state/companies.json; cp -r _state/. data/; fi
-          fi
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: bash tools/ci_restore_state.sh
       - name: Scan board shard ${{ matrix.shard }}
         timeout-minutes: 31
         env:
-          RADAR_NEW_BOARDS: "4500"      # never-probed boards per shard
+          RADAR_NEW_BOARDS: "9000"      # never-probed (or long dead) boards per shard
           RADAR_BOARD_SECONDS: "1500"   # no new fetch starts after this; stragglers get 2 more minutes, then the file is written
           RADAR_BOARD_WORKERS: "24"
         run: python -m radar boards-shard --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --out shards
@@ -87,11 +81,15 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    permissions:
+      contents: write   # push the data branch
+      actions: write    # keep-alive: re-enable this workflow so GitHub's 60-day inactivity rule never stops it
     steps:
       - uses: actions/checkout@v5
+        with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
-      - run: pip install -r requirements.txt
+      - run: pip install --disable-pip-version-check --require-hashes -r requirements.txt
       - name: Unit tests (fail fast)
         run: |
           for f in tests/test_*.py; do
@@ -99,14 +97,8 @@ jobs:
             echo "== $f"; python "$f" || exit 1
           done
       - name: Restore state from the data branch
-        run: |
-          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
-            git fetch --depth 1 origin data
-            git checkout FETCH_HEAD -- _state 2>/dev/null || true
-            git checkout FETCH_HEAD -- site/data 2>/dev/null || true
-            # data/companies.json is the committed seed list and is never part of _state
-            if [ -d _state ]; then rm -f _state/companies.json; cp -r _state/. data/; fi
-          fi
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: bash tools/ci_restore_state.sh
       - name: Collect the board shards (full runs)
         if: ${{ needs.plan.outputs.mode == 'full' && needs.boards.result != 'skipped' }}
         continue-on-error: true
@@ -136,18 +128,18 @@ jobs:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           # without shard files (fast runs, or every shard failed) the boards are scanned here, as before
           RADAR_NEW_BOARDS: ${{ needs.plan.outputs.mode == 'full' && '4000' || '1500' }}
-          RADAR_BOARD_SECONDS: ${{ needs.plan.outputs.mode == 'full' && '1500' || '600' }}
+          RADAR_BOARD_SECONDS: ${{ needs.plan.outputs.mode == 'full' && '1500' || '300' }}
+          RADAR_WATCH_BOARDS: "1800"   # fast runs: company boards looked at per run, longest-unseen first (all in ~1 hour)
           RADAR_SHARDS_DIR: ${{ github.workspace }}/shards   # full runs only; missing/empty dir = scan here
           RADAR_SHARD_RESIDUAL_SECONDS: "300"   # boards of failed shards + boards discovered this run
           RADAR_DISCOVER_BUDGET: "400"
         run: python -m radar run --mode "$MODE"
-      # Hosting (free). Preferred: Cloudflare Pages *Direct Upload* project (no Git integration, so the
-      # 48 runs/day never count against the 500 builds/month cap). Set secrets CLOUDFLARE_API_TOKEN
-      # (Pages:Edit) + CLOUDFLARE_ACCOUNT_ID and variable CF_PAGES_PROJECT. Fallback: GitHub Pages via
-      # variable USE_GH_PAGES=true (Settings > Pages > Source: GitHub Actions). Either way the site is also
-      # pushed to the 'data' branch together with the state.
+      # Hosting (free): GitHub Pages (variable USE_GH_PAGES=true), and Cloudflare Pages as well once the secrets
+      # CLOUDFLARE_API_TOKEN (Pages:Edit) + CLOUDFLARE_ACCOUNT_ID and the variable CF_PAGES_PROJECT are all set.
+      # The site is also pushed to the 'data' branch together with the state.
       - name: Publish site + state to the data branch (history is replaced every run, so the repo never grows)
         id: pub
         if: ${{ !cancelled() && steps.run.outcome != 'skipped' && hashFiles('data/state.json') != '' }}
@@ -161,7 +153,11 @@ jobs:
           cp data/state.json data/yc_cache.json data/boards.json data/board_probes.json /tmp/pub/_state/ 2>/dev/null || true
           cd /tmp/pub && git init -q -b data && git config user.name radar-bot && git config user.email radar-bot@users.noreply.github.com
           git add -A && git commit -q -m "radar $(date -u +%FT%TZ)"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" data
+          for try in 1 2 3 4; do
+            git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" data && exit 0
+            echo "push failed (try $try)"; sleep $((try * 15))
+          done
+          exit 1
       - name: Deploy site to Cloudflare Pages (Direct Upload)
         if: ${{ !cancelled() && steps.pub.outcome == 'success' && vars.CF_PAGES_PROJECT != '' }}
         env:
@@ -172,7 +168,7 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "Cloudflare secrets not set; skipping deploy"; exit 0
           fi
-          npx -y wrangler@3 pages deploy site --project-name="$CF_PAGES_PROJECT" --branch=main --commit-dirty=true
+          npx -y wrangler@3.114.17 pages deploy site --project-name="$CF_PAGES_PROJECT" --branch=main --commit-dirty=true
       - name: Upload site for GitHub Pages
         if: ${{ !cancelled() && steps.pub.outcome == 'success' && vars.USE_GH_PAGES == 'true' }}
         uses: actions/upload-pages-artifact@v4
@@ -186,29 +182,52 @@ jobs:
           if [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 30 ]; then
             gh api -X PUT "repos/${{ github.repository }}/actions/workflows/radar.yml/enable"
           fi
-  # GitHub starts only a fraction of "*/30" scheduled runs when it is busy (about 5 a day here). Each run therefore
-  # queues the next one itself, ~15 min after it started; the cron above stays as the backstop if the chain breaks.
-  # (workflow_dispatch is one of the two events a GITHUB_TOKEN may trigger.) Waiting on a runner is free for public repos.
+  # GitHub starts only a fraction of its scheduled runs when it is busy (about 5 a day here), so each run queues the
+  # next one itself (workflow_dispatch is one of the two events a GITHUB_TOKEN may trigger) and the cron is the backstop.
+  # The pause between runs is the wait timer of the environment `scan-interval` (Settings > Environments): 10 minutes
+  # during which no runner is held.
   next:
     needs: [plan, run]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    permissions: {actions: write}
+    environment: {name: scan-interval, deployment: false}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.run_id }}
     steps:
-      - name: Queue the next scan ~15 min after this one started
+      - name: Tell the phone when scans keep failing
+        if: ${{ needs.run.result == 'failure' }}
+        continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
-          started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
-          wait=$(( $(date -d "$started" +%s) + 900 - $(date +%s) ))
-          if [ "$wait" -gt 0 ]; then echo "waiting ${wait}s"; sleep "$wait"; fi
+          # one push at the second failure in a row (a single blip repairs itself), then quiet until it works again
+          before=$(gh run list -R "$REPO" -w radar.yml -L 30 --json databaseId,status,conclusion \
+                   --jq "[.[] | select(.databaseId != $RUN_ID and .status == \"completed\" and (.conclusion == \"success\" or .conclusion == \"failure\")) | .conclusion][0:2] | join(\",\")")
+          echo "before this failed run: $before"
+          if [ "$before" = "failure,success" ] && [ -n "$NTFY_TOPIC" ]; then
+            curl -sS -m 20 -o /dev/null -H "Title: Job Radar: scans are failing" -H "Priority: high" -H "Tags: warning" \
+              -H "Click: https://github.com/$REPO/actions" \
+              -d "The last two scans failed, so new jobs are not coming in. It keeps retrying by itself." "https://ntfy.sh/$NTFY_TOPIC"
+          fi
+      - name: Queue the next scan
+        run: |
+          # the wait timer has already spaced the runs; this pause only matters if that timer was ever removed
+          started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at 2>/dev/null || true)
+          if [ -n "$started" ]; then left=$(( $(date -d "$started" +%s) + 600 - $(date +%s) )); else left=120; fi
+          if [ "$left" -gt 0 ]; then echo "waiting ${left}s"; sleep "$left"; fi
+          # if this question fails, queue anyway: the concurrency group never lets more than one run wait
           others=$(gh run list -R "$REPO" -w radar.yml --json databaseId,status \
-                   --jq "[.[] | select(.databaseId != $RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length")
-          if [ "$others" != "0" ]; then echo "another scan is already queued or running; not queueing"; exit 0; fi
-          gh workflow run radar.yml -R "$REPO" --ref "${{ github.ref_name }}" -f mode=auto
-          echo "next scan queued"
+                   --jq "[.[] | select(.databaseId != $RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length" 2>/dev/null || echo 0)
+          if [ "${others:-0}" != "0" ]; then echo "another scan is already queued; not queueing"; exit 0; fi
+          for try in 1 2 3 4 5 6 7 8; do
+            if gh workflow run radar.yml -R "$REPO" --ref "${{ github.ref_name }}" -f mode=auto; then echo "next scan queued"; exit 0; fi
+            echo "could not queue the next scan (try $try)"; sleep $((try * 30))
+          done
+          exit 1
   pages:
     needs: run
     if: ${{ !cancelled() && vars.USE_GH_PAGES == 'true' }}

@@ -108,7 +108,7 @@ def _merge(store: dict, rec: dict, now: str) -> bool:
 # one job: one row on the site, one alert. Match on company + title (dkey) or on the canonical posting URL.
 
 _TRACKING = {"ref", "refs", "referrer", "ref_src", "source", "src", "gh_src", "lever-source", "lever-origin", "lever-via",
-             "trk", "trackingid", "_gl", "mc_cid", "mc_eid", "campaign", "medium", "s"}
+             "trk", "trackingid", "_gl", "mc_cid", "mc_eid", "campaign", "medium", "s", "workplacetype"}
 _EMPTY = (None, "", [], {})
 
 
@@ -258,15 +258,30 @@ def merge_jobs(state: dict, jobs: list[dict], now: str) -> list[dict]:
     return new_jobs
 
 
+SAME_ROLE_DAYS = 3  # the same company + title under another id within this time is the same posting from another source
+
+
 def _was_notified(state: dict, x: dict) -> bool:
+    """Already alerted: this very record, or its twin from another source (same company and title, same country, within
+    a few days). The same title weeks later, or in another country, is a new opening and gets its own alert."""
     n = state["notified"]
-    return x.get("id") in n or bool(x.get("dkey") and x["dkey"] in n)
+    if x.get("id") in n:
+        return True
+    dk = x.get("dkey")
+    if not dk or dk not in n or (age_days(n[dk]) or 0) > SAME_ROLE_DAYS:
+        return False
+    told = (state.get("notified_countries") or {}).get(dk)
+    return not told or not x.get("countries") or bool(set(told) & set(x["countries"]))
 
 
 def _mark_notified(state: dict, x: dict, now: str) -> None:
     state["notified"][x["id"]] = now
-    if x.get("dkey"):
-        state["notified"][x["dkey"]] = now
+    dk = x.get("dkey")
+    if dk:
+        told = state.setdefault("notified_countries", {})
+        seen = told.get(dk, []) if (age_days(state["notified"].get(dk)) or 99) <= SAME_ROLE_DAYS else []
+        told[dk] = sorted(set(seen) | set(x.get("countries") or []))
+        state["notified"][dk] = now
 
 
 # --------------------------------------------------------------- collection
@@ -323,6 +338,9 @@ def curated_events() -> list[Event]:
         log.error("events_curated.yaml has a syntax error, skipping it: %s", exc)
         return []
     for row in rows:
+        until = parse_time(str(row["until"])) if row.get("until") else None
+        if until and until < now_utc():
+            continue  # a card about one edition (GATE 2027) leaves the site when that edition is over
         ev = Event.from_dict({**row, "source": "curated"})
         ev.id = stable_id("curated", ev.name)
         out.append(ev)
@@ -343,6 +361,8 @@ def process_jobs(jobs: list[Job], cfg: dict, fx: dict, companies_by_key: dict, s
         classify_job(j)
         if not keep(j):
             continue
+        posted = parse_time(j.posted_at)  # one format everywhere: sources send epochs, "GMT+0530", "3 days ago", ...
+        j.posted_at = iso(posted) if posted and posted < now_utc() + timedelta(days=1) else None
         age = age_days(j.posted_at)
         if age is not None and j.source not in ats.ADAPTERS and age > max_age:
             continue  # aggregators keep listing roles long after they close
@@ -568,6 +588,8 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         ctry = j.get("countries") or detect_countries(j.get("location", ""))
         if scope in ("", "unspecified") and j.get("remote_scope") in ("worldwide", "apac") and not ctry:
             scope = j["remote_scope"]  # the source said so; the location text alone does not
+        if j.get("posted_at") and not isinstance(j["posted_at"], str):
+            j["posted_at"] = iso(parse_time(j["posted_at"])) if parse_time(j["posted_at"]) else None
         j["remote"], j["remote_scope"] = rem or j.get("remote", ""), scope
         j["eligible_india"] = eligible_for_india(ctry, j["remote"], scope, bool(j.get("visa_sponsorship")))
         if elig and j["eligible_india"] not in elig:
@@ -576,7 +598,6 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
     jobs = [d for d in jobs if not liveness.is_dead(d, dead)]
     new_jobs = merge_jobs(state, jobs, now)
     boards.update_yield(boards_reg, jobs)
-    boards.save(boards_reg)
     yields = {}
     raw_by, kept_by, new_by = (Counter(j.source for j in raw_jobs), Counter(d["source"] for d in jobs),
                                Counter(j["source"] for j in new_jobs))
@@ -632,17 +653,43 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         except Exception as exc:  # noqa: BLE001
             alert_report["digest"] = f"error: {type(exc).__name__}"
 
+    if alert_report:
+        state["last_alerts"] = {"at": now, "result": {k: ", ".join(f"{c} {r}" for c, r in v.items()) if isinstance(v, dict) else str(v)
+                                                      for k, v in alert_report.items()}}
+    _mark_idle(state, health, now)
+    _mark_idle(state, fhealth, now, "feed: ")
     state["runs"] += 1
     state["last_run"] = {"at": now, "mode": mode, "seconds": round(time.time() - t0)}
     atomic_write_json(STATE_PATH, state, indent=None)
+    boards.save(boards_reg)  # after the state: an ETag must never be stored for a board whose new jobs were not
 
     write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode, boards_reg=boards_reg, yields=yields,
-               stats=stats, gate=gate)
+               stats=stats, gate=gate, channels=notify.channels(cfg))
     summary = {"mode": mode, "seconds": round(time.time() - t0), "jobs_total": len(jobs), "jobs_new": len(new_jobs),
                "funding_total": len(funding), "funding_new": len(new_funding), "events_total": len(events),
                "events_new": len(new_events), "alerts": alert_report, "first_run": first_run}
     log.info("run summary: %s", summary)
     return summary
+
+
+_OK_RX = re.compile(r"ok \((?:\d+ rounds / )?(\d+)(?: items)?\)")
+IDLE_DAYS = 3
+
+
+def _mark_idle(state: dict, health: dict, now: str, prefix: str = "") -> None:
+    """Rewrite "ok (0)" as "idle: nothing since <date>" once a source has answered but listed nothing for days, so a
+    source that quietly dried up does not look healthy on the Status tab."""
+    seen = state.setdefault("source_last_items", {})
+    for name, line in health.items():
+        m = _OK_RX.match(str(line))
+        if not m:
+            continue
+        if int(m.group(1)):
+            seen[prefix + name] = now
+        else:
+            since = seen.setdefault(prefix + name, now)  # never had any so far: count from the first time we looked
+            if (age_days(since, parse_time(now)) or 0) > IDLE_DAYS:
+                health[name] = f"idle: nothing since {since[:10]}"
 
 
 ATS_SOURCES = {"greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee", "workday", "workday-early", "gem",
@@ -695,6 +742,7 @@ def _expire(state: dict, cfg: dict, mode: str, fetched_cos: set, run_start, fetc
             del state["events"][eid]
     cutoff = now - timedelta(days=150)
     state["notified"] = {k: v for k, v in state["notified"].items() if (parse_time(v) or now) > cutoff}
+    state["notified_countries"] = {k: v for k, v in (state.get("notified_countries") or {}).items() if k in state["notified"]}
 
 
 # ----------------------------------------------------------------- alerting
@@ -887,7 +935,7 @@ JOB_FIELDS = ("id", "source", "company", "company_key", "title", "url", "apply_u
 
 
 def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode, boards_reg=None, yields=None, stats=None,
-               gate: float = 0.8) -> None:
+               gate: float = 0.8, channels: dict | None = None) -> None:
     boards_reg = boards_reg or {}
     jobs = []
     for j in state["jobs"].values():
@@ -969,12 +1017,17 @@ def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode
         est = estimate(c["key"], c.get("cat", ""), "", fx)
         co_rows.append({"name": c["name"], "key": c["key"], "domain": c.get("domain"), "cat": c.get("cat"), "tags": c.get("tags", []),
                         "ats": c.get("ats"), "careers_url": c.get("careers_url") or (_board_url(c["ats"], c["slug"]) if c.get("ats") else ""),
-                        "open_roles": per_company.get(c["key"], c.get("open_roles", 0)), "matching_roles": open_jobs_by_co.get(c["key"], 0),
+                        "open_roles": per_company.get(c["key"], (boards_by_co.get(c["key"]) or {}).get("jobs", c.get("open_roles", 0))),
+                        "matching_roles": open_jobs_by_co.get(c["key"], 0),
                         "tier": est.get("tier"), "lpa_low": est.get("lpa_low"), "lpa_high": est.get("lpa_high"),
                         "people": people(c["name"], c.get("domain", "")), "links": job_links(c["name"])})
     atomic_write_json(os.path.join(SITE_DATA, "companies.json"), co_rows, indent=None)
 
     meta = load_json(os.path.join(SITE_DATA, "meta.json"), {}) or {}
+    if mode == "full":
+        meta["health_full"] = dict(health)
+    else:  # big-tech career sites & co. run in full scans only: keep showing how they did last time
+        health = {**health, **{k: v for k, v in (meta.get("health_full") or {}).items() if k not in health}}
     live = [b for b in boards_reg.values() if b.get("status") == "live"]
     meta.update({"updated_at": now, "mode": mode, "fx_inr_per_usd": round(fx.get("INR", 0), 2),
                  "yield": yields or {}, "source_stats": stats or {},
@@ -983,7 +1036,8 @@ def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode
                             "dead": sum(1 for b in boards_reg.values() if b.get("status") == "dead")},
                  "counts": {"jobs": len(jobs), "funding": len(funding), "events": len(events), "yc": len(yc_rows),
                             "companies": len(co_rows)},
-                 "health": health, "funding_feeds": fhealth})
+                 "health": health, "funding_feeds": fhealth,
+                 "alerts": {"channels": channels or {}, "last": state.get("last_alerts") or {}}})
     if mode == "full":
         meta["last_full_at"] = now
     atomic_write_json(os.path.join(SITE_DATA, "meta.json"), meta)

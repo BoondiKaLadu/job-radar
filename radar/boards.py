@@ -4,11 +4,16 @@ A *board* is one company's public job board on an applicant-tracking system (gre
 data/boards.json keeps every board together with its yield; each run fetches only the boards that are due, so
 coverage can grow to thousands of companies without every run paying for all of them:
 
-  hot boards   (produced fresher-eligible jobs)     every full run, and every fast run (instant alerts)
-  warm boards  (jobs, but none a fresher can take)  about daily
-  cold boards  (no jobs right now)                  every ~3 days
+  hot boards   (produced fresher-eligible jobs)     every run (instant alerts)
+  watched      (tech openings right now, or a       about hourly: each fast run looks at the longest-unseen ones,
+               company we track by name)            each full run at all of them
+  warm boards  (jobs, but no tech ones)             a few times a day (daily on systems without "not modified")
+  cold boards  (no jobs right now)                  every 1-3 days
   new boards   (never fetched)                      probed in priority order up to a per-run budget
   dead boards  (404)                                re-probed after 30 days; flaky ones back off exponentially
+
+Looking often is cheap because Greenhouse, Lever and Ashby answer "304 Not Modified" (an empty reply) when a board has
+not changed since the ETag we stored. Once a day the ETag is ignored, so every open job is still re-read daily.
 
 Where boards come from: the seed list + earlier detection (companies.json), the Common Crawl harvest
 (tools/bootstrap_boards.py -> data/board_seeds.json), YC / funded-startup discovery by company-name slug probing
@@ -56,7 +61,26 @@ CRAWL_ATS = ("greenhouse", "lever", "ashby", "workable", "smartrecruiters", "gem
 HEALTH_KEY = "Company job boards (ATS)"
 SHARD_VERSION = 1
 # the fields one fetch changes on a board record (see _fetch_boards / _fetch_one); a shard hands back exactly these
-FETCH_FIELDS = ("status", "last_try", "last_ok", "fails", "jobs", "fresher")
+FETCH_FIELDS = ("status", "last_try", "last_ok", "fails", "jobs", "fresher", "tech", "etag", "last_body")
+COND_ATS = {"greenhouse", "lever", "ashby"}  # answer 304 to If-None-Match: an unchanged board costs one empty response
+WATCH_MIN_AGE_H = 0.25    # never look at the same board twice within 15 minutes
+WATCH_PER_FAST_RUN = 1500  # env RADAR_WATCH_BOARDS: watched boards per fast run, longest-unseen first (~1.5-3 min)
+
+
+def _rules_version() -> str:
+    """Fingerprint of the code that decides which jobs are kept. Stored ETags carry it, so after a rule change every
+    board is read in full once instead of staying "unchanged" under the old rules."""
+    h = hashlib.blake2b(digest_size=4)
+    for name in ("ats.py", "classify.py", "config.py", "boards.py"):
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as fh:
+                h.update(fh.read())
+        except OSError:
+            pass
+    return h.hexdigest()
+
+
+RULES = _rules_version()
 
 
 def make_http() -> Http:
@@ -137,9 +161,35 @@ def _age_h(value, now) -> float:
     return (now - dt).total_seconds() / 3600 if dt else 1e9
 
 
+def _spread(b: dict, lo: float, hi: float) -> float:
+    """A refresh age between lo and hi hours, fixed per board: boards read in the same run drift apart instead of all
+    coming due together again."""
+    return lo + (hi - lo) * shard_of(board_key(b) + "#age", 1000) / 999
+
+
+def _watched(b: dict) -> bool:
+    """Looked at many times a day: a company with tech openings right now, or one we track by name (seed, big tech,
+    funded, YC). Only on systems that answer "not modified", so looking is nearly free for both sides."""
+    return b["ats"] in COND_ATS and (b.get("tech", 0) > 0 or PRIORITY.get(b.get("src"), 9) <= 2)
+
+
+def _refresh_age(b: dict) -> float:
+    """Hours after which a full run reads a live board again when it is neither hot nor watched."""
+    if _low_value_workday(b):
+        return 24 * 14  # ~11k such boards, 2 fresher jobs ever: a fortnightly look is plenty
+    if PRIORITY.get(b.get("src"), 9) <= 2:
+        return 5.5      # big employers on Workday & co. (no cheap "not modified" there)
+    cond, busy = b["ats"] in COND_ATS, b.get("jobs", 0) > 0
+    if cond and busy:
+        return 0 if "tech" not in b else _spread(b, 6, 10)  # tech openings never counted yet: due at once
+    if cond:
+        return _spread(b, 24, 48)
+    return _spread(b, 18, 26) if busy else _spread(b, 66, 84)
+
+
 def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> list[dict]:
     now = now_utc()
-    hot, rest, fresh, low = [], [], [], []
+    hot, watch, rest, fresh, low = [], [], [], [], []
     for b in boards.values():
         age = _age_h(b.get("last_try"), now)
         fails = b.get("fails", 0)
@@ -153,22 +203,23 @@ def select_due(boards: dict, mode: str, new_budget: int, hot_cap: int = 500) -> 
         if st == "new":
             fresh.append(b)
         elif b.get("fresher", 0) > 0:
-            hot.append(b)
-        elif mode == "full":
-            if _low_value_workday(b):
-                if age >= 24 * 14:  # ~11k such boards, 2 fresher jobs ever: a fortnightly look is plenty
-                    low.append(b)
-            elif b.get("jobs", 0) > 0 and age >= 20:
-                rest.append(b)
-            elif b.get("jobs", 0) == 0 and age >= 72:
-                rest.append(b)
+            if b["ats"] in COND_ATS or age >= 0.9:  # elsewhere a look means many requests: at most about hourly
+                hot.append(b)
+        elif _watched(b):
+            if age >= WATCH_MIN_AGE_H:
+                watch.append(b)
+        elif mode == "full" and age >= _refresh_age(b):
+            (low if _low_value_workday(b) else rest).append(b)
     hot.sort(key=lambda b: -b.get("fresher", 0))
+    watch.sort(key=lambda b: b.get("last_try") or "")  # longest unseen first, so every board gets its turn
     fresh.sort(key=lambda b: (PRIORITY.get(b.get("src"), 9), ATS_ORDER.get(b["ats"], 9), b["slug"]))
     if mode != "full":
-        # fast runs: the hot boards (instant alerts) plus brand-new boards of companies we care about
-        return hot[:hot_cap] + [b for b in fresh if b.get("status") == "new" and PRIORITY.get(b.get("src"), 9) <= 1][:60]
+        # fast runs: the hot boards (instant alerts), a turn of the watched ones, and brand-new boards we care about
+        turn = watch[:int(os.environ.get("RADAR_WATCH_BOARDS", WATCH_PER_FAST_RUN))]
+        new = [b for b in fresh if b.get("status") == "new" and PRIORITY.get(b.get("src"), 9) <= 1][:60]
+        return hot[:hot_cap] + new + turn
     low.sort(key=lambda b: _age_h(b.get("last_try"), now), reverse=True)  # longest-unchecked first
-    return hot + rest + fresh[:new_budget] + low  # low-value Workday last: the first to be deferred when time runs out
+    return hot + watch + rest + fresh[:new_budget] + low  # low-value Workday last: first to be deferred if time runs out
 
 
 # ------------------------------------------------------------------ fetching
@@ -216,8 +267,49 @@ def reset_workday_breaker() -> None:
         _WD_BLOCKS["n"] = 0
 
 
+class NotModified(Exception):
+    """The board answered 304: nothing changed since the ETag we sent."""
+
+
+class _Conditional:
+    """Stands in for Http during one board fetch: sends the board's stored ETag and remembers the new one."""
+
+    def __init__(self, http: Http, etag: str):
+        self._http, self._etag, self.new_etag = http, etag, ""
+
+    def __getattr__(self, name):
+        return getattr(self._http, name)
+
+    def get(self, url: str, **kw):
+        if self._etag:
+            kw["headers"] = {**(kw.get("headers") or {}), "If-None-Match": self._etag}
+        resp = self._http.get(url, **kw)
+        if resp.status_code == 304:
+            raise NotModified()
+        if resp.status_code == 200:
+            self.new_etag = resp.headers.get("ETag") or ""
+        return resp
+
+    def get_json(self, url: str, **kw):
+        resp = self.get(url, **kw)
+        if resp.status_code != 200:
+            raise HttpError(url, resp.status_code, resp.text[:300])
+        return resp.json()
+
+
+def _usable_etag(b: dict) -> str:
+    """The stored ETag, unless the rules changed since or the board is due for its daily full read (which refreshes
+    last_seen on its jobs and heals anything a lost run left out)."""
+    rules, _, etag = (b.get("etag") or "").partition(" ")
+    if not etag or rules != RULES or _age_h(b.get("last_body"), now_utc()) >= _spread(b, 18, 30):
+        return ""
+    return etag
+
+
 def _fetch_one(http: Http, b: dict, keep):
+    """One board -> (board, (open jobs, kept jobs), None) | (board, None, "unchanged" | "dead" | "deferred" | error)."""
     fn = ats.ADAPTERS.get(b["ats"])
+    cond = _Conditional(http, _usable_etag(b)) if b["ats"] in COND_ATS else None
     first_fetch = b.get("status", "new") in ("new", "dead")  # whole backlog looks new: alert only on recent postings
     try:
         if b["ats"].startswith("workday"):
@@ -226,7 +318,9 @@ def _fetch_one(http: Http, b: dict, keep):
             with _WD_SEM:
                 jobs = fn(http, b["slug"], b.get("name") or "")
         else:
-            jobs = fn(http, b["slug"], b.get("name") or "")
+            jobs = fn(cond or http, b["slug"], b.get("name") or "")
+    except NotModified:
+        return b, None, "unchanged"
     except HttpError as exc:
         if b["ats"].startswith("workday") and exc.status in (403, 429):
             with _WD_LOCK:
@@ -235,7 +329,7 @@ def _fetch_one(http: Http, b: dict, keep):
     except Exception as exc:  # noqa: BLE001
         msg = str(exc)
         return b, None, ("dead" if "not found" in msg.lower() else msg[:80] or exc.__class__.__name__)
-    total, kept = len(jobs), []
+    total, kept, tech = len(jobs), [], 0
     if not b.get("name"):
         b["name"] = next((j.company for j in jobs if j.company), "") or pretty(b["slug"].split("|")[0])
         b["company_key"] = company_key(b["name"])
@@ -244,6 +338,7 @@ def _fetch_one(http: Http, b: dict, keep):
             j.company = j.company or b["name"]
             if not _tech_title(j):
                 continue
+            tech += 1
             j.company_key = b.get("company_key") or company_key(j.company)
             j.company_domain = b.get("domain", "")
             j.extra["cat"] = b.get("cat", "")
@@ -255,6 +350,11 @@ def _fetch_one(http: Http, b: dict, keep):
                 kept.append(j)
         except Exception:  # noqa: BLE001
             continue
+    b["tech"], b["last_body"] = tech, iso(now_utc())
+    if cond and cond.new_etag:
+        b["etag"] = f"{RULES} {cond.new_etag}"
+    else:
+        b.pop("etag", None)
     return b, (total, kept), None
 
 
@@ -262,12 +362,13 @@ def _fetch_boards(http: Http, due: list[dict], keep, seconds: int = 0, workers: 
     """Fetch `due` boards in parallel and update their records in place. No board is started after the time budget
     (`seconds`, else env RADAR_BOARD_SECONDS); those count as deferred. With `grace`, in-flight fetches still running
     `grace` seconds after the budget are abandoned (their boards untouched) so a hung host cannot stall the caller.
-    Returns {jobs, per_company, fetched, touched, counts{ok, dead, failed, skipped, abandoned}, seconds}."""
+    An unchanged board (304) counts as looked at but not as fetched: its jobs stay as they are.
+    Returns {jobs, per_company, fetched, touched, counts{ok, same, dead, failed, skipped, abandoned}, seconds}."""
     now = iso(now_utc())
     budget = seconds or int(os.environ.get("RADAR_BOARD_SECONDS", 14 * 60))
     deadline = time.time() + budget
     kept_all, per_company, done, touched = [], {}, set(), []
-    counts = Counter(ok=0, dead=0, failed=0, skipped=0, abandoned=0)
+    counts = Counter(ok=0, same=0, dead=0, failed=0, skipped=0, abandoned=0)
     t0 = time.time()
 
     def work(b):
@@ -297,8 +398,12 @@ def _fetch_boards(http: Http, due: list[dict], keep, seconds: int = 0, workers: 
                 done.add(board_key(b))
                 per_company[b.get("company_key", "")] = per_company.get(b.get("company_key", ""), 0) + total
                 kept_all.extend(kept)
+            elif err == "unchanged":
+                b.update(last_ok=now, fails=0)
+                counts["same"] += 1
             elif err == "dead":
-                b.update(status="dead", fails=0, jobs=0, fresher=0)
+                b.update(status="dead", fails=0, jobs=0, fresher=0, tech=0)
+                b.pop("etag", None)
                 counts["dead"] += 1
                 done.add(board_key(b))
             else:
@@ -319,7 +424,9 @@ def _report(boards: dict, health: dict, stats: dict, counts: dict, kept: int, se
     live = sum(1 for b in boards.values() if b.get("status") == "live")
     new_left = sum(1 for b in boards.values() if b.get("status") == "new")
     skipped = counts.get("skipped", 0) + counts.get("abandoned", 0)
-    health[HEALTH_KEY] = (f"ok ({prefix}{counts.get('ok', 0)} boards fetched, {kept} fresher-eligible jobs; {live} live, "
+    same = counts.get("same", 0)
+    health[HEALTH_KEY] = (f"ok ({prefix}{counts.get('ok', 0) + same} boards checked, {same} unchanged, {kept} fresher-eligible jobs "
+                          f"on the changed ones; {live} live, "
                           f"{new_left} not yet probed, {counts.get('dead', 0)} newly dead, {counts.get('failed', 0)} flaky, "
                           f"{skipped} deferred) {seconds:.0f}s")
     stats[HEALTH_KEY] = {"kind": "jobs", "status": "ok", "fetched": kept, "seconds": round(seconds, 1), **extra}
@@ -369,7 +476,7 @@ def run_shard(http: Http, boards: dict, shard: int, of: int, keep, new_budget: i
         "fetched": sorted(res["fetched"]),
         "stats": st,
     }
-    payload["health"] = (f"shard {shard}/{of}: {st['ok']} boards fetched of {st['selected']} due, {st['kept']} fresher-eligible "
+    payload["health"] = (f"shard {shard}/{of}: {st['ok']} boards fetched + {st['same']} unchanged of {st['selected']} due, {st['kept']} fresher-eligible "
                          f"jobs, {st['dead']} newly dead, {st['failed']} flaky, {st['skipped']} deferred, "
                          f"{st['abandoned']} abandoned, {st['seconds']:.0f}s")
     log.info("boards %s", payload["health"])
@@ -441,7 +548,7 @@ def apply_shards(http: Http, boards: dict, shards: list[dict], keep, health: dic
     per_company: dict = {}
     done: set = set()
     claimed: set = set()
-    counts = Counter(ok=0, dead=0, failed=0, skipped=0, abandoned=0)
+    counts = Counter(ok=0, same=0, dead=0, failed=0, skipped=0, abandoned=0)
     wall = 0.0
     bad = 0
     for p in shards:

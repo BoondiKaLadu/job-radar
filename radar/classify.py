@@ -353,7 +353,7 @@ _WEAK_RX = re.compile(
 )
 _SENIOR_RX = re.compile(
     r"\b(senior|sr\.?|sse|staff|principal|lead|leader|manager|mgr|director|head of|head|vp|vice president|chief|"
-    r"architect|distinguished|avp|svp|evp|partner|cto|ceo|cfo|coo)\b|[a-z]Sr\b",
+    r"architect|distinguished|avp|svp|evp|partner|cto|ceo|cfo|coo|smts|lmts|pmts)\b|[a-z]Sr\b",
     re.I,
 )
 # "Member of Technical Staff" is a job title, not the senior "Staff" level
@@ -740,7 +740,18 @@ def _inr_unit(value: float, unit: str | None) -> float:
     return value
 
 
-def _period(window: str, amount: float, currency: str) -> str:
+# the unit written right after the amount ("₹2 L–₹3.5 L a year", "$30 an hour") settles it
+_PER_RX = re.compile(r"^\s*(?:/-)?\s*\+?\s*(?:per|an?|/)\s*(hour|hr|day|week|month|mo|year|yr|annum)\b", re.I)
+_PER = {"hour": "hour", "hr": "hour", "day": "day", "week": "week", "month": "month", "mo": "month", "year": "year", "yr": "year",
+        "annum": "year"}
+_LAKH_RX = re.compile(r"\d\s*(?:lpa|lakhs?|lacs?|l|cr|crores?)\b", re.I)
+_MONTHLY_RX = re.compile(r"per month|/ ?mo(nth)?\b|monthly|p\.?m\.?\b|stipend", re.I)
+
+
+def _period(window: str, amount: float, currency: str, quoted: str = "", after: str = "") -> str:
+    m = _PER_RX.search(after)
+    if m:
+        return _PER[m.group(1).lower()]
     w = window.lower()
     if re.search(r"per hour|/ ?hr\b|/ ?hour|hourly|an hour", w):
         return "hour"
@@ -749,6 +760,8 @@ def _period(window: str, amount: float, currency: str) -> str:
     if re.search(r"per annum|p\.?a\.?\b|annual|per year|/ ?y(ea)?r|\blpa\b|yearly|ctc", w):
         return "year"
     if currency == "INR":
+        if _LAKH_RX.search(quoted) and not _MONTHLY_RX.search(w):
+            return "year"  # "₹2-3.5 lakhs": pay quoted in lakhs is yearly unless it says otherwise
         return "year" if amount >= 400_000 else "month"
     if amount < 500:
         return "hour"
@@ -791,7 +804,7 @@ def salary_from_text(text: str) -> dict | None:
                 lo, hi = hi, lo
             if hi > lo * 20:  # nonsense range
                 continue
-            period = _period(window, hi, cur)
+            period = _period(window, hi, cur, m.group(0), text[m.end(): m.end() + 24])
             return {"min": lo, "max": hi, "currency": cur, "period": period, "text": m.group(0).strip(), "source": "posting-text"}
     return None
 

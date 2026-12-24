@@ -2009,6 +2009,7 @@
     typical_window: Applications ~Sep-Oct
 - kind: exam
   name: 'GATE 2027 official portal (IIT-run): registration, scores and PSU recruitment eligibility'
+  until: '2027-08-31'
   url: https://gate2027.iitm.ac.in/
   organizer: IIT (GATE organising institute)
   organizer_type: gov

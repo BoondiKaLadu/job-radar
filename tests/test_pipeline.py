@@ -81,7 +81,7 @@ def test_process_jobs_merges_sources():
 def test_merge_into_existing_record():
     old = job("A", source="greenhouse", url="https://job-boards.greenhouse.io/acme/jobs/1", countries=["IN"],
               first_seen=ago(3), last_seen=ago(0.5), extra={"board": "greenhouse:acme"})
-    st = state(jobs={"A": old}, notified={"A": ago(3)})
+    st = state(jobs={"A": old}, notified={"A": ago(2)})
     feed = job("F", source="speedyapply", url="https://job-boards.greenhouse.io/acme/jobs/1?utm_source=x", countries=[])
     other_co = job("G", source="dreamwork", company="Acme Inc", title="Software Engineer (Intern)",
                    url="https://job-boards.greenhouse.io/acme/jobs/1")

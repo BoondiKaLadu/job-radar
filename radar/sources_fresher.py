@@ -28,7 +28,7 @@ RAW = "https://raw.githubusercontent.com"
 
 # titles that cannot be a fresher role even inside a student/new-grad list
 _NOT_FRESHER_RX = re.compile(
-    r"\b(senior|sr\.?|staff|principal|lead|leader|manager|director|head of|vp|avp|vice president|architect|distinguished)\b"
+    r"\b(senior|sr\.?|staff|principal|lead|leader|manager|director|head of|vp|avp|vice president|architect|distinguished|smts|lmts|pmts)\b"
     r"|\bph\.?d\b"
     r"|(?<![\w-])(ii|iii|iv)(?![\w])"
     r"|\b(engineer|developer|scientist|analyst|swe|sde|consultant)[\s,-]+(ii|iii|iv|2|3|4)\b"

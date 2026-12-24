@@ -234,7 +234,7 @@ def test_fetch_due_unchanged_and_robust():
         jobs, per_company, fetched = boards.fetch_due(None, reg, "full", pipeline.fresher_keep(cfg()), health, stats,
                                                       new_budget=100, seconds=60, workers=4)
         line = health[boards.HEALTH_KEY]
-        assert line.startswith("ok (") and "boards fetched" in line and line.split(") ")[0].endswith("0 deferred"), line
+        assert line.startswith("ok (") and "boards checked" in line and line.split(") ")[0].endswith("0 deferred"), line
         assert stats[boards.HEALTH_KEY] == {"kind": "jobs", "status": "ok", "fetched": len(jobs),
                                             "seconds": stats[boards.HEALTH_KEY]["seconds"]}
         assert jobs and all(j.extra["board"] in fetched for j in jobs)

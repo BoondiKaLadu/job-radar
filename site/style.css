@@ -74,7 +74,7 @@ th { color: var(--muted); font-weight: 500; font-size: 12px; cursor: pointer; us
 .tablewrap { overflow-x: auto; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
 .kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; align-items: center; }
-.ok { color: var(--good); } .err { color: var(--bad); }
+.ok { color: var(--good); } .warn { color: var(--warn); } .err { color: var(--bad); }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
   padding: 8px 14px; border-radius: 8px; z-index: 20; }
 h2 { font-size: 18px; margin: 4px 0 10px; }

@@ -71,6 +71,7 @@ def parse_time(value, now: datetime | None = None) -> datetime | None:
             "year": timedelta(days=365 * n),
         }[unit]
         return now - delta
+    s = re.sub(r"\s*(?:GMT|UTC)([+-]\d{2}):?(\d{2})$", r"\1:\2", s)  # '2026-12-17 18:01:00 GMT+0530' (Unstop)
     try:
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
         return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
@@ -87,6 +88,16 @@ def parse_time(value, now: datetime | None = None) -> datetime | None:
         except ValueError:
             continue
     return None
+
+
+def to_int(value) -> int | None:
+    """A whole number from an API field that should be one; anything else (text, markup, None) is None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return int(value)
+    s = str(value or "").strip().replace(",", "")
+    return int(s) if s.isdigit() else None
 
 
 def age_days(value, now: datetime | None = None) -> float | None:

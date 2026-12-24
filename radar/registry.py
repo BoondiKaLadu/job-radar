@@ -10,9 +10,11 @@ of its items survive the fresher-only filter, and shows that on the Status tab.
 """
 from __future__ import annotations
 
+import copy
 import importlib
 import logging
 import os
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -63,14 +65,46 @@ def enabled(source: Source, cfg: dict, mode: str) -> bool:
     return source.mode == "fast" or mode == "full"
 
 
+def _counted(http):
+    """The same Http (shared session, pacing, locks) with its requests counted for one source. Adapters catch their own
+    errors so one bad page never loses the rest; the count tells "nothing posted" from "nothing answered"."""
+    if not hasattr(http, "request"):
+        return http
+    c, real, lock = copy.copy(http), http.request, threading.Lock()
+    c.calls, c.failed, c.last_error = 0, 0, ""
+
+    def request(method, url, **kw):
+        error = ""
+        try:
+            resp = real(method, url, **kw)
+            if not 200 <= resp.status_code < 300:
+                error = f"HTTP {resp.status_code}"
+            return resp
+        except Exception as exc:  # noqa: BLE001
+            error = type(exc).__name__
+            raise
+        finally:
+            with lock:
+                c.calls += 1
+                if error:
+                    c.failed, c.last_error = c.failed + 1, error
+
+    c.request = request
+    return c
+
+
 def _run_one(source: Source, http, fx):
     t = time.time()
+    http = _counted(http)
     try:
         res = source.fn(http, fx, *source.args) if source.kind == "funding" else source.fn(http, *source.args)
         feed_health: dict = {}
         if isinstance(res, tuple):
             res, feed_health = res[0], (res[1] if len(res) > 1 else {})
         items = list(res or [])
+        calls, failed = getattr(http, "calls", 0), getattr(http, "failed", 0)
+        if not items and calls and failed == calls:
+            raise RuntimeError(f"all {calls} request(s) failed ({http.last_error})")
         return items, {"status": "ok", "fetched": len(items), "seconds": round(time.time() - t, 1)}, feed_health
     except Exception as exc:  # noqa: BLE001
         log.warning("%s failed: %s", source.name, exc)

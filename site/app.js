@@ -17,9 +17,10 @@ const enc = encodeURIComponent;
 const days = (d) => { const t = Date.parse(d || ""); return isNaN(t) ? null : (Date.now() - t) / 864e5; };
 function ago(d) {
   const x = days(d); if (x === null) return "";
-  if (x < 1 / 24) return "just now"; if (x < 1) return `${Math.round(x * 24)}h ago`;
+  if (x < 1 / 720) return "just now"; if (x < 1 / 24) return `${Math.max(1, Math.round(x * 1440))} min ago`; if (x < 1) return `${Math.round(x * 24)}h ago`;
   if (x < 60) return `${Math.round(x)}d ago`; return `${Math.round(x / 30)}mo ago`;
 }
+const isNew = (x) => { const d = days(x.first_seen); return d !== null && d <= 1; };  // by the clock, not by the last scan
 function until(d) {
   const x = days(d); if (x === null) return "";
   const left = -x; if (left < 0) return "closed";
@@ -183,11 +184,11 @@ function jobCard(j) {
   const exp = j.experience_years ? `${j.experience_years[0]}${j.experience_years[1] && j.experience_years[1] !== j.experience_years[0] ? "–" + j.experience_years[1] : "+"} yrs` : "";
   const email = (j.emails || [])[0];
   const mailBtn = `<button class="btn" data-act="email" data-company="${esc(j.company)}" data-role="${esc(j.title)}" data-to="${esc(email || "")}">✉️ Cold email</button>`;
-  return `<div class="card ${j.new ? "new" : ""}">
+  return `<div class="card ${isNew(j) ? "new" : ""}" data-id="${esc(j.id)}">
     <div class="row"><div style="flex:1;min-width:240px">
       <div class="title">${link(j.url, esc(j.title.slice(0, 140)))}</div>
       <div class="sub"><b>${esc(j.company)}</b> · ${esc((j.location || "").slice(0, 90) || "—")} · <span class="small">${posted} · via ${esc(j.source)}</span></div>
-      <div class="badges">${j.new ? '<span class="b new">NEW</span>' : ""}${pay(j.comp)}
+      <div class="badges">${isNew(j) ? '<span class="b new">NEW</span>' : ""}${pay(j.comp)}
         <span class="b ${j.role_family === "ai-ml" ? "ai" : ""}">${esc(j.role_family)}</span>
         <span class="b">${esc(j.seniority || "")}${exp ? " · " + exp : ""}</span>
         ${j.why ? `<span class="b pay" title="Why this counts as a fresher role">🎓 ${esc(j.why)}</span>` : ""}
@@ -270,16 +271,16 @@ function fundMatch(e, f) {
 }
 function fundCard(e) {
   const when = e.published_at || e.first_seen;
-  const team = e.headcount ? `~${e.headcount} people${e.headcount_source === "yc" ? " (YC)" : ""}` : e.headcount_band ? `${e.headcount_band} people (est. from stage)` : "team size unknown";
+  const team = e.headcount ? `~${esc(e.headcount)} people${e.headcount_source === "yc" ? " (YC)" : ""}` : e.headcount_band ? `${e.headcount_band} people (est. from stage)` : "team size unknown";
   const car = e.careers;
   const founder = (e.founders || [])[0];
   const news = `your ${e.round ? e.round.replace(/-/g, " ") + " " : ""}round`.replace("your round", "the new funding");
   const status = e.status === "in-talks" ? '<span class="b dl">🔮 in talks / about to raise</span>' : e.status === "filing" ? '<span class="b">filing</span>' : "";
-  return `<div class="card ${days(e.first_seen) < 1 ? "new" : ""}">
+  return `<div class="card ${isNew(e) ? "new" : ""}" data-id="${esc(e.id)}">
     <div class="row"><div style="flex:1;min-width:240px">
       <div class="title">${esc(e.company)} ${e.yc ? `<span class="b" title="Y Combinator">YC ${esc(e.yc.batch || "")}</span>` : ""}</div>
       <div class="sub">${link(e.url, esc(e.headline))}</div>
-      <div class="badges">${days(e.first_seen) < 1 ? '<span class="b new">NEW</span>' : ""}${status}
+      <div class="badges">${isNew(e) ? '<span class="b new">NEW</span>' : ""}${status}
         ${e.round ? `<span class="b pay">${esc(e.round.replace(/-/g, " "))}</span>` : ""}${e.amount_text ? `<span class="b pay">${esc(e.amount_text)}</span>` : ""}
         <span class="b">${esc(team)}</span><span class="b">🌍 ${esc(e.region || "?")}</span>
         ${(e.sectors || []).map((s) => `<span class="b ${s === "ai" ? "ai" : ""}">${esc(s)}</span>`).join("")}
@@ -336,10 +337,10 @@ const YC_PRESETS = {
 const SEASON = { winter: 0, spring: 1, summer: 2, fall: 3, autumn: 3 };
 function batchKey(b) { const m = /(\w+)\s+(\d{4})/.exec(b || ""); return m ? +m[2] * 4 + (SEASON[m[1].toLowerCase()] ?? 0) : 0; }
 function ycCard(c) {
-  return `<div class="card"><div class="row"><div style="flex:1;min-width:240px">
+  return `<div class="card" data-id="${esc(c.key)}"><div class="row"><div style="flex:1;min-width:240px">
       <div class="title">${link(c.url, esc(c.name))} <span class="b">YC ${esc(c.batch || "")}</span></div>
       <div class="sub">${esc(c.one_liner || "")}</div>
-      <div class="badges">${c.team_size ? `<span class="b">${c.team_size} people</span>` : '<span class="b">team size ?</span>'}
+      <div class="badges">${c.team_size ? `<span class="b">${esc(c.team_size)} people</span>` : '<span class="b">team size ?</span>'}
         ${c.hiring ? '<span class="b pay">hiring</span>' : ""}${c.fresher_roles ? `<span class="b pay">🎓 ${c.fresher_roles} fresher / intern role${c.fresher_roles > 1 ? "s" : ""}</span>` : ""}${c.ai ? '<span class="b ai">AI</span>' : ""}${c.us ? '<span class="b">🇺🇸 US</span>' : ""}${c.europe ? '<span class="b">🇪🇺 Europe/UK</span>' : ""}${c.india ? '<span class="b">🇮🇳 India</span>' : ""}${c.remote ? '<span class="b">remote-friendly</span>' : ""}
         ${c.raising_now ? '<span class="b dl">🔮 latest batch: raising now</span>' : ""}${c.funded_recently ? '<span class="b pay">funding in the news</span>' : ""}
         ${c.locations ? `<span class="b">📍 ${esc(c.locations.slice(0, 60))}</span>` : ""}${c.stage ? `<span class="b">${esc(c.stage)}</span>` : ""}</div></div></div>
@@ -405,7 +406,7 @@ function evCard(e) {
         ${e.status === "expected" ? '<span class="b">recurring: check dates</span>' : ""}
         ${{ yes: '<span class="b pay">🎓 graduates OK</span>', depends: '<span class="b" title="Often limited to certain graduation years: check the eligible batch">❓ check batch</span>', no: '<span class="b" title="Only for currently enrolled students">⛔ students only</span>' }[e.graduate_ok] || ""}
         ${e.category === "ai-ml" ? '<span class="b ai">AI/ML</span>' : ""}${e.prizes ? `<span class="b pay">🏆 ${esc(String(e.prizes).slice(0, 60))}</span>` : ""}
-        ${e.participants ? `<span class="b">${e.participants} registered</span>` : ""}${e.package_lpa ? `<span class="b pay">${esc(e.package_lpa)}</span>` : ""}
+        ${e.participants ? `<span class="b">${esc(e.participants)} registered</span>` : ""}${e.package_lpa ? `<span class="b pay">${esc(e.package_lpa)}</span>` : ""}
         ${e.region ? `<span class="b">🌍 ${esc(e.region)}</span>` : ""}</div>
       ${e.priority_reason ? `<div class="small muted" style="margin-top:6px">${esc(e.priority_reason)}${e.extra && e.extra.link_note ? " · link " + esc(e.extra.link_note) : ""}</div>` : ""}
       ${e.extra && e.extra.note ? `<div class="small muted">${esc(e.extra.note)}</div>` : ""}
@@ -538,18 +539,26 @@ function renderStatus(el) {
   const m = D.meta || {};
   const h = { ...(m.health || {}) };
   const ff = m.funding_feeds || {};
-  const row = ([k, v]) => `<tr><td>${esc(k)}</td><td class="${String(v).startsWith("ok") ? "ok" : "err"}">${esc(v)}</td></tr>`;
+  // green: answered and listed something; amber: nothing listed, or not set up; red: broken
+  const cls = (v) => (/^(idle|skipped)|^ok \(0[ )]|\/ 0 items\)/.test(v) ? "warn" : String(v).startsWith("ok") ? "ok" : "err");
+  const order = { err: 0, warn: 1, ok: 2 };
+  const table = (o) => Object.entries(o).sort((a, b) => order[cls(a[1])] - order[cls(b[1])])
+    .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="${cls(v)}">${esc(v)}</td></tr>`).join("");
+  const n = (c, o) => Object.values(o).filter((v) => cls(v) === c).length;
+  const al = m.alerts || {}, last = al.last || {};
+  const sent = Object.entries(last.result || {}).filter(([, v]) => !/^skipped/.test(v)).map(([k, v]) => `${k} ${v}`).join(" · ");
   el.innerHTML = `<div class="grid2"><div class="card"><h2>Last update</h2><div class="kv">
-      <span class="muted">Updated</span><span>${esc(fmtDate(m.updated_at))} (${ago(m.updated_at)}) · ${esc(m.mode || "")} run</span>
+      <span class="muted">Updated</span><span class="${(days(m.updated_at) ?? 99) * 24 > STALE_HOURS ? "err" : ""}">${esc(fmtDate(m.updated_at))} (${ago(m.updated_at)}) · ${esc(m.mode || "")} run</span>
       <span class="muted">Last full scan</span><span>${m.last_full_at ? ago(m.last_full_at) : "—"}</span>
       <span class="muted">₹ per $</span><span>${esc(m.fx_inr_per_usd || "")}</span>
       ${Object.entries(m.counts || {}).map(([k, v]) => `<span class="muted">${esc(k)}</span><span>${v}</span>`).join("")}</div>
-      <h3>Alerts</h3><p class="small">Alerts go to your email, Telegram, ntfy and WhatsApp (whichever you set up). Each alert has the company, the role, the deadline and a direct link. Set the secrets in GitHub → Settings → Secrets.</p></div>
-    <div class="card"><h2>Sources</h2><table>${Object.entries(h).map(row).join("")}</table></div>
+      <h3>Alerts</h3><table>${Object.entries(al.channels || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="${v === "on" ? "ok" : "warn"}">${esc(v)}</td></tr>`).join("")}</table>
+      <p class="small muted">${last.at ? `Last alert ${ago(last.at)}${sent ? ": " + esc(sent) : ""}. ` : ""}Each alert has the company, the role, the deadline and a direct link. Channels are switched on with secrets in GitHub → Settings → Secrets.</p></div>
+    <div class="card"><h2>Sources</h2><p class="small">${n("ok", h)} working · ${n("warn", h)} quiet or not set up · ${n("err", h)} failing</p><table>${table(h)}</table></div>
     <div class="card"><h2>Fresher-job yield per source</h2><div class="small muted">fetched → kept after the fresher-only + India-reachable filter</div>
       <table>${Object.entries(m.yield || {}).sort((a, b) => b[1].kept - a[1].kept).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.fetched} → <b>${v.kept}</b>${v.new ? ` (+${v.new} new)` : ""}</td></tr>`).join("")}</table>
       ${m.boards ? `<h3>Company job boards tracked</h3><p class="small">${m.boards.live} live (${m.boards.hot} with fresher roles) · ${m.boards.new} waiting to be checked · ${m.boards.dead} dead links</p>` : ""}</div>
-    <div class="card"><h2>Funding feeds</h2><table>${Object.entries(ff).map(row).join("")}</table></div></div>`;
+    <div class="card"><h2>Funding feeds</h2><p class="small">${n("ok", ff)} working · ${n("warn", ff)} quiet · ${n("err", ff)} failing</p><table>${table(ff)}</table></div></div>`;
 }
 
 // ============================================================ rendering
@@ -565,7 +574,9 @@ const RENDER = { jobs: (el) => renderJobs(el, "jobs"), remote: (el) => renderJob
   companies: renderCompanies, links: renderLinks, tracker: renderTracker, profile: renderProfile, status: renderStatus };
 const PRESETS = { jobs: [JOB_PRESETS, JOB_DEFAULT], remote: [REMOTE_PRESETS, REMOTE_DEFAULT], funding: [FUND_PRESETS, FUND_DEFAULT], yc: [YC_PRESETS, YC_DEFAULT], events: [EV_PRESETS, EV_DEFAULT], exams: [EXAM_PRESETS, EX_DEFAULT] };
 let tab = "jobs";
+let renderQueued = false;  // fresh data is waiting for you to leave a filter box or note
 function render() {
+  renderQueued = false;
   const el = document.getElementById("app");
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   const y = window.scrollY;
@@ -637,8 +648,59 @@ async function load() {
   [D.jobs, D.funding, D.events, D.companies, D.meta] = await Promise.all([
     get("jobs", []), get("funding", []), get("events", []), get("companies", []), get("meta", {})]);
   yc.then((v) => { D.yc = v; if (tab === "yc") render(); });
-  document.getElementById("updated").textContent = D.meta.updated_at ? `updated ${ago(D.meta.updated_at)}` : "";
+  showUpdated();
   updateTrackCount();
   go(location.hash.slice(1) || "jobs");
 }
+
+// ------------------------------------------- live refresh: an open tab picks up every new scan by itself
+const REFRESH_MS = 2 * 60 * 1000;
+let refreshing = false;
+const STALE_HOURS = 2;  // scans run every ~15 minutes
+function showUpdated() {
+  const el = document.getElementById("updated"), at = (D.meta || {}).updated_at, d = days(at);
+  if (!el) return;
+  const stale = d === null || d * 24 > STALE_HOURS;
+  el.className = stale ? "err small" : "muted small";
+  el.textContent = d === null ? "⚠ no data loaded" : stale ? `⚠ last scan ${ago(at)}: newer jobs are missing` : `updated ${ago(at)}`;
+}
+function renderKeepingOpen() {  // a background refresh must not close the card you are reading
+  const open = [...document.querySelectorAll("#app .card[data-id] details[open]")].map((d) => d.closest(".card").dataset.id);
+  render();
+  open.forEach((id) => document.querySelector(`#app .card[data-id="${CSS.escape(id)}"] details`)?.setAttribute("open", ""));
+}
+function safeRender() {  // never yank the page while you are typing in a filter or a note
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderQueued = true; return; }
+  renderKeepingOpen();
+}
+// once you leave the box; a moment later, so the click that took you out of it still lands on its button
+document.addEventListener("focusout", () => setTimeout(() => { if (renderQueued) safeRender(); }, 400));
+async function refresh() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
+  try {
+    const fresh = (n) => fetch(`data/${n}.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const m = await fresh("meta");
+    if (!m || !m.updated_at || m.updated_at === (D.meta || {}).updated_at) return;
+    const [jobs, funding, events, companies] = await Promise.all([fresh("jobs"), fresh("funding"), fresh("events"), fresh("companies")]);
+    if (!Array.isArray(jobs)) return;  // caught mid-deploy: try again on the next tick
+    const known = new Set((D.jobs || []).map((j) => j.id));
+    const added = jobs.filter((j) => !known.has(j.id)).length;
+    D.jobs = jobs; D.meta = m;
+    if (Array.isArray(funding)) D.funding = funding;
+    if (Array.isArray(events)) D.events = events;
+    if (Array.isArray(companies)) D.companies = companies;
+    if (D.yc && (D.yc.companies || []).length) fresh("yc").then((v) => { if (v) { D.yc = v; if (tab === "yc") safeRender(); } });
+    updateTrackCount();
+    safeRender();
+    if (added) toast(`${added} new job${added > 1 ? "s" : ""} just added`);
+  } finally {
+    refreshing = false;
+    showUpdated();
+  }
+}
+setInterval(refresh, REFRESH_MS);
+setInterval(showUpdated, 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 load();

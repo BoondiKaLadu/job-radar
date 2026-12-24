@@ -184,8 +184,10 @@ def _daily_index(http: Http, day: datetime) -> list[tuple[str, str, str, str]]:
     """Return [(issuer, cik, accession, day)] for Form D (not D/A) filings of one day."""
     url = f"https://www.sec.gov/Archives/edgar/daily-index/{_quarter_dir(day)}/form.{day:%Y%m%d}.idx"
     resp = http.get(url, headers=_SEC_UA, retries=1, timeout=(8, 30))
+    if resp.status_code in (401, 403, 429):
+        raise RuntimeError(f"SEC HTTP {resp.status_code} (check SEC_USER_AGENT)")
     if resp.status_code != 200:
-        return []
+        return []  # no index for this day (holiday, or not published yet)
     out = []
     for line in resp.text.splitlines():
         if not line.startswith("D "):
@@ -306,5 +308,6 @@ def sec_form_d(http: Http, fx: dict):
 
 SOURCES = [
     Source(key="funding", name="Funding feeds (more)", kind="funding", fn=funding_feeds_more),
-    Source(key="sec_form_d", name="SEC Form D", kind="funding", fn=sec_form_d),
+    # sec.gov answers 403 unless the User-Agent names a contact address, so this one runs only when you provide one
+    Source(key="sec_form_d", name="SEC Form D", kind="funding", fn=sec_form_d, optional_env=("SEC_USER_AGENT",)),
 ]

@@ -14,7 +14,7 @@ import feedparser
 from .classify import detect_countries, region_of, structured_salary
 from .http import Http
 from .models import Event, FundingEvent, Job
-from .util import company_key, html_to_text, iso, parse_time, stable_id
+from .util import company_key, html_to_text, iso, parse_time, stable_id, to_int
 
 log = logging.getLogger("radar.sources")
 
@@ -447,7 +447,7 @@ def devpost(http: Http, pages: int = 4) -> list[Event]:
             ev = Event(kind="hackathon", name=h.get("title", ""), url=h.get("url", ""), source="devpost",
                        organizer=h.get("organization_name") or "", mode="online" if "online" in loc.lower() else "offline",
                        location=loc, region="global" if "online" in loc.lower() else "", themes=themes,
-                       prizes=prize, participants=h.get("registrations_count"), status=h.get("open_state", ""),
+                       prizes=prize, participants=to_int(h.get("registrations_count")), status=h.get("open_state", ""),
                        category="ai-ml" if any("AI" in (t or "") or "Machine" in (t or "") for t in themes) else "dev")
             ev.extra["dates"] = h.get("submission_period_dates")
             ev.extra["time_left"] = h.get("time_left_to_submission")
@@ -508,7 +508,7 @@ def unstop_events(http: Http, kind: str = "hackathons", pages: int = 4) -> list[
                        mode="online" if o.get("region") == "online" else "offline", region="india",
                        start=(o.get("regnRequirements") or {}).get("start_regn_dt"), end=o.get("end_date"),
                        registration_close=(o.get("regnRequirements") or {}).get("end_regn_dt"), status="open",
-                       prizes=prize_txt, participants=o.get("registerCount"), eligibility={"eligible": elig},
+                       prizes=prize_txt, participants=to_int(o.get("registerCount")), eligibility={"eligible": elig},
                        category="ai-ml" if AI_RX.search(blob) else "dev" if AI_DEV.search(blob) else "general")
             # exact Unstop category names: 'Undergraduate' / 'Postgraduate' / 'Engineering Students' mean enrolled students only
             ev.graduate_ok = ("yes" if any((e or "").strip().lower() in _UNSTOP_GRAD_OK for e in elig)

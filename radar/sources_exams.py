@@ -20,7 +20,7 @@ import feedparser
 
 from .http import Http
 from .models import Event
-from .util import html_to_text, iso, parse_time, stable_id
+from .util import html_to_text, iso, parse_time, stable_id, to_int
 
 log = logging.getLogger("radar.sources_exams")
 
@@ -28,36 +28,47 @@ _GN = "https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={gl}:{lang}
 
 # ===================================================================== A. exam / drive announcement monitor
 # (query, edition) -- quoted phrases keep Google News on topic; "when:60d" bounds age.
-_NEWS_QUERIES: list[tuple[str, str]] = [
-    ('"off campus drive" 2027 batch freshers apply', "IN"),
-    ('"off campus" 2026 batch freshers registration open', "IN"),
-    ("TCS NQT 2027 registration", "IN"),
-    ("TCS CodeVita season 2027", "IN"),
-    ("Wipro Elite NTH 2027", "IN"),
-    ("Infosys HackWithInfy 2027", "IN"),
-    ("Infosys off campus 2027 batch", "IN"),
-    ("Cognizant GenC 2027", "IN"),
-    ("Accenture off campus 2027 freshers", "IN"),
-    ("Capgemini exceller 2027 freshers", "IN"),
-    ("HCLTech OR LTIMindtree OR \"Tech Mahindra\" freshers 2027 hiring drive apply", "IN"),
-    ("Zoho OR Deloitte OR IBM freshers 2027 hiring apply", "IN"),
-    ("recruitment through GATE 2027 PSU executive trainee", "IN"),
-    ("NTPC OR ONGC OR IOCL OR \"Power Grid\" OR BHEL engineer trainee recruitment 2026 GATE", "IN"),
-    ("DRDO OR ISRO OR BARC OR HAL OR BEL engineer recruitment 2026 apply online", "IN"),
-    ("DRDO CEPTAM 2026 notification", "IN"),
-    ("ISRO recruitment 2026 scientist engineer notification", "IN"),
-    ("BARC OCES DGFS 2026 apply", "IN"),
-    ("IBPS SO IT officer 2026 notification", "IN"),
-    ("SBI OR RBI OR SEBI OR NABARD specialist IT officer recruitment 2026 apply", "IN"),
-    ("UPSC ESE OR \"CDAC\" OR NIELIT recruitment 2026 apply", "IN"),
-    ("Flipkart GRiD 2026 registration", "IN"),
-    ("Amazon ML Challenge 2026 registration", "IN"),
-    ("Google university graduate software engineer 2027 India", "IN"),
+# {y} = the recruitment year (both years in Nov-Dec, when next year's notifications start), {b} = the batch being hired,
+# {g} = the next GATE; filled in by news_queries() so the monitor never needs a yearly edit.
+_NEWS_TEMPLATES: list[tuple[str, str]] = [
+    ('"off campus drive" {b} batch freshers apply', "IN"),
+    ('"off campus" {y} batch freshers registration open', "IN"),
+    ("TCS NQT {b} registration", "IN"),
+    ("TCS CodeVita season {b}", "IN"),
+    ("Wipro Elite NTH {b}", "IN"),
+    ("Infosys HackWithInfy {b}", "IN"),
+    ("Infosys off campus {b} batch", "IN"),
+    ("Cognizant GenC {b}", "IN"),
+    ("Accenture off campus {b} freshers", "IN"),
+    ("Capgemini exceller {b} freshers", "IN"),
+    ("HCLTech OR LTIMindtree OR \"Tech Mahindra\" freshers {b} hiring drive apply", "IN"),
+    ("Zoho OR Deloitte OR IBM freshers {b} hiring apply", "IN"),
+    ("recruitment through GATE {g} PSU executive trainee", "IN"),
+    ("NTPC OR ONGC OR IOCL OR \"Power Grid\" OR BHEL engineer trainee recruitment {y} GATE", "IN"),
+    ("DRDO OR ISRO OR BARC OR HAL OR BEL engineer recruitment {y} apply online", "IN"),
+    ("DRDO CEPTAM {y} notification", "IN"),
+    ("ISRO recruitment {y} scientist engineer notification", "IN"),
+    ("BARC OCES DGFS {y} apply", "IN"),
+    ("IBPS SO IT officer {y} notification", "IN"),
+    ("SBI OR RBI OR SEBI OR NABARD specialist IT officer recruitment {y} apply", "IN"),
+    ("UPSC ESE OR \"CDAC\" OR NIELIT recruitment {y} apply", "IN"),
+    ("Flipkart GRiD {y} registration", "IN"),
+    ("Amazon ML Challenge {y} registration", "IN"),
+    ("Google university graduate software engineer {b} India", "IN"),
     ("Amazon ML Summer School registration", "IN"),
-    ("Microsoft Explore internship 2027 applications", "US"),
-    ("\"new grad\" OR \"university graduate\" hiring challenge 2027 registration open", "US"),
+    ("Microsoft Explore internship {b} applications", "US"),
+    ("\"new grad\" OR \"university graduate\" hiring challenge {b} registration open", "US"),
     ("campus hiring challenge registration open students", "IN"),
 ]
+
+
+def news_queries(now: datetime | None = None) -> list[tuple[str, str]]:
+    now = now or datetime.now(timezone.utc)
+    y = f"{now.year} OR {now.year + 1}" if now.month >= 11 else str(now.year)
+    b = now.year + (1 if now.month >= 7 else 0)  # campus season for next summer's graduates starts in July
+    g = now.year + (1 if now.month >= 9 else 0)  # GATE is held in February; its registration opens in August-September
+    return [(q.format(y=y, b=b, g=g), gl) for q, gl in _NEWS_TEMPLATES]
+
 
 # entity regex -> (organizer, organizer_type, region, priority, reason)
 _ENTITIES: list[tuple[re.Pattern, tuple[str, str, str, str, str]]] = [(re.compile(p, re.I), v) for p, v in [
@@ -107,8 +118,7 @@ _DROP_RX = re.compile(
 _NON_GRAD_RX = re.compile(r"\b(technician|constable|clerk|driver|iti|10th|12th|matric|class (?:10|12)|steno\w*|peon|havildar|tradesman|"
                           r"nurse|teacher|medical officer|pharmacist|agniveer|cds|nda|capf|civil services|sub[- ]inspector|loco|railway|rrb|mba|neet|clat|jee|wbjee|"
                           r"cutoff|admission|b-schools?|cat )\b", re.I)
-_OLD_YEAR_RX = re.compile(r"\b(?:20(?:1\d|2[0-5]))\b")
-_NEW_YEAR_RX = re.compile(r"\b20(?:2[6-9])\b|\b2026-27\b")
+_YEAR_RX = re.compile(r"\b(20\d\d)(?:-(\d\d))?\b")  # "2026" or "2026-27"
 _FRESHER_RX = re.compile(r"exam|posts|vacanc\w+|recruitment|hiring|internship|competition|challenge|fresher|graduate|trainee|entry[- ]level|batch|campus|intern|student|apprentice|engineer|scientist|officer|executive|"
                          r"developer|analyst|associate|NQT|GenC|CodeVita|HackWithInfy|GRiD|ML Challenge|Summer School|STEP|Explore|GATE|NTH|exceller", re.I)
 _MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
@@ -171,7 +181,13 @@ def _parse_last_date(text: str, pub: datetime | None) -> str | None:
     return iso(dt)
 
 
-def classify_headline(title: str, query: str = "") -> dict | None:
+def _outdated(title: str, now: datetime) -> bool:
+    """Every year named in the headline is past. Until March last year's recruitment cycle still counts as current."""
+    years = [max(int(m.group(1)), 2000 + int(m.group(2)) if m.group(2) else 0) for m in _YEAR_RX.finditer(title)]
+    return bool(years) and max(years) < now.year - (1 if now.month <= 3 else 0)
+
+
+def classify_headline(title: str, query: str = "", now: datetime | None = None) -> dict | None:
     """Return Event fields for a headline announcing an open/upcoming fresher exam, drive or programme; else None."""
     if not title or len(title) < 15:
         return None
@@ -183,7 +199,7 @@ def classify_headline(title: str, query: str = "") -> dict | None:
             return None
     if _NON_GRAD_RX.search(title) and not re.search(r"\bgraduates?\b", title, re.I):
         return None
-    if not _NEW_YEAR_RX.search(title) and _OLD_YEAR_RX.search(title):
+    if _outdated(title, now or datetime.now(timezone.utc)):
         return None  # old-year item
     if not _OPEN_RX.search(title):
         return None
@@ -192,7 +208,7 @@ def classify_headline(title: str, query: str = "") -> dict | None:
     if ent is None:
         # generic drive headlines ("XYZ off-campus drive 2027 for freshers") need an explicit fresher / drive signal
         if not (re.search(r"off[- ]campus|walk-?in|hiring drive|hiring challenge|campus hiring", title, re.I)
-                and re.search(r"fresher|graduate|batch|2026|2027|trainee|engineer", title, re.I)):
+                and re.search(r"fresher|graduate|batch|20\d\d|trainee|engineer", title, re.I)):
             return None
         generic = True
         m = re.match(r"^([A-Z][\w&.\-]+(?: [A-Z][\w&.\-]+){0,2}) (?:off[- ]campus|hiring|recruitment|campus|walk)", title)
@@ -228,7 +244,7 @@ def exam_news(http: Http, per_query: int = 25, return_dropped: bool = False):
     dropped: list[str] = []
     seen_links: set[str] = set()
     now = datetime.now(timezone.utc)
-    for query, gl in _NEWS_QUERIES:
+    for query, gl in news_queries(now):
         hl, lang = ("en-IN", "en") if gl == "IN" else ("en-US", "en")
         url = _GN.format(q=quote_plus(query + " when:60d"), hl=hl, gl=gl, lang=lang)
         try:
@@ -460,7 +476,7 @@ def _unstop_competitions(http: Http, pages: int = 6) -> list[Event]:
                 ev = Event(kind="contest", name=title, url=o.get("seo_url") or f"https://unstop.com/{o.get('public_url', '')}", source="unstop",
                            organizer=org, organizer_type="platform", mode="online" if o.get("region") == "online" else "offline", region="india",
                            start=rr.get("start_regn_dt"), end=o.get("end_date"), registration_close=rr.get("end_regn_dt"), status="open",
-                           participants=o.get("registerCount"), eligibility={"eligible": elig},
+                           participants=to_int(o.get("registerCount")), eligibility={"eligible": elig},
                            graduate_ok=("yes" if any((x or "").strip().lower() in _UNSTOP_GRAD_OK for x in elig)
                                         else "no" if any((x or "").strip() for x in elig) else "unknown"),
                            category="ai-ml" if re.search(r"\bAI\b|\bML\b|machine learning", blob) else "dev",
