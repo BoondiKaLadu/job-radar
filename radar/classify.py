@@ -399,13 +399,23 @@ _EXP_PATTERNS = [
                + r"(?:\s*(?:-|–|to)\s*(\d{1,2})(?:\.\d+)?)?\s*\+?\s*" + _Y, re.I),
 ]
 _EXP_MONTHS = re.compile(_N + r"(?:\s*(?:-|–|to)\s*(\d{1,2}))?\s*\+?\s*months?\b", re.I)
-_NOT_WORK_HISTORY = re.compile(r"degree|bachelor|b\.?tech|course|stud(y|ies)|program(me)?|duration|graduation|diploma|"
+_NOT_WORK_HISTORY = re.compile(r"degree|bachelor|b\.?tech|course|stud(y|ies)|program(me)?s?\b|duration|graduation|diploma|"
+                               r"education|college|\bschool|university|"
                                r"fixed[- ]term|contract|rotation|bond|service agreement", re.I)
 _MONTHS_NOT_EXP = re.compile(r"intern|duration|probation|training|stipend|bond|contract|notice|period|program|project|tenure", re.I)
 _WORDNUM = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
             "eight": "8", "nine": "9", "ten": "10"}
 _WORDNUM_RX = re.compile(r"\b(zero|one|two|three|four|five|six|seven|eight|nine|ten)\b(\s*\(\d{1,2}\))?"
                          r"(?=\s*\+?\s*(?:(?:-|–|to|or)\s*\w+\s*\+?\s*)?(?:years?|yrs?)\b)", re.I)
+
+
+# "2+ years of analyzing data with Redshift, Oracle, NoSQL etc. experience", "3+ years of programming in Java": years spent
+# doing something are work experience even when the word comes late or never. Not: age, company history, money, perks.
+_DOING_RX = re.compile(r"\s*(?:of|in|as|working|writing|building|developing|programming|coding|designing)\s+(?!(?:the\s+)?(?:age|old|innovation|"
+                       r"excellence|histor\w+|runway|funding|revenue|profit\w*|growth|operations?\b(?! (?:support|engineer|experience))|existence|success|"
+                       r"trust|heritage|tradition|combined|commitment|warranty|service\b|serving|business\b|a row|maternity|paternity|vesting|"
+                       r"partnership|collaboration|leadership\b|experience in delivering)\b)", re.I)
+_BOAST_RX = re.compile(r"(?:\b(?:we|our|company|firm|group|over|nearly|celebrat\w+|past|last|next|spanning|backed by|combined|within)\b[^.\n]{0,18})$", re.I)
 
 
 def experience_years(text: str, title: bool = False) -> list[int] | None:
@@ -419,9 +429,12 @@ def experience_years(text: str, title: bool = False) -> list[int] | None:
         for m in rx.finditer(text):
             window = text[max(0, m.start() - 50): m.end() + 70].lower()
             if not title and "experience" not in window and "exp" not in window:
-                continue
+                if not (_DOING_RX.match(text, m.end()) and int(m.group(1)) <= 12
+                        and not _BOAST_RX.search(text[max(0, m.start() - 40): m.start()])):
+                    continue
             # "4 year degree", "3 years of study": the number describes the course, not the work history
-            if _NOT_WORK_HISTORY.search(text[m.end(): m.end() + 28]):
+            # (looked for only up to the word "experience": "5+ years experience, Bachelor's degree" is work history)
+            if _NOT_WORK_HISTORY.search(re.split(r"\bexp", text[m.end(): m.end() + 28], maxsplit=1, flags=re.I)[0]):
                 continue
             nums = [int(g) for g in m.groups() if g is not None]
             if not nums or nums[0] > 25:
@@ -530,26 +543,57 @@ def seniority(title: str, description: str = "", employment_type: str = "", leve
 
 _AI_RX = re.compile(
     r"\b(machine learning|ml|mlops|ml ops|deep learning|ai|a\.i\.|artificial intelligence|gen ?ai|generative|llms?|"
-    r"nlp|natural language|computer vision|cv|vision|data scien(ce|tist)|applied scien(ce|tist)|research (engineer|scientist)|"
-    r"research scientist|perception|reinforcement learning|recommend(ation|er)s?|ranking|search relevance|speech|"
+    r"nlp|natural language|(computer|machine) vision|cv|vision (engineer|scientist|model|language|ai|ml)\w*|data scien(ce|tist)|applied scien(ce|tist)|research (engineer|scientist)|"
+    r"research scientist|perception|reinforcement learning|recommend(ation|er)s? (system|engine|engineer|scientist|ml)\w*|ranking|search relevance|"
+    r"speech (recognition|processing|synthesis|technolog\w+|scientist|engineer|ai|ml|research\w*)|"
     r"robotics|autonomy|inference|model(s|ing)? (training|serving)|foundation model|ai agents?|agentic|agent (engineer|developer|systems?)|"
-    r"prompt engineer|(?<!security )research (intern|internship|co-?op)|student researcher|mle|r&d)\b",
+    r"prompt engineer(ing)?|promt engineer|genai|aiml|student researcher|mle)\b",
     re.I,
 )
 _QUANT_RX = re.compile(r"\b(quant(itative)?|algo(rithmic)? trad(ing|er)|trader|trading|hft|market making)\b", re.I)
-_DATA_RX = re.compile(r"\b(data (engineer|analyst|analytics|platform|infrastructure)|analytics engineer|business intelligence|bi (developer|analyst|engineer)|etl|"
-                      r"(data|analytics) (intern|internship|trainee|co-?op))\b", re.I)
-_SEC_RX = re.compile(r"\b(security|appsec|infosec|cyber|penetration|pentest|soc analyst|threat|detection engineer)\b", re.I)
-_DEVOPS_RX = re.compile(r"\b(devops|dev ops|site reliability|sre|platform engineer|infrastructure|infra|cloud engineer|kubernetes|systems engineer)\b", re.I)
-_QA_RX = re.compile(r"\b(qa|quality assurance|sdet|test(ing)? (engineer|automation)|automation test)\b", re.I)
+_DATA_RX = re.compile(r"\b(data (engineer(ing)?|analysts?|analysis|analytics|platform|infrastructure|products?|management|operations|quality|warehous\w+|"
+                      r"model(l)?ing|moderni[sz]ation|migration|extraction|scraping|mining|visuali[sz]ation)|analytics engineer(ing)?|"
+                      r"business intel(ligence)?|(power )?bi (developer|analyst|engineer|intern)|power bi|etl|(data|digital|product|web|marketing|people|business) (and|&) analytics|"
+                      r"(product|web|digital|customer|advanced|marketing) analytics|(data|analytics) (summer )?(intern|internship|trainee|co-?op))\b", re.I)
+_SEC_RX = re.compile(r"\b(security|cyber\w*|appsec|infosec|penetration|pentest\w*|soc analyst|siem|devsecops|secops|threat|vulnerabilit\w+|"
+                     r"detection engineer|firewall|iam)\b", re.I)
+_DEVOPS_RX = re.compile(r"\b(devops|dev ops|dataops|platform ?ops|site reliability|sre|platform engineer|infrastructure|infra|cloud engineer|kubernetes|systems engineer)\b", re.I)
+_QA_RX = re.compile(r"\b(qa|quality assurance|sdet|test(ing)? (engineer|automation)|(software|manual|automation|functional|performance) test(er|ing)?)\b", re.I)
+# words that make a title software work by themselves. Plain "engineer" / "engineering" does not: civil, site, drainage and
+# production engineers carry it too, so those titles are decided by the description (role_family).
 _SWE_RX = re.compile(
-    r"\b(software|developer|engineer|engineering|sde|swe|backend|back-end|frontend|front-end|full[- ]?stack|"
-    r"mobile|android|ios|web|platform|embedded|firmware|programmer|coder|technical staff|mts|compiler|kernel|"
-    r"distributed systems|blockchain|smart contracts?|solidity|rust|golang|java|python|react|node|game (developer|engineer)|"
-    r"graduate engineer trainee|systems engineer|technology analyst|programmer analyst|engr|application development|"
-    r"technology (intern|analyst|trainee)|(technical|it|sap|abap|mainframe) trainee|abap)\b",
+    r"\b(software|sw|developer|development engineer|dev engineer|sde|swe|backend|back-end|frontend|front-end|full[- ]?stack|"
+    r"mobile|android|ios|web|platform|embedded|firmware|programmer|coder|technical staff|mts|compiler|kernel|device drivers?|linux|windows|"
+    r"distributed systems|blockchain|web3|smart contracts?|solidity|rust|golang|java|javascript|python|react|node|php|sql|database|dba|"
+    r"game (developer|engineer|programmer)|graphics|graduate engineer trainee|systems? (development )?(engineer|engr)|technology analyst|programmer analyst|"
+    r"application (development|support)|api|cloud|iot|ui|ui/ux|shopify|salesforce|servicenow|dialogflow|mainframe|"
+    r"solutions? engineer(ing)?|forward[- ]deploy(ed|ment)?|(implementation|integrations?) engineer(ing)?|network(ing)? (\w+ )?engineer(ing)?|ux engineer|(it|desktop|technical|product|application) support( engineer)?|"
+    r"support engineer|service desk|algorithm(s|ic)?|simulator|computer|information technology|"
+    r"technology (intern|analyst|trainee)|(technical|it|sap|abap|mainframe) trainee|sap|abap|it (intern|engineer|analyst))\b|\.net\b|c\+\+",
     re.I,
 )
+# engineers of an unstated kind: the description has to show it is software
+_ENGINEER_RX = re.compile(r"\b(engineer|engineers|engineering|engr|eng|r&d|research (intern|internship|co-?op|analyst|associate|fellow))\b|r&d", re.I)
+# other engineering branches, trades and offices, whatever category a list files them under
+_BRANCH_RX = re.compile(
+    r"\b(maintenance|calibration|\w*metrology|lithograph\w*|fab|fabrication|wafers?|thin films?|coatings?|optical|optics|photonics?|"
+    r"thermal|cooling|hvac|piping|welding|tooling|mou?lding|casting|machining|assembly|equipment|packaging|"
+    r"civil|site (engineer\w*|supervisor)|structur(al|es?)|geotechnical|transportation|transit|rail|railway|road|roadway|roads|bridge|bridges|highways?|"
+    r"drainage|sanitation|water|wastewater|environmental|ehs|sustainability|energy|renewable|solar|wind|power (electronics|systems?|plant|integrity)|"
+    r"substation|petroleum|reservoir|drilling|mining|oil|gas|refinery|chemical|chemistry|biolog\w*|biotech\w*|bioprocess|biochem\w*|biomed\w*|pharma\w*|clinical|"
+    r"medical|oncology|patholog\w*|aero\w*|propulsion|flight|avionics|homologation|body engineering|chassis|automotive|marine|naval|"
+    r"electronics?|electromechanical|mechnical|mechancial|instrumentation|industrial|industrialization|"
+    r"(design|chip|ip|full-chip|asic|soc|unit level|core) (validation|verification)|verification engineer|characterization|validation/\w+|design evaluation|"
+    r"rtl|ic design|pcie|signal integrity|dft|cell (test|engineering)|cad|bim|draftsman|drafting|3d modell?ing|interior|"
+    r"supply chain|logistics|procurement|sourcing|claims|regulatory|journalis\w*|composer|sound engineer|box office|retail|"
+    r"quality (control|inspector|engineering)|qc|qaqc|qlty|inspection|inspector|planning engineer|project(s)? (site |associate )?engineer\w*|proposals? engineer\w*|"
+    r"estimat(or|ion)|commissioning|surveyor|asset engineer|product certification|homologation|body design|technologist trainee|compliance engineer\w*|"
+    r"navigation data|aeronautical|production artist|3d artist|speakers? needed|freelancers?|linguist|translator)\b",
+    re.I,
+)
+_BRANCH_SOFT_RX = re.compile(r"software|\bsw\b|firmware|\bswe\b|\bsde\b|machine learning|\bml\b|\bai\b|artificial intelligence|gen ?ai|developer|development engineer|"
+                             r"applied scien|trading|security|data (scien|engineer|analy)|analytics|business intel|full[- ]?stack|backend|frontend|\bcloud\b|devops|\bweb\b|algorithm|computer vision|"
+                             r"test automation|automation test|\bsdet\b|programm|\bapi\b|embedded", re.I)
 _NONTECH_RX = re.compile(
     r"\b(sales|account (executive|manager)|business development|bdr|sdr|marketing|growth marketer|recruit(er|ing)|talent|"
     r"hr|human resources|people (partner|ops)|finance|accountant|legal|counsel|paralegal|customer (success|support|service)|"
@@ -600,10 +644,16 @@ _GENERIC_CORE_RX = re.compile(r"\b(intern|internship|trainee|apprentice|apprenti
 _DESC_AI_RX = re.compile(r"machine learning|deep learning|artificial intelligence|\bnlp\b|computer vision|\bllms?\b|"
                          r"generative ai|neural network", re.I)
 _DESC_DATA_RX = re.compile(r"data scien|data analy|analytics|\bsql\b|data engineer", re.I)
-_DESC_SWE_RX = re.compile(r"software|programming|\bcoding\b|computer science|\bdeveloper|\bpython\b|\bjava\b|"
-                          r"c\+\+|full[- ]stack|back[- ]end|front[- ]end|web development|algorithms", re.I)
-_DESC_HW_RX = re.compile(r"\bvlsi\b|\brtl\b|circuit|analog|mechanical|electrical engineering|semiconductor|"
-                         r"\bpcb\b|manufacturing|chemical", re.I)
+_DESC_SWE = [re.compile(x, re.I) for x in (
+    r"software (engineer|develop|design|product|system|application|solution|team|platform)|\bin software\b|software in\b", r"programming|\bcoding\b|write code|codebase|clean code|code review",
+    r"computer science", r"\bdevelopers?\b", r"\bpython\b", r"\bjava\b|\bkotlin\b", r"javascript|typescript|\breact\b|angular|node\.?js|\bvue\b", r"\bc\+\+|\bc#|\.net\b|\bgolang\b|\brust\b",
+    r"full[- ]?stack|back[- ]?end|front[- ]?end", r"web (app|develop|service)|mobile app|\bandroid\b|\bios\b", r"algorithms?|data structures", r"\bsql\b|postgres|mysql|mongodb|database",
+    r"\baws\b|azure|\bgcp\b|google cloud|cloud (native|infra|platform)", r"docker|kubernetes|\bci/cd\b|devops|terraform", r"\bgit\b|github|gitlab", r"\bapis?\b|microservices?|rest(ful)? ", r"\blinux\b|\bunix\b",
+    r"distributed systems?|scalable systems?")]
+_DESC_OTHER = [re.compile(x, re.I) for x in (
+    r"autocad|solidworks|\brevit\b|\bcatia\b|\bansys\b|\bcad\b|staad", r"mechanical|thermodynam|\bhvac\b|piping", r"\bcivil\b|construction|structural|site (visit|work|supervis)",
+    r"electrical engineering|circuit|\bpcb\b|analog|power electronics", r"\bvlsi\b|\brtl\b|verilog|semiconductor|wafer|\basic\b", r"manufactur|assembly line|production line|shop floor|\bplant\b",
+    r"chemical|chemistry|laborator|biolog|clinical|pharma", r"supply chain|procurement|vendor development|logistics", r"\bgd&t\b|tolerance|drawings?\b|prototyp(e|ing) parts|\bplc\b|scada", r"aerospace|aircraft|automotive|vehicle")]
 
 
 def is_generic_title(title: str) -> bool:
@@ -617,24 +667,38 @@ def is_generic_title(title: str) -> bool:
 
 
 def _family_from_description(desc: str) -> str:
-    d = (desc or "")[:4000]
-    sw, ai, data, hw = (len(rx.findall(d)) for rx in (_DESC_SWE_RX, _DESC_AI_RX, _DESC_DATA_RX, _DESC_HW_RX))
-    if hw > sw + ai + data:
+    """The kind of work a description is about, for titles that do not say. Counts different signals, not repeats: one
+    mention of "software such as AutoCAD" is no evidence, Python + Git + backend is."""
+    d = (desc or "")[:5000]
+    sw, other = sum(1 for rx in _DESC_SWE if rx.search(d)), sum(1 for rx in _DESC_OTHER if rx.search(d))
+    ai, data = len(_DESC_AI_RX.findall(d)), len(_DESC_DATA_RX.findall(d))
+    if sw + min(ai, 3) + min(data, 2) < 2 or other > sw + min(ai, 2):
         return "other"
-    if ai >= 2 or (ai and ai >= sw):
+    if ai >= 2 and ai >= sw - 2:
         return "ai-ml"
-    if data >= 2 and data > sw:
+    if data >= 3 and sw <= 3:
         return "data"
-    if sw >= 2 or (sw and (ai or data)):
-        return "swe"
-    return "other"
+    return "swe" if sw >= 2 else "ai-ml" if ai else "data"
+
+
+def may_be_tech(title: str, department: str = "") -> bool:
+    """Worth reading the description: a tech title, or one that does not say what kind of work it is."""
+    if role_family(title, department, "") in TECH_FAMILIES:
+        return True
+    return role_family(title, department, _ANY_SOFTWARE_TEXT) in TECH_FAMILIES
+
+
+_ANY_SOFTWARE_TEXT = "Software engineering in Python and Java: backend APIs, databases, Git, Docker, algorithms."
 
 
 def role_family(title: str, department: str = "", description: str = "") -> str:
-    t, dept = title or "", department or ""
+    t, dept = (title or "").replace("_", " "), department or ""  # "2027 Campus Hire_Engineer_SW"
+    t = re.sub(r"\b(agentic|gen|applied)ai\b", r"\1 ai", t, flags=re.I)  # "AgenticAI RnD Engineer"
     if _GIG_RX.search(t) and not _SOFT_RX.search(t):
         return "other"
     if _HW_RX.search(t) and not _SOFT_HW_RX.search(t) and not re.search(r"\bsoftware\b", dept, re.I):
+        return "other"
+    if _BRANCH_RX.search(t) and not _BRANCH_SOFT_RX.search(t):
         return "other"
     if _HW_DEPT_RX.search(dept) and not _SOFT_HW_RX.search(t):
         return "other"  # e.g. Simplify category "Hardware", a "US Business Development" team's "Internship (Engineering)"
@@ -652,7 +716,8 @@ def role_family(title: str, department: str = "", description: str = "") -> str:
         return "ai-ml"
     if _DATA_RX.search(t):
         return "data"
-    if _SEC_RX.search(t) and re.search(r"engineer|analyst|developer|research", t, re.I):
+    if _SEC_RX.search(t) and re.search(r"engineer|analyst|developer|research|intern|trainee|co-?op|associate|specialist|fellow", t, re.I) \
+            and not re.search(r"security (guard|officer|supervisor|patrol)|physical security|industrial security", t, re.I):
         return "security"
     if _DEVOPS_RX.search(t):
         return "devops"
@@ -667,14 +732,18 @@ def role_family(title: str, department: str = "", description: str = "") -> str:
         return "product"
     if re.search(r"designer|ux|ui\b", t, re.I):
         return "design"
-    # the source's own category when the title alone says nothing ("Research Intern" filed under "AI/ML/Data")
-    if re.search(r"\bsoftware\b", dept, re.I):
-        return "swe"
-    if re.search(r"\bai\b|\bml\b|machine learning|data scien", dept, re.I):
-        return "ai-ml"
-    if re.search(r"\bquant", dept, re.I):
-        return "quant"
-    if is_generic_title(t):  # "Grad Intern - No Work Experience": a programme name, so read the description
+    # the source's own category counts only when the title does not say what the work is ("Intern", "Research Intern",
+    # "Junior Engineer"): lists file supply-chain and drainage interns under "AI/ML/Data" too
+    vague = is_generic_title(t) or bool(_ENGINEER_RX.search(t))
+    if vague or re.search(r"analyst|associate|fellow|scholar|resident", t, re.I):
+        if re.search(r"\bsoftware\b", dept, re.I):
+            return "swe"
+        if is_generic_title(t) or re.search(r"research|scien|fellow|scholar|resident", t, re.I):
+            if re.search(r"\bai\b|\bml\b|machine learning|data scien", dept, re.I):
+                return "ai-ml"
+        if re.search(r"\bquant", dept, re.I):
+            return "quant"
+    if vague:
         return _family_from_description(description)
     return "other"
 

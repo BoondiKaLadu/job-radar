@@ -7,7 +7,8 @@ role long after the company closed it. check_jobs() asks the source of truth, ch
   2. the ATS's own public API for that one posting                         -> open | closed
        Greenhouse boards-api, Lever postings API, Ashby posting GraphQL, Workday cxs, SmartRecruiters, Workable,
        Dover, Eightfold (Microsoft, Qualcomm, NVIDIA, ...), Oracle HCM (Oracle, JPMorgan, Honeywell, ...), Unstop
-     A 404 counts as closed only once the board itself is shown to exist (a wrong slug must not kill a live job).
+       Dover, Amazon job search too. A 404 counts as closed only once the board itself is shown to exist (a wrong slug
+       must not kill a live job).
   3. the posting page itself (first READ_LIMIT bytes only): 404/410, a redirect to a generic careers/listing page,
      or a closed-text marker ("no longer accepting applications", "this job has expired", ...)
 
@@ -28,6 +29,7 @@ from datetime import datetime, timedelta
 from html import unescape
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from . import evidence
 from .util import iso, now_utc, parse_time
 
 log = logging.getLogger("radar.liveness")
@@ -35,6 +37,7 @@ log = logging.getLogger("radar.liveness")
 READ_LIMIT = 400_000            # bytes of a posting page we read at most
 API_TIMEOUT = (6, 15)
 PAGE_TIMEOUT = (6, 15)
+READ_LIMITS = {"www.google.com": 1_400_000}  # Google puts a megabyte of styles before the posting
 RECHECK_AFTER = timedelta(days=3)       # an open verdict is trusted this long
 RECHECK_UNKNOWN = timedelta(days=1)     # an unknown verdict is retried sooner
 CONFIRM_GAP = timedelta(hours=6)        # two closed verdicts this far apart drop the job
@@ -82,7 +85,7 @@ ORACLE_ALIAS = {"careers.oracle.com": "eeho.fa.us2.oraclecloud.com"}  # Oracle's
 
 _ASHBY_JOB_Q = ("query ApiJobPosting($organizationHostedJobsPageName: String!, $jobPostingId: String!) { "
                 "jobPosting(organizationHostedJobsPageName: $organizationHostedJobsPageName, jobPostingId: $jobPostingId) "
-                "{ id title isListed } }")
+                "{ id title isListed descriptionHtml } }")
 _ASHBY_ORG_Q = ("query ApiOrganizationFromHostedJobsPageName($organizationHostedJobsPageName: String!) { organization: "
                 "organizationFromHostedJobsPageName(organizationHostedJobsPageName: $organizationHostedJobsPageName) { name } }")
 
@@ -135,6 +138,13 @@ class _Ctx:
         self._lock = threading.Lock()
         self._gates: dict[str, threading.Semaphore] = {}
         self._blocked: set[str] = set()
+        self._seen = threading.local()  # what this thread last read: the posting's API answer or page
+
+    def remember(self, kind: str, url: str, content) -> None:
+        self._seen.last = (kind, url, content)
+
+    def recall(self) -> tuple[str, str, object]:
+        return getattr(self._seen, "last", None) or ("", "", None)
 
     def gate(self, host: str) -> threading.Semaphore:
         fam = family(host)
@@ -188,6 +198,8 @@ class _Ctx:
             data = resp.json()
         except Exception:  # noqa: BLE001
             data = None
+        if resp.status_code == 200 and data is not None:
+            self.remember("api", url, data)
         return resp.status_code, (resp.text or "")[:400], data
 
 
@@ -422,8 +434,38 @@ def check_unstop(ctx: _Ctx, url: str, job: dict) -> Verdict | None:
     return _v("unknown", f"Unstop API HTTP {code}" if code > 0 else f"Unstop API {body}", "api", api, ctx.now)
 
 
+def check_amazon(ctx: _Ctx, url: str, job: dict) -> Verdict | None:
+    """Amazon's posting pages answer 200 for any number, even one that never existed: only its job search tells."""
+    if _host(url) not in ("www.amazon.jobs", "amazon.jobs", "atoz.amazon"):
+        return None
+    m = re.search(r"/jobs?/(\d{6,})", urlsplit(url).path)
+    if not m:
+        return None
+    api = "https://www.amazon.jobs/en/search.json"
+    code, body, data = ctx.get(api, params={"base_query": m.group(1), "result_limit": 5})
+    if code == 200 and isinstance(data, dict) and isinstance(data.get("jobs"), list):
+        hit = next((x for x in data["jobs"] if str(x.get("id_icims")) == m.group(1)), None)
+        if hit:
+            ctx.remember("api", api, hit)
+            return _v("open", "Amazon's job search lists it", "api", url, ctx.now)
+        return _v("closed", "Amazon's job search no longer lists it", "api", url, ctx.now)
+    return _v("unknown", f"Amazon job search HTTP {code}" if code > 0 else f"Amazon job search {body}", "api", url, ctx.now)
+
+
 CHECKERS = (check_greenhouse, check_lever, check_ashby, check_workday, check_smartrecruiters, check_workable,
-            check_dover, check_eightfold, check_oracle, check_unstop)
+            check_dover, check_eightfold, check_oracle, check_unstop, check_amazon)
+
+
+def _by_api(ctx: _Ctx, url: str, job: dict) -> Verdict | None:
+    """The first checker that knows this URL, or None."""
+    for fn in CHECKERS:
+        try:
+            v = fn(ctx, url, job)
+        except Exception as exc:  # noqa: BLE001
+            v = _v("unknown", f"{fn.__name__} failed: {type(exc).__name__}", "api", url, ctx.now)
+        if v is not None:
+            return v
+    return None
 
 
 # ------------------------------------------------------------ page fallback
@@ -442,9 +484,10 @@ def _fetch_page(http, url: str):
                        headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
     try:
         buf = bytearray()
+        limit = READ_LIMITS.get(host, READ_LIMIT)
         for chunk in resp.iter_content(32768):
             buf.extend(chunk)
-            if len(buf) >= READ_LIMIT:
+            if len(buf) >= limit:
                 break
         enc = resp.encoding or "utf-8"
         try:
@@ -495,7 +538,7 @@ def closed_marker(html_text: str) -> str:
     return m.group(0) if m else ""
 
 
-def check_page(ctx: _Ctx, url: str, job: dict) -> Verdict:
+def check_page(ctx: _Ctx, url: str, job: dict, follow: bool = True) -> Verdict:
     host = _host(url)
     if not host:
         return _v("unknown", "no usable link", "page", url, ctx.now)
@@ -515,13 +558,27 @@ def check_page(ctx: _Ctx, url: str, job: dict) -> Verdict:
         return _v("unknown", f"posting page HTTP {code}", "page", url, ctx.now)
     if hops and generic_redirect(url, final):
         return _v("closed", f"redirected to a generic page ({_safe(final)[:80]})", "page", url, ctx.now)
+    if hops and code == 200 and _host(final) != host:  # a short link (zapply, vansh): ask the system it leads to
+        v = _by_api(ctx, final, job)
+        if v is not None and v["status"] != "unknown":
+            return v
     if code == 200:
         if "just a moment" in text[:3000].lower() and "challenge" in text.lower():
             return _v("unknown", "bot wall", "page", url, ctx.now)
+        official = evidence.official_link(_host(final), text) if follow else ""
+        if official and not _no_fetch(_host(official)):  # a relay page: the company's own posting decides
+            v = _by_api(ctx, official, job) or check_page(ctx, official, job, follow=False)
+            v["official"] = official
+            if v["status"] != "unknown":
+                return v
+        ctx.remember("page", final, text)
         mk = closed_marker(text)
         if mk:
             return _v("closed", f'page says "{mk}"', "page", url, ctx.now)
-        return _v("open", "page loads, no closed notice", "page", url, ctx.now)
+        v = _v("open", "page loads, no closed notice", "page", url, ctx.now)
+        if official:
+            v["official"] = official
+        return v
     return _v("unknown", f"posting page HTTP {code}", "page", url, ctx.now)
 
 
@@ -546,7 +603,24 @@ def links_of(job: dict) -> list[str]:
 
 
 def check_one(ctx: _Ctx, job: dict) -> Verdict:
-    """Verdict for one job. An API answer on any of its links wins; otherwise the first fetchable page decides."""
+    """Verdict for one job, with what its posting asks for (v["req"], see evidence.py) when it is open."""
+    ctx.remember("", "", None)
+    v = _status(ctx, job)
+    if v["status"] == "open":
+        kind, url, content = ctx.recall()
+        try:
+            if kind == "api":
+                v["req"] = evidence.judge(job, evidence.api_text(url, content))
+            elif kind == "page":
+                v["req"] = evidence.judge(job, *evidence.page_text(_host(url), content))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("requirements of %s unreadable: %s", job.get("url"), exc)
+        v.setdefault("req", {"status": "unread", "why": ""})
+    return v
+
+
+def _status(ctx: _Ctx, job: dict) -> Verdict:
+    """Open, closed or unknown. An API answer on any of its links wins; otherwise the first fetchable page decides."""
     dl = _deadline_passed(job, ctx.now)
     if dl:
         v = _v("closed", f"deadline {dl} has passed", "record", job.get("url", ""), ctx.now)
@@ -556,18 +630,13 @@ def check_one(ctx: _Ctx, job: dict) -> Verdict:
     fallback: Verdict | None = None
     api_handled = set()
     for u in links:
-        for fn in CHECKERS:
-            try:
-                v = fn(ctx, u, job)
-            except Exception as exc:  # noqa: BLE001
-                v = _v("unknown", f"{fn.__name__} failed: {type(exc).__name__}", "api", u, ctx.now)
-            if v is None:
-                continue
-            if v["status"] != "unknown":
-                return v
-            api_handled.add(u)  # its page is a JS shell / the same backend: a page fetch would prove nothing
-            fallback = fallback or v
-            break
+        v = _by_api(ctx, u, job)
+        if v is None:
+            continue
+        if v["status"] != "unknown":
+            return v
+        api_handled.add(u)  # its page is a JS shell / the same backend: a page fetch would prove nothing
+        fallback = fallback or v
     for u in links:
         if u in api_handled or _no_fetch(_host(u)):
             continue
