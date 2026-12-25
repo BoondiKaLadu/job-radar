@@ -21,7 +21,7 @@ import re
 from html import unescape
 from urllib.parse import urlsplit
 
-from .classify import _BACHELOR_RX, salary_from_text, seniority_detail, visa_stance, work_auth_blocked
+from .classify import _BACHELOR_RX, salary_from_text, seniority_detail, title_geo, visa_stance, work_auth_blocked
 from .util import age_days, code_version, html_to_text
 
 # sources that relay other companies' postings: their "entry level" is an opinion, not a fact
@@ -57,6 +57,7 @@ _EXPERIENCED_RX = re.compile(
     r"(?:experienced|seasoned|senior|veteran)\b", re.I)
 # "Experience in ... consulting, or technical pre-sales solution-selling roles": experience, only without a number
 _SOME_EXPERIENCE_RX = re.compile(
+    r"\bexperience in patents\b|\bhands[- ]?on experience (?:in|with|using)\b[^.\n]{0,40}\b(?:operations|compliance)\b|"
     r"\b(?:prior|previous|proven|professional|industry|demonstrated|substantial|significant|extensive) (?:[\w/-]+ ){0,3}experience\b|\btrack record\b|"
     r"\bexperience (?:in|as|with|working)\b[^.\n]{0,200}\b(?:roles?|consulting|clients?|stakeholders|lifecycles?|leading|managing|mentoring)\b", re.I)
 _LEARNER_RX = re.compile(r"\b(freshers?|new grads?|recent graduates?|entry[- ]level|early[- ]career|0\s*(?:-|–|to)\s*\d+ years?|no (prior )?experience)\b", re.I)
@@ -77,10 +78,15 @@ _BANKS = re.compile(r"goldman|jp ?morgan|morgan stanley|citi\b|citigroup|barclay
 _ASSOCIATE_LEVEL_RX = re.compile(r"(^|[-–|,/(])\s*associate\s*($|[-–|,/)])", re.I)
 
 
+# the same as a plain requirement: "Master's or PhD in Operations Research", "graduated with a Master's degree", "(Masters) Full-Time position"
+_MASTERS_LINE_RX = re.compile(r"(?:^|\n)\W*(?:an? )?(?:mba\b[^.\n]{0,12}|master['’]?s?\b|ms\b|m\.?tech\b)(?: ?(?:degree|or|/|,)? ?(?:ph\.?\s?d\.?|doctorate|degree)?)*,? (?:in|from|degree in)\b[^\n]*|"
+                              r"\bwith an? master['’]?s degree\b[^.\n]*|\(master['’]?s\)[^.\n]{0,20}\bposition", re.I)
+
+
 def _advanced_degree_only(text: str) -> bool:
     if _BACHELOR_RX.search(text) or _DEGREE_RX.search(_ADVANCED_RX.sub(" ", text)):
         return False
-    if _MASTERS_ONLY_RX.search(text):
+    if _MASTERS_ONLY_RX.search(text) or any(not _SOFT_ASK_RX.search(m.group(0)) for m in _MASTERS_LINE_RX.finditer(text)):
         return True
     return any(not _SOFT_ASK_RX.search(text[max(0, m.start() - 60): m.end() + 40]) for m in _PHD_ASK_RX.finditer(text))
 
@@ -102,6 +108,7 @@ _GRADUATE_OK_RX = re.compile(
     r"\b(?:b\.?\s?tech|b\.?\s?e\.?|engineering|bca|mca|b\.?\s?sc) graduates\b|\bfreshers?\b|new grads?\b|new graduates?\b|recently (?:completed|finished|earned|obtained)|"
     r"(?:pursuing|enrolled)[^.\n;]{0,40}\bor (?:have |has |having |be |are |is |already |recently |just )*(?:complet\w+|graduated|hold\w*|earned|obtained)\b|"
     r"(?:pursuing|enrolled)[^.\n;]{0,40}\bor (?:already )?(?:have|has|having|possess\w*) (?:a|an|your|the)\b|"
+    r"\bpursuing or (?:currently )?in possession of\b|\b(?:possess(?:ing)?|hold(?:ing)?|have|having) or +(?:are |is |currently )*(?:pursuing|working toward\w*|enrolled)\b|"
     r"(?<!enrolled )(?<!enrolled in )\bor (?:are |is |be |currently |actively )+(?:pursuing|working toward\w*|enrolled)\b|"
     r"\bcomplet(?:ed|ing) or (?:are |is |currently |actively )*pursuing|\bdegree\b[^.\n;]{0,60}\bor (?:are |is |be |currently |actively )*(?:pursuing|working toward\w*|enrolled)|"
     r"\b(?:have|has|having) (?:recently |already |just )?(?:graduated|(?:completed|obtained|earned|finished) (?:a |an |your |their |the )?(?:[\w.'’/-]+ ){0,3}?"
@@ -115,7 +122,7 @@ _GRADUATE_OK_RX = re.compile(
 _YEARS = r"(20\d\d)(?:\s*(?:/|-|–|,|or|and|&)\s*(20\d\d|\d\d\b))?"
 _BATCH_RX = re.compile(rf"\b{_YEARS}\s*(?:batch|pass[- ]?outs?|passing out|graduates\b|grads\b|graduating)|\b(?:batch|class)(?:es)?(?: of)?[ :(-]{{0,3}}{_YEARS}|"
                        rf"\b(?:graduation|graduating|(?:must|will|to) graduate)\b[^.\n;]{{0,40}}?\b{_YEARS}", re.I)
-_TITLE_BATCH_RX = re.compile(r"\b(20\d\d)[ -]+(?:(?:start|global|university|campus|college|new|early) )*(?:grad(?:uate)?s?|batch|campus|hires?)\b|"
+_TITLE_BATCH_RX = re.compile(r"^\[(20\d\d)\]|\b(20\d\d)[ -]+(?:(?:start|global|university|campus|college|new|early) )*(?:grad(?:uate)?s?|batch|campus|hires?)\b|"
                              r"\b(?:grad(?:uate)?s?|batch|campus|class|hires?)\b(?: of)?[^\w]{1,4}(20\d\d)\b", re.I)
 # "Summer 2027 Intern", "2027 Internship": a term of a student programme
 _TERM_RX = re.compile(r"\b(?:summer|spring|fall|autumn|winter)\b|\b20(?:2[7-9]|[3-9]\d)\b", re.I)
@@ -127,14 +134,37 @@ _ONLY_THERE_RX = re.compile(
     rf"\b(?:anywhere|remote(?:ly)?|remote work) (?:in|within|across|from|from within|from anywhere (?:in|within)) {_THERE}|"
     rf"\bcandidates? (?:who (?:are|is) |that are |currently )*(?:based|located|residing|living) (?:in|within) {_THERE}|"
     rf"\b(?:must|should|need to|needs to|required to) (?:be |currently |already |physically |permanently )*(?:based|located|reside|live|residing|living)\b[^.\n]{{0,25}}\b(?:in|within) {_THERE}|"
-    r"\b(?:u\.?s\.?|united states|canada|uk|europe)[- ](?:based )?(?:candidates|applicants|residents|only)\b", re.I)
+    r"\b(?:u\.?s\.?|united states|canada|uk|europe)[- ](?:based )?(?:(?:candidates|applicants|residents|citizens) )?only\b", re.I)
+# sentences about pay or legal notices name a country without limiting the job to it: "our compensation for US based candidates"
+_NOTICE_RX = re.compile(r"compensation|salar|pay (?:range|transparency)|base pay|lies between|employee rights|privacy|e-?verify|benefits|\$\s?\d", re.I)
+_GLOBAL_RX = re.compile(r"\bglobally remote\b|\bremote (?:globally|worldwide)\b|\banywhere in the world\b", re.I)
 _ANYWHERE_RX = re.compile(
+    r"\bglobally remote\b|"
     rf"\b(?:work|working|hire|hiring|remote|remotely|live|located|based|join us|candidates|talent|team members)\b[^.\n]{{0,40}}\b(?:worldwide|any country|around the world|across the (?:world|globe)|all over the world|"
     rf"anywhere(?! else| (?:in|within|across) {_THERE}))\b|\b(?:hire|hiring|recruit(?:ing)?|work|working|distributed) globally\b|\bglobally distributed\b|\banywhere in the world\b|\b(?:fully|100%) remote\W{{1,4}}(?:worldwide|global)\b|\bwherever you (?:have work auth|are|live)|"
     r"\blocation[- ](?:agnostic|independent)\b|\b(?:candidates|applicants|based|located|work|working|remote|remotely|hire|hiring) (?:\w+ ){0,3}(?:in|from|within|across) india\b", re.I)
 _UNPAID_RX = re.compile(r"\b(?:stipend|salary|pay|compensation|remuneration)\s*(?::|-|is)?\s*(?:unpaid|none|nil|not paid)\b|"
                         r"(?<!not an )(?<!no )\bunpaid (?:internship|position|role|opportunity|traineeship)\b|\bno stipend\b", re.I)
+# the applicant would have to pay
+_FEE_RX = re.compile(r"\b(?:training|registration|enrol?lment|security|processing|onboarding|internship|certificate|course) (?:fees?|deposit|charges?)\b[^.\n]{0,40}\b(?:payable|to be paid|must be paid|required|applicable|of (?:₹|rs|inr))|"
+                     r"\b(?:required|need|have|must) to pay\b[^.\n]{0,40}\b(?:fees?|deposit|₹|rs\.?)|\b(?:fees?|deposit) of (?:₹|rs\.?|inr) ?\d[\d,]* is payable", re.I)
+_NO_FEE_RX = re.compile(r"\b(?:no|not|never|n['’]t|without|zero|free)\b", re.I)
+# not software work, in the posting's own words
+_NOT_TECH_RX = re.compile(r"\bnon-technical,? (?:\w+ ){0,2}role\b|\bexecuting data annotation\b|experience in (?:trading or )?trade support\b", re.I)
+_LEVEL_TWO_RX = re.compile(r"\b(?i:as an?|looking for an?|seeking an?|hiring an?) (?:\w+ ){0,3}(?i:scientist|engineer|developer|analyst)[ -](?:II|III|IV|2|3)\b")
 _RESEARCH_RX = re.compile(r"research (scientist|engineer|associate)|(applied|machine learning|ai|ml) scientist|quantitative researcher", re.I)
+
+
+def _only_there(text: str) -> bool:
+    for m in _ONLY_THERE_RX.finditer(text):
+        a, b = max(0, *(text.rfind(c, 0, m.start()) for c in "\n;")), text.find("\n", m.end())
+        if not _NOTICE_RX.search(text[max(a, m.start() - 120): min(b if b > 0 else len(text), m.end() + 90)]):
+            return True
+    return False
+
+
+def _asks_fee(text: str) -> bool:
+    return any(not _NO_FEE_RX.search(text[max(0, m.start() - 40): m.end()]) for m in _FEE_RX.finditer(text))
 
 
 def _students_only(text: str) -> bool:
@@ -156,20 +186,24 @@ def is_label_only(job: dict) -> bool:
     return job.get("source") in RELAYS and str(job.get("fresher_why") or "").startswith("source lists it")
 
 
-STUDENTS, PERMIT, NO_VISA, UNPAID, THERE = ("only for current students", "needs a citizenship or work permit you do not have",
-                                            "the company does not sponsor visas", "unpaid", "remote only inside another country")
+STUDENTS, PERMIT, NO_VISA, UNPAID, THERE, FEE, NOT_TECH = ("only for current students", "needs a citizenship or work permit you do not have",
+                                            "the company does not sponsor visas", "unpaid", "remote only inside another country",
+                                                           "the applicant has to pay", "not software work")
 
 
 def refutes_level(req: dict) -> bool:
     """The posting was ruled out for the experience it asks for, which holds for the same title elsewhere in the company. A
     missing visa or an unpaid term says nothing about the opening in India with that title."""
-    return req.get("status") == "no" and req.get("why") not in (STUDENTS, PERMIT, NO_VISA, UNPAID, THERE)
+    return req.get("status") == "no" and req.get("why") not in (STUDENTS, PERMIT, NO_VISA, UNPAID, THERE, FEE)
 
 
 def is_refuted(job: dict, refuted: dict | None) -> bool:
     """A relay's label for a role whose own posting (seen through another list) already asked for experience."""
-    at = (refuted or {}).get(job.get("dkey") or "")
-    return bool(at) and is_label_only(job) and (age_days(at) or 0) <= REFUTED_DAYS
+    at, _, rules = str((refuted or {}).get(job.get("dkey") or "") or "").partition("|")
+    return bool(at) and rules in ("", RULES) and is_label_only(job) and (age_days(at) or 0) <= REFUTED_DAYS
+
+
+UNREAD = "beginner level by its title: the company's posting could not be read"
 
 
 def doubt(job: dict) -> str:
@@ -192,13 +226,15 @@ def doubt(job: dict) -> str:
         return "visa support is claimed by a job list, not by the company"
     if job.get("eligible_india") == "maybe" and not req.get("anywhere"):
         return "remote, but it does not say that you may work from India"
+    if status == "vague" and str(job.get("fresher_why") or "").startswith("source lists it"):  # a company's own list infers it too
+        return "company asks for some experience, no years named"
     if is_label_only(job):
-        if status == "vague":
-            return "company asks for some experience, no years named"
         if status == "unread":
             return "entry-level according to a job list, not confirmed by the company"
     if relay and status == "unread" and not intern and _RESEARCH_RX.search(title):
         return "research role, often for PhDs: not confirmed by the company"
+    if relay and status == "unread" and not intern:
+        return UNREAD
     return ""
 
 
@@ -208,7 +244,9 @@ def explain(job: dict) -> tuple[str, bool]:
     if but:
         return but, False
     if job.get("source") not in RELAYS:
-        return why.replace("source lists it", "company lists it"), True
+        if why.startswith("source lists it"):  # no years in the requirements: our reading, not the company's words
+            return "company names no experience requirement", True
+        return why, True
     if req.get("status") == "ok":
         said = req.get("why") or "open to freshers"
         return f"company's {said}" if said.startswith("posting says") else f"checked with the company: {said}", True
@@ -219,6 +257,11 @@ def explain(job: dict) -> tuple[str, bool]:
 
 def confirmed(job: dict) -> bool:
     return not doubt(job)
+
+
+def alertable(job: dict) -> bool:
+    """Worth an instant alert: confirmed, or a clear junior title on a site that does not let the radar read the posting."""
+    return doubt(job) in ("", UNREAD)
 
 
 def _above_entry(job: dict) -> str:
@@ -235,6 +278,22 @@ def _above_entry(job: dict) -> str:
 
 def _join(*parts) -> str:
     return "\n".join(html_to_text(unescape(str(p)), 20000) for p in parts if p)
+
+
+def _unstop_text(comp: dict) -> str:
+    """An Unstop listing: its description, after what its own fields say about pay and who may register."""
+    jd, facts = comp.get("job_detail") or {}, []
+    if jd.get("paid_unpaid") == "unpaid":  # comp["paid"] is the entry fee, not the pay
+        facts.append("Stipend: Unpaid")
+    elif jd.get("max_salary") or jd.get("min_salary"):
+        lo, hi = jd.get("min_salary") or jd.get("max_salary"), jd.get("max_salary") or jd.get("min_salary")
+        facts.append(f"Stipend or salary: ₹{lo} - ₹{hi} per {'year' if jd.get('pay_in') == 'annually' else 'month'}")
+    who = {f.get("name") for f in comp.get("filters") or [] if isinstance(f, dict) and f.get("type") == "eligible"}
+    if "Fresher" in who:
+        facts.append("Freshers can apply")
+    elif who and not who & {"All", "Experienced Professionals"}:
+        facts.append("Currently enrolled students")
+    return _join("\n".join(facts), comp.get("details"))
 
 
 def api_text(url: str, data) -> str:
@@ -260,6 +319,9 @@ def api_text(url: str, data) -> str:
     if "oraclecloud.com" in url:
         it = (data.get("items") or [{}])[0]
         return _join(*[it.get(k) for k in ("ExternalQualificationsStr", "ExternalDescriptionStr", "ExternalResponsibilitiesStr")])
+    if "unstop.com/" in url:
+        comp = (data.get("data") or {}).get("competition")
+        return _unstop_text(comp) if isinstance(comp, dict) else ""
     if "amazon.jobs" in url:
         return _join("Basic qualifications: " + str(data.get("basic_qualifications") or ""), data.get("description"))
     if "/api/pcsx/" in url:
@@ -302,9 +364,23 @@ def _ld_pay(ld: dict) -> str:
     return f"Salary: {_SIGN.get(cur, cur + ' ')}{lo:.0f} - {hi:.0f} per {unit if unit in ('hour', 'day', 'week', 'month') else 'year'}" if cur else ""
 
 
+_APPLE_RX = re.compile(r'\\*"(minimumQualifications|description|jobSummary)\\*"\s*:\s*\\*"(.*?)(?<!\\)\\?"\s*[,}]', re.S)
+
+
+def _apple_text(html: str) -> str:
+    """jobs.apple.com keeps the posting in a script."""
+    at = html.find("__staticRouterHydrationData")
+    got = {}
+    for k, v in _APPLE_RX.findall(html[at:]) if at >= 0 else ():
+        got.setdefault(k, re.sub(r"\\+[nr]", "\n", v))
+    return _join(*[("Minimum qualifications:\n" if k == "minimumQualifications" else "") + got[k] for k in ("minimumQualifications", "jobSummary", "description") if got.get(k)])
+
+
 def page_text(host: str, html: str) -> tuple[str, bool]:
     """(requirements text, retold) of a posting page: its schema.org JobPosting, else the part that lists requirements."""
     retold = any(host == site or host.endswith("." + site) for site in _RETOLD)
+    if host == "jobs.apple.com" and _apple_text(html):
+        return _apple_text(html), False
     ld = _ld_posting(html)
     if ld:
         exp = ld.get("experienceRequirements")
@@ -368,7 +444,8 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
         if not req.get("graduates") and _later_batch(text):
             req["batch"] = _later_batch(text)
         if job.get("eligible_india") == "maybe" or (job.get("remote") == "remote" and "IN" not in (job.get("countries") or [])):
-            if _ONLY_THERE_RX.search(text):  # also when a list called it worldwide
+            named = title_geo(job.get("title") or "")[0]
+            if (named and "IN" not in named) or (not _GLOBAL_RX.search(text) and _only_there(text)):  # also when a list called it worldwide
                 return {"status": "no", "why": THERE, "rules": RULES}
             if _ANYWHERE_RX.search(text):
                 req["anywhere"] = True
@@ -377,6 +454,10 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
             return {"status": "no", "why": NO_VISA, "rules": RULES}
         if stance == "yes" and not retold:
             req["visa"] = True
+        if _asks_fee(text):
+            return {"status": "no", "why": FEE, "rules": RULES}
+        if _NOT_TECH_RX.search(text):
+            return {"status": "no", "why": NOT_TECH, "rules": RULES}
         if not retold:
             if _UNPAID_RX.search(text):
                 return {"status": "no", "why": UNPAID, "rules": RULES}
@@ -390,7 +471,7 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
 def _pay(text: str, intern: bool) -> dict | None:
     """What the posting says it pays. An internship's stipend goes before the salary it promises for afterwards."""
     for m in re.finditer(r"\bstipend\b.{0,60}", text, re.I | re.S) if intern else ():
-        pay = salary_from_text(m.group(0))
+        pay = salary_from_text(re.split(r"[.](?=\s+[A-Z])", m.group(0))[0])  # not the salary in the next sentence
         if pay:
             return pay
     return salary_from_text(text)
@@ -407,6 +488,8 @@ def _level(job: dict, text: str, retold: bool) -> dict:
         return {"status": "no", "why": "Masters/PhD only"}
     if job.get("eligible_india") in NOT_IN_INDIA and work_auth_blocked(text):
         return {"status": "no", "why": PERMIT}
+    if not level and not retold and sen != "intern" and _LEVEL_TWO_RX.search(text):
+        level = "the posting describes a level II role"
     if fit >= 0.8 and not level:
         if retold and not re.search(r"title|intern", why):
             return {"status": "unread", "why": ""}
@@ -430,7 +513,9 @@ def apply_score(job: dict) -> None:
     """Rank roles that may not be open to you below the confirmed ones. Safe to call repeatedly."""
     parts = dict(job.get("score_parts") or {})
     parts.pop("evidence", None)
-    if doubt(job):
+    if doubt(job) == UNREAD:
+        parts["evidence"] = UNSTATED_POINTS
+    elif doubt(job):
         parts["evidence"] = ABROAD_POINTS if job.get("eligible_india") == "relocation" else DOUBT_POINTS
     elif is_label_only(job) and (job.get("req") or {}).get("status") == "unstated":
         parts["evidence"] = UNSTATED_POINTS

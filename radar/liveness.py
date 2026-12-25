@@ -742,13 +742,30 @@ def is_dead(job: dict, tombstones: dict | None) -> bool:
     """True when this (freshly fetched) job was confirmed closed earlier: same id or same posting link."""
     if not tombstones:
         return False
-    return any(k in tombstones for k in _tomb_keys(job))
+    for k in _tomb_keys(job):
+        if k in tombstones:
+            _, _, rules = str(tombstones[k]).partition("|")
+            if not rules or rules == evidence.RULES:  # ruled out under older rules: judged afresh
+                return True
+    return False
 
 
-def _bury(job: dict, tombstones: dict | None, now: datetime) -> None:
+def forget_rule_tombstones(state: dict) -> int:
+    """Once: tombstones from before they said why they were made. Those on company APIs were mostly set by a rule (138 of 156
+    postings were still open), and a posting that did close is not on its board to come back."""
+    if state.get("tombstones_v") == 2:
+        return 0
+    state["tombstones_v"], dead = 2, state.get("dead_jobs") or {}
+    old = [k for k in dead if k.startswith("id:") or re.search(r"greenhouse\.io|lever\.co|ashbyhq\.com|smartrecruiters\.com|gh_jid=", k)]
+    for k in old:
+        del dead[k]
+    return len(old)
+
+
+def _bury(job: dict, tombstones: dict | None, now: datetime, rules: str = "") -> None:
     if tombstones is not None:
         for k in _tomb_keys(job):
-            tombstones[k] = iso(now)
+            tombstones[k] = iso(now) + (f"|{rules}" if rules else "")
 
 
 def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
@@ -786,9 +803,9 @@ def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
             job["official_url"] = v["official"]
         req = v.get("req") or {}
         if v.get("status") == "open" and req.get("status") == "no":
-            _bury(job, tombstones, now)
+            _bury(job, tombstones, now, evidence.RULES)
             if refuted is not None and job.get("dkey") and evidence.refutes_level(req):
-                refuted[job["dkey"]] = iso(now)
+                refuted[job["dkey"]] = f"{iso(now)}|{evidence.RULES}"
             del state_jobs[jid]
             counts["not_fresher"] += 1
             continue
@@ -800,6 +817,6 @@ def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
         job["live"] = live
     if tombstones is not None:
         cutoff = now - timedelta(days=TOMBSTONE_DAYS)
-        for k in [k for k, at in tombstones.items() if (parse_time(at) or now) < cutoff]:
+        for k in [k for k, at in tombstones.items() if (parse_time(str(at).partition("|")[0]) or now) < cutoff]:
             del tombstones[k]
     return counts

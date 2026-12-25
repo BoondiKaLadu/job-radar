@@ -83,6 +83,13 @@ VISA = [  # posting text -> (visa_sponsorship, work_auth_blocked)
     ("Visa sponsorship: Not available", (False, False)),
     ("Visa sponsorship: no", (False, False)),
     ("Visa sponsorship: yes", (True, False)),
+    ("For US based roles only, please note the Company may not be able to employ candidates for this role who have United States work authorization related "
+     "to certain U.S. visa categories, or support future H-1B sponsorship at this time.", (False, False)),
+    ("We are unable to provide U.S. visa sponsorship.", (False, False)),
+    ("We sponsor visas: you don't need to be in the UK today, you just need to be willing to move.", (True, False)),
+    ("You don't need to be based in Berlin yet, we offer visa sponsorship.", (True, False)),
+    ("No degree required, visa sponsorship available.", (True, False)),
+    ("We offer visa sponsorship. This role does not require security clearance.", (True, False)),
     ("We offer visa sponsorship. No prior experience needed.", (True, False)),
     ("Perks:\n- Visa sponsorship\n- No dress code", (True, False)),
     ("We cannot offer relocation support but visa sponsorship is available.", (True, False)),
@@ -307,6 +314,18 @@ def main() -> int:
     for text, want in (("Quincy, Massachusetts", ["US"]), ("US, Oregon, Hillsboro", ["US"]), ("Albuquerque, New Mexico", ["US"]), ("Mexico City", ["MX"]),
                        ("Makati, NCR, Philippines", ["PH"]), ("Delhi NCR", ["IN"]), ("Lahore, Punjab, Pakistan", ["PK"]), ("Mohali, Punjab", ["IN"])):
         check(f"countries({text!r})", detect_countries(text), want)
+    from radar.classify import salary_from_text
+    for loc, want in (("Home based - Worldwide", "yes"), ("Home Based - APAC", "yes"), ("Home based - EMEA", "maybe")):
+        r = remote_info(loc)
+        check(f"home based {loc}", eligible_for_india([], *r, False) if want == "yes" else r, want if want == "yes" else ("remote", "europe"))
+    for text, want in (("Pay: $1,925 — $1,925 per week, plus a monthly event", (1925, 1925, "USD", "week")), ("Salary: $10,000 with annual flights", (10000, 10000, "USD", "month")),
+                       ("Benefits: $125 per month for transit pay", None), ("Annual Salary: $190,000 — $190,000 USD", (190000, 190000, "USD", "year")), ("Salary: USD 65,000 per annum", (65000, 65000, "USD", "year")),
+                       ("Monthly company events // Total Compensation Range: $150,000-190,000", (150000, 190000, "USD", "year")),
+                       ("8am - 5pm. PAY: $95,000 - $105,000", (95000, 105000, "USD", "year")), ("our hybrid work model offers 3 days of pay", None),
+                       ("Costs are extremely high - often $500K–$2M per patient. Salary range of $120,000 - $170,000", (120000, 170000, "USD", "year"))):
+        g = salary_from_text(text)
+        check(f"salary({text!r})", g and (g["min"], g["max"], g["currency"], g["period"]), want)
+    check("annotation", role_family("Associate, ML Data Operations, GO-AI Operations", ""), "other")
     for title in ("Software Development Engineering - Advisor I", "Software Engineering LMTS"):
         check(f"senior({title!r})", seniority_detail(title, "", "", "entry-level")[0], "senior")
     check("post doc", seniority_detail("Associate Scientist, Post Doc Fellow", "", "", "entry-level")[1] < 0.8, True)

@@ -35,7 +35,10 @@ function pay(comp) {
   const usd = comp.usd_low ? ` ≈ $${Math.round(comp.usd_low / 1000)}k–${Math.round(comp.usd_high / 1000)}k/yr` : "";
   let txt;
   if (comp.is_stipend) txt = `₹${Math.round((comp.lpa_low * 1e5) / 12 / 1000)}k–${Math.round((comp.lpa_high * 1e5) / 12 / 1000)}k /month`;
-  else txt = comp.lpa_low === comp.lpa_high ? `₹${comp.lpa_low} LPA` : `₹${comp.lpa_low}–${comp.lpa_high} LPA`;
+  else if (comp.period === "hour") { // often part-time: a yearly figure would mislead
+    const [a, b] = [comp.usd_low, comp.usd_high].map((x) => Math.round(x / 2000));
+    txt = a === b ? `$${a} /hour` : `$${a}–${b} /hour`;
+  } else txt = comp.lpa_low === comp.lpa_high ? `₹${comp.lpa_low} LPA` : `₹${comp.lpa_low}–${comp.lpa_high} LPA`;
   const tip = `${est ? "Estimate: " + comp.source : "Posted in the listing"}${usd}${comp.note ? " · " + comp.note : ""}${comp.text ? " · “" + comp.text + "”" : ""}`;
   return `<span class="b ${est ? "est" : "pay"}" title="${esc(tip)}">${txt}${est ? " est." : ""}</span>`;
 }

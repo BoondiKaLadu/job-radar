@@ -614,6 +614,7 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         if elig and j["eligible_india"] not in elig:
             del state["jobs"][jid]
     dead = state.setdefault("dead_jobs", {})  # confirmed-closed links: an aggregator must not re-add them
+    liveness.forget_rule_tombstones(state)
     refuted = state.setdefault("refuted_roles", {})  # company|title whose own posting asked for experience after all
     jobs = [d for d in jobs if not liveness.is_dead(d, dead) and not evidence.is_refuted(d, refuted)]
     new_jobs = merge_jobs(state, jobs, now)
@@ -645,7 +646,7 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
     except Exception as exc:  # noqa: BLE001
         log.exception("posting checks failed")
         health["Posting checks"] = f"error: {str(exc)[:160]}"
-    for k in [k for k, at in refuted.items() if (age_days(at) or 0) > evidence.REFUTED_DAYS]:
+    for k in [k for k, at in refuted.items() if (age_days(str(at).partition("|")[0]) or 0) > evidence.REFUTED_DAYS]:
         del refuted[k]
     for j in state["jobs"].values():
         rank.refresh_pay(j, fx)
@@ -802,7 +803,7 @@ def pick_alerts(cfg: dict, state: dict, new_jobs, new_funding, new_events, silen
     for j in sorted(new_jobs, key=lambda j: -(j.get("score") or 0)):
         if _was_notified(state, j) or (j.get("score") or 0) < a.get("job_min_score", 55):
             continue
-        if (j.get("live") or {}).get("status") == "closed" or not evidence.confirmed(j):
+        if (j.get("live") or {}).get("status") == "closed" or not evidence.alertable(j):
             continue  # unconfirmed: stays pending for 2 days, so it alerts if a later check confirms it
         ex = j.get("extra") or {}
         posted = age_days(j.get("posted_at"))

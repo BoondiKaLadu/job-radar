@@ -68,10 +68,11 @@ def refresh_pay(job: dict, fx: dict) -> None:
     """Pay of a stored job: what the link check read in the posting itself, else today's estimate (its board may not be
     read again for hours). A salary that came with the job stays. Safe to call repeatedly."""
     comp = job.get("comp") or {}
-    if comp.get("source") == "posted" or str(comp.get("source")).startswith("funding stage"):
+    if (comp.get("source") == "posted" and not comp.get("read")) or str(comp.get("source")).startswith("funding stage"):
         return
     new = normalise_salary((job.get("req") or {}).get("pay"), fx)
     if new:
+        new["read"] = True  # may be read again later, and differently
         if new.get("is_stipend"):
             new["note"] = "monthly stipend, annualised"
         new["tier"] = tier_of_lpa(new["lpa_high"])

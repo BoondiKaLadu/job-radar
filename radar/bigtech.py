@@ -668,7 +668,7 @@ def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detai
     if not answered and any(cut):
         raise next(e for e in cut if e)  # e.g. a site that moved: HTTP 422 on every search
     jobs = _wd_jobs(http, host, tenant, site, company, merged, detail_cap, set(verify) - set(india), detail_until)
-    return Partial(jobs) if cut else jobs
+    return Partial(jobs) if cut or isinstance(jobs, Partial) else jobs
 
 
 def _wd_jobs(http: Http, host: str, tenant: str, site: str, company: str, found: dict[str, dict], detail_cap: int,
@@ -676,6 +676,7 @@ def _wd_jobs(http: Http, host: str, tenant: str, site: str, company: str, found:
     """Build jobs, fetching detail JSON for the first `detail_cap` (none after `deadline`, a time.monotonic() value).
     Paths in `verify` (no early-career title) ship only when their description was fetched and asks for no experience."""
     out: list[Job] = []
+    unread = False  # a posting left out only because its details could not be fetched: no evidence that it closed
     for i, (path, p) in enumerate(found.items()):
         try:
             title = (p.get("title") or "").strip()
@@ -687,6 +688,7 @@ def _wd_jobs(http: Http, host: str, tenant: str, site: str, company: str, found:
                     info = {}
             desc = html_to_text(info.get("jobDescription") or "", DESC_LIMIT)
             if path in verify and not desc:
+                unread = True
                 continue  # plain title and no description to prove it is open to a fresher
             if desc and (min_years_required(desc) or 0) >= 1 and not _INTERN_TITLE_RX.search(title):
                 continue  # posting itself asks for experience
@@ -703,7 +705,7 @@ def _wd_jobs(http: Http, host: str, tenant: str, site: str, company: str, found:
             out.append(job)
         except Exception as exc:  # noqa: BLE001
             log.debug("workday-early item skipped: %s", exc)
-    return out
+    return Partial(out) if unread else out
 
 
 ADAPTERS = {"workday-early": workday_early}

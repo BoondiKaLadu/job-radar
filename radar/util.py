@@ -146,6 +146,8 @@ def company_key(name: str) -> str:
     'Sarvam AI Pvt. Ltd.' -> 'sarvam'; 'Eternal (Zomato)' -> 'eternal'.
     """
     raw = norm_text(name)
+    if raw.strip().startswith("confluent solutions"):
+        return "confluentsolutions"  # a small Indian firm, not Confluent
     s = re.sub(r"\(.*?\)", " ", raw)
     s = _CO_SUFFIX.sub(" ", s)
     s = re.sub(r"[^a-z0-9]+", "", s)

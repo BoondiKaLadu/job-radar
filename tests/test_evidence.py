@@ -140,7 +140,7 @@ def test_who_it_is_for():
                  "We are a fully-remote company that has been globally recognized."):
         assert "does not say" in evidence.doubt(job(**remote, req=read(text, **remote), source="ashby")), text
 
-    said = lambda title, **kw: evidence.doubt(job(title=title, **{"why": "new-grad / entry-level title", **kw}))
+    said = lambda title, **kw: evidence.doubt(job(title=title, **{"why": "new-grad / entry-level title", **kw})).replace(evidence.UNREAD, "")
     assert "2027 batch" in said("Quant Researcher - 2027 Batch") and "2027 batch" in said("Software Engineer - New College Grad 2027")
     assert "2027 batch" in said("2027 Campus Hire_ System Engineer") and not said("Product Engineer (2026 Grads.)", seniority="intern")
     assert not said("Software Engineer - New Grad 2027", req={"status": "ok", "graduates": True})
@@ -181,6 +181,13 @@ def test_pay_from_the_posting():
           "value": {"@type": "QuantitativeValue", "minValue": 1200000, "maxValue": 1800000, "unitText": "YEAR"}}}
     text, _ = evidence.page_text("x.com", f'<script type="application/ld+json">{json.dumps(ld)}</script>')
     assert evidence.judge(job(), text)["pay"]["max"] == 1800000 and evidence.judge(job(), text)["pay"]["period"] == "year", text[-80:]
+    unstop = lambda who=(), **jd: evidence.judge(job(seniority="intern", employment_type="intern"), evidence.api_text("https://unstop.com/api/public/competition/1",
+        {"data": {"competition": {"paid": 0, "details": f"<p>{B}{PAD}</p>", "job_detail": jd, "filters": [{"type": "eligible", "name": n} for n in who]}}}))
+    assert unstop(paid_unpaid="unpaid")["why"] == evidence.UNPAID and unstop(paid_unpaid="paid")["status"] == "ok"  # "paid": 0 is the entry fee
+    p = unstop(["Fresher", "Undergraduate"], paid_unpaid="paid", min_salary=10000, max_salary=15000, pay_in="monthly")
+    assert p["graduates"] and (p["pay"]["min"], p["pay"]["max"], p["pay"]["period"]) == (10000, 15000, "month"), p
+    assert unstop(max_salary=800000, pay_in="annually")["pay"]["period"] == "year"
+    assert unstop(["Undergraduate", "Engineering Students"])["students"] and not unstop(["All"]).get("students")
     # a job abroad is estimated on its own country's scale, and an internship abroad not at all
     est = lambda key, cat, c, **kw: comp.estimate(key, cat, "Software Engineer", fx, countries=c, **kw)
     assert est("mastercard", "", ["US"])["usd_low"] >= 80_000 and est("mastercard", "", ["IN"])["lpa_high"] == est("mastercard", "", None)["lpa_high"] == 22
@@ -188,6 +195,57 @@ def test_pay_from_the_posting():
     assert est("google", "bigtech", ["US"], intern=True)["source"] == est("google", "bigtech", ["XX"])["source"] == "unknown"
     assert est("genpact", "bigtech", ["IN"])["tier"] == "D"
     print("ok   test_pay_from_the_posting")
+
+
+def test_what_the_reviewers_found():
+    """Mistakes found by comparing the live list with the real postings (25 Dec 2026)."""
+    v = lambda text, **kw: evidence.judge(job(**{"source": "ashby", "title": "Software Engineer I", "why": "junior-level title", **kw}), text + PAD)
+    # a Master's as a plain requirement
+    for t in ("Must have graduated within the past 12 months with a Master's degree in Computer Science", "MBA, master's degree in economics, Statistics, Computer Science Or related fields",
+              "Requirements\nMaster's or PhD in Operations Research, Mathematics or a closely related field"):
+        assert v(t)["why"] == "Masters/PhD only", (t, v(t))
+    for t in ("Bachelor's or Master's degree in Computer Science", "Master's degree in Computer Science preferred", "Mastery in Python"):
+        assert v(t)["status"] != "no", (t, v(t))
+    # the applicant pays; work that is not software; a level II role under a junior label
+    for t in ("A training fee of ₹6,000 is payable by candidates.", "Candidates are required to pay a ₹6,000 training fee."):
+        assert v(t)["why"] == evidence.FEE, t
+    assert v("We do not charge any registration fee of ₹500.")["status"] != "no" and v("There is no training fee payable.")["status"] != "no"
+    assert v("This is a non-technical, operational role that requires adhering to process.")["why"] == evidence.NOT_TECH
+    assert v("As an Applied Scientist-II, you'll be a key contributor.", title="Applied Scientist")["status"] == "no"
+    assert v("You will work with an Engineer II on the team.")["status"] == "ok"
+    # US pay notes do not limit a worldwide role; a title that names other countries does
+    far = {"remote": "remote", "countries": [], "eligible_india": "yes"}
+    for t in ("This is a Globally remote role.\nOur compensation for US based candidates, lies between 48,000 USD to 70,000 USD", "US Applicants: View Employee Rights",
+              "The base salary range is currently for residents of the United States only."):
+        assert v(t, **far)["status"] != "no", (t, v(t, **far))
+    assert v("Open to US residents only.", **far)["why"] == evidence.THERE
+    assert v("We hire globally.", title="SecOps Engineer (New Zealand/Australia/Japan)", **{**far, "eligible_india": "maybe"})["why"] == evidence.THERE
+    for t in ("Pursuing or in possession of an undergraduate/graduate degree in computer science", "Possessing or pursuing an undergraduate or graduate degree", "Possess or  pursuing a Bachelor's or Master's degree"):
+        assert not v(t, title="SWE Intern", seniority="intern").get("students"), t
+    # unread postings say so, rank a little lower and still alert; a bare label does not
+    un = job(why="junior-level title", title="Junior SDE")
+    evidence.apply_score(un)
+    assert not evidence.confirmed(un) and evidence.alertable(un) and un["score"] == 80.0 + evidence.UNSTATED_POINTS and not evidence.alertable(job())
+    assert "2027 batch" in evidence.doubt(job(title="[2027] Security Software Engineer, Early Career"))
+    apple = '<script>window.__staticRouterHydrationData = JSON.parse("{\\"minimumQualifications\\":\\"1+ years experience in software quality engineering\\",\\"description\\":\\"' + PAD + '\\",\\"x\\":1}");</script>'
+    text, _ = evidence.page_text("jobs.apple.com", apple)
+    assert evidence.judge(job(title="Junior SDET"), text)["why"] == "company asks for 1+ year", text[:200]
+    # a job ruled out under older rules is judged afresh; a closed one stays out
+    d = {}
+    one = job(id="1", url="https://job-boards.greenhouse.io/canonical/jobs/5150422")
+    liveness._bury(one, d, NOW, evidence.RULES)
+    assert liveness.is_dead(one, d) and not liveness.is_dead(one, {k: x.replace(evidence.RULES, "older") for k, x in d.items()})
+    st = {"dead_jobs": {"url:https://job-boards.greenhouse.io/canonical/jobs/5150422": iso(NOW), "id:1": iso(NOW), "url:https://acme.com/jobs/1": iso(NOW)}}
+    assert liveness.forget_rule_tombstones(st) == 2 and list(st["dead_jobs"]) == ["url:https://acme.com/jobs/1"] and liveness.forget_rule_tombstones(st) == 0
+    # pay read by the check may change; pay that came with the job may not
+    fx, j = {"INR": 90.0, "USD": 1.0}, job(comp={"source": "unknown"}, req={"pay": {"min": 2000000, "max": 2500000, "currency": "INR", "period": "year"}})
+    rank.refresh_pay(j, fx)
+    j["req"]["pay"] = {"min": 600000, "max": 700000, "currency": "INR", "period": "year"}
+    rank.refresh_pay(j, fx)
+    assert j["comp"]["lpa_low"] == 6.0
+    p = v("Stipend: Rs 25,000 per month. CTC 6-8 LPA after conversion.", seniority="intern")["pay"]
+    assert (p["min"], p["period"]) == (25000, "month"), p
+    print("ok   test_what_the_reviewers_found")
 
 
 class Resp:
@@ -255,7 +313,8 @@ def test_what_happens_to_the_job():
     assert evidence.explain(job(req={"status": "ok", "why": "junior-level title"}))[0] == "checked with the company: junior-level title"
     assert evidence.explain(jobs["quiet"])[1] and not evidence.explain(jobs["dark"])[1]
     assert evidence.explain(job(source="greenhouse", why="posting says 'freshers'")) == ("posting says 'freshers'", True)
-    assert evidence.explain(job(why="junior-level title, 0 yrs experience")) == ("junior-level title", True)  # the list's guess goes
+    assert evidence.explain(job(why="junior-level title, 0 yrs experience", req={"status": "unstated"})) == ("junior-level title", True)  # the list's guess goes
+    assert evidence.explain(job(why="junior-level title, 0 yrs experience")) == (evidence.UNREAD, False)
     assert liveness.links_of(jobs["dark"])[0] == "https://acme.com/careers/9"
     assert notify.describe({**jobs["dark"], "_kind": "job"})["url"] == "https://acme.com/careers/9"
     liveness.apply_liveness(jobs, {"ok": v("unread")}, now=NOW)
@@ -301,6 +360,7 @@ test_phrases_about_someone_else()
 test_reading_postings()
 test_who_it_is_for()
 test_pay_from_the_posting()
+test_what_the_reviewers_found()
 test_amazon_is_asked_not_its_page()
 test_what_happens_to_the_job()
 test_one_dropped_job_never_blocks_its_company()

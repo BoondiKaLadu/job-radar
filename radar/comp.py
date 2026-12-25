@@ -126,6 +126,9 @@ def pay_text(comp: dict | None) -> str:
     if comp.get("is_stipend"):
         a, b = (f"{round(x * 1e5 / 12, -2):,.0f}" for x in (lo, hi))
         return f"₹{a} a month" if a == b else f"₹{a}–{b} a month"
+    if comp.get("period") == "hour" and comp.get("usd_low"):  # often part-time: a yearly figure would mislead
+        a, b = round(comp["usd_low"] / 2000), round(comp["usd_high"] / 2000)
+        return f"${a} an hour" if a == b else f"${a}–{b} an hour"
     return (f"₹{lo:g} LPA" if lo == hi else f"₹{lo:g}–{hi:g} LPA") + ("" if comp.get("source") == "posted" else " (est.)")
 
 

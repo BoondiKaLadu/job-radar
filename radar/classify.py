@@ -240,7 +240,7 @@ def region_of(countries: list[str]) -> str:
 
 # -------------------------------------------------------------------- remote
 
-_REMOTE_RX = re.compile(r"\bremote\b|work from home|\bwfh\b|\banywhere\b|fully[- ]distributed|remote[- ]first", re.I)
+_REMOTE_RX = re.compile(r"\bremote\b|\bhome[- ]based\b|work from home|\bwfh\b|\banywhere\b|fully[- ]distributed|remote[- ]first", re.I)
 _HYBRID_RX = re.compile(r"\bhybrid\b", re.I)
 _SCOPE = [
     ("worldwide", re.compile(r"worldwide|all countries|anywhere in the world|\bwork from anywhere\b", re.I)),
@@ -298,17 +298,22 @@ _VISA_YES = re.compile(
     r"\bwe (?:also |do |can |will )*support (?:work |employment )*visas?\b|\bsupport for (?:relocation and |your )?visas\b",
     re.I,
 )
+# a negation reaches the visa word only inside its own clause: not "You needn't be in the UK yet, we sponsor visas"
+_CLAUSE_END = r"\bbut\b|\bhowever\b|:|, (?:and )?(?:we|you)\b|\b(?:required|needed|necessary), "
 _NEG = r"(?:\bno\b|\bnot\b|\bnor\b|n[’']t\b|\bcannot\b|\bunable\b|\bwithout\b|\bineligible\b|\bnever\b)"
 _VISA_NO = re.compile(
-    rf"{_NEG}(?:(?!\bbut\b|\bhowever\b)[^.\n;!?]){{0,90}}?\b(?:sponsor(?:s|ship|ships|ing)?|(?:visa|immigration) (?:support|assistance|help|transfers?))\b|"
-    r"\b(?:visa (?:sponsorships?|support|assistance|transfers?)|sponsorships?|visas)\b[^.\n;!?]{0,45}?(?:\bnot\b|n[’']t\b|\bunavailable\b)|"
+    rf"{_NEG}(?:(?!{_CLAUSE_END})[^.\n;!?]){{0,90}}?\b(?:sponsor(?:s|ship|ships|ing)?|(?:visa|immigration) (?:support|assistance|help|transfers?))\b|"
+    r"\b(?:visa (?:sponsorships?|support|assistance|transfers?)|sponsorships?|visas)\b(?:(?!, )[^.\n;!?]){0,45}?(?:(?:\bnot|n[’']t) (?:be |currently |yet |being )*(?:available|offered|provided|possible|supported|included|an option|something|apply)\b|\bunavailable\b)|"
     r"\bsponsorships?\s*:\s*(?:no|none|n/?a)\b|"
-    r"must (?:be|have) (?:legally )?(?:authori[sz]ed|eligible|the right) to work|(?:us|u\.s\.) (?:citizens?|persons?) only|security clearance",
+    r"must (?:be|have) (?:legally )?(?:authori[sz]ed|eligible|the right) to work|(?:us|u\.s\.) (?:citizens?|persons?) only",
     re.I,
 )
+# one long sentence: "the Company may not be able to employ candidates ... or support future H-1B sponsorship at this time"
+_VISA_HARD_NO = re.compile(r"\bnot be able to\b(?![^.\n;!?]*\bevery\b)[^.\n;!?]{0,260}\b(?:sponsor|support|provide|offer)\b[^.\n;!?]{0,30}\b(?:h-?1-?b|visas?|sponsorship)\b", re.I)
+_ABBR_RX = re.compile(r"\bU\.\s?(S|K)\.(?:\s?A\.)?", re.I)  # its dots end no sentence
 # "we cannot sponsor every role", "not for citizens of Russia, Belarus or Iran": neither an offer nor a refusal for you
 _VISA_PARTLY_RX = re.compile(r"\b(?:for|to|of|in) (?:every|all|each|certain|some)\b|\bguarantee|\brussia|\bbelarus|\biran\b", re.I)
-_VISA_ASK_RX = re.compile(rf"\?|\b(?:requir\w*|needs?|needing|seeking)\b[^.\n;]{{0,40}}\b(?:{_VISA}|sponsor\w*)\b|\bmay be (?:available|offered|considered|possible)", re.I)
+_VISA_ASK_RX = re.compile(rf"\?|\b(?:requir\w*|needs?|needing|seeking)\b(?:(?!, )[^.\n;]){{0,40}}\b(?:{_VISA}|sponsor\w*)\b|\bmay be (?:available|offered|considered|possible)", re.I)
 # a heading and its answer on the next line: "Visa sponsorship" / "Not available for this role"
 _VISA_HEAD_RX = re.compile(r"^\W*(?:\w+ )?(?:visa|immigration|work permit) (?:sponsorships?|support|assistance)\W*$", re.I)
 _NO_ANSWER_RX = re.compile(r"^\W*(?:(?:no|none|n/?a)\W*$|not (?:available|offered|provided|possible|supported|at this)|unavailable|unfortunately|currently not|no sponsorship)", re.I)
@@ -331,7 +336,9 @@ _WORK_AUTH_BLOCK = re.compile(
 
 def visa_stance(text: str) -> str:
     """What a posting says about sponsoring a work visa: "yes", "no" (a refusal anywhere wins) or "" when it does not say."""
-    t = text or ""
+    t = _ABBR_RX.sub(r"U\1", text or "")
+    if _VISA_HARD_NO.search(t):
+        return "no"
     if not _VISA_TOPIC_RX.search(t):
         return "no" if _VISA_NO.search(t) else ""
     parts, yes = [x.strip() for x in _SENTENCE_RX.split(t)], False
@@ -356,9 +363,12 @@ def visa_sponsorship(text: str) -> bool:
 _EVERIFY_RX = re.compile(r"[^.\n]*\b(?:e-?verify|form i-?9)\b(?:[^.\n]|\.(?=\w))*", re.I)
 
 
+_NO_CLEARANCE_RX = re.compile(r"[^.\n]*\b(?:not require|no|without|don['’]t need)\b[^.\n]{0,40}\bclearance\b[^.\n]*|[^.\n]*\bclearance\b[^.\n]*\b(?:advantage\w*|preferred|a plus|desirable|nice to have|not required)\b", re.I)
+
+
 def work_auth_blocked(text: str) -> bool:
     """True when the posting is closed to an Indian citizen (US citizenship / ITAR / clearance / foreign work permit)."""
-    t = text or ""
+    t = _NO_CLEARANCE_RX.sub(" ", text or "")
     m = _WORK_AUTH_BLOCK.search(t)
     if m and _EVERIFY_RX.search(t):
         m = _WORK_AUTH_BLOCK.search(_EVERIFY_RX.sub(" ", t))
@@ -780,7 +790,7 @@ def role_family(title: str, department: str = "", description: str = "") -> str:
         return "other"
     if _HW_DEPT_RX.search(dept) and not _SOFT_HW_RX.search(t):
         return "other"  # e.g. Simplify category "Hardware", a "US Business Development" team's "Internship (Engineering)"
-    if re.search(r"\bai trainer\b|trainer project|data annotat|\bannotator\b", t, re.I):
+    if re.search(r"\bml data (operations|associate)|\bai trainer\b|trainer project|data annotat|\bannotator\b", t, re.I):
         return "other"
     if _HARD_NONTECH_RX.search(t):
         return "other"
@@ -852,7 +862,7 @@ def employment_type(*texts: str) -> str:
 # ------------------------------------------------------------------- salary
 
 _NUM = r"(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
-_INR_SYM = r"(?:₹|rs\.?|inr)"
+_INR_SYM = r"(?:₹|\brs\.?|\binr)"
 _FX_SYM = r"(\$|usd|us\$|€|eur|£|gbp|cad|c\$|aud|a\$|sgd|s\$|aed|chf)"
 _SAL_CONTEXT = re.compile(
     r"salary|compensation|\bpay\b|pay range|\bctc\b|stipend|base|range|per annum|\blpa\b|/yr|per year|per hour|hourly|"
@@ -862,17 +872,20 @@ _SAL_CONTEXT = re.compile(
 _NOT_SAL = re.compile(r"raised|funding|seed|series [a-e]|valuation|revenue|\barr\b|backed by|investors?|customers|users|downloads|assets under", re.I)
 
 _INR_RANGE = re.compile(
-    _INR_SYM + r"\s*" + _NUM + r"\s*(lpa|lakhs?|lacs?|l\b|cr|crores?|k\b|thousand)?\s*(?:/-)?\s*(?:-|–|to)\s*" + _INR_SYM + r"?\s*"
+    _INR_SYM + r"\s*" + _NUM + r"\s*(lpa|lakhs?|lacs?|l\b|cr|crores?|k\b|thousand)?\s*(?:/-)?\s*(?:-|–|—|to)\s*" + _INR_SYM + r"?\s*"
     + _NUM + r"\s*(lpa|lakhs?|lacs?|l\b|cr|crores?|k\b|thousand)?",
     re.I,
 )
-_INR_RANGE_NOSYM = re.compile(_NUM + r"\s*(?:-|–|to)\s*" + _NUM + r"\s*(lpa|lakhs? per annum|lakhs?|lacs?)\b", re.I)
+_INR_RANGE_NOSYM = re.compile(_NUM + r"\s*(?:-|–|—|to)\s*" + _NUM + r"\s*(lpa|lakhs? per annum|lakhs?|lacs?)\b", re.I)
 _INR_SINGLE = re.compile(_INR_SYM + r"\s*" + _NUM + r"\s*(lpa|lakhs?|lacs?|l\b|cr|crores?|k\b|thousand)?", re.I)
 _LPA_SINGLE = re.compile(_NUM + r"\s*(lpa)\b", re.I)
 _FX_RANGE = re.compile(
-    _FX_SYM + r"\s*" + _NUM + r"\s*(k|m)?\s*(?:-|–|to)\s*" + _FX_SYM + r"?\s*" + _NUM + r"\s*(k|m)?",
+    _FX_SYM + r"\s*" + _NUM + r"\s*(k|m)?\s*(?:-|–|—|to)\s*" + _FX_SYM + r"?\s*" + _NUM + r"\s*(k|m)?",
     re.I,
 )
+# one figure, and only right beside the word for pay or its period: "Salary: USD 65,000 per annum"
+_FX_SINGLE = re.compile(r"(?:(?:salary|compensation|base pay|pay rate|hourly rate)\W{0,3}(?:is |of |: ?)?)" + _FX_SYM + r"\s*" + _NUM + r"\s*(k)?\b|"
+                        + _FX_SYM + r"\s*" + _NUM + r"\s*(k)?(?= ?(?:usd|eur|gbp)? ?(?:per annum|per year|a year|annually|per hour|an hour|/ ?hour|/ ?hr|/ ?yr|per month|a month)\b)", re.I)
 _FX_CODE = {"$": "USD", "usd": "USD", "us$": "USD", "€": "EUR", "eur": "EUR", "£": "GBP", "gbp": "GBP", "cad": "CAD",
             "c$": "CAD", "aud": "AUD", "a$": "AUD", "sgd": "SGD", "s$": "SGD", "aed": "AED", "chf": "CHF"}
 
@@ -897,7 +910,7 @@ _PER_RX = re.compile(r"^\s*(?:/-)?\s*\+?\s*(?:per|an?|/)\s*(hour|hr|day|week|mon
 _PER = {"hour": "hour", "hr": "hour", "day": "day", "week": "week", "month": "month", "mo": "month", "year": "year", "yr": "year",
         "annum": "year"}
 _LAKH_RX = re.compile(r"\d\s*(?:lpa|lakhs?|lacs?|l|cr|crores?)\b", re.I)
-_MONTHLY_RX = re.compile(r"per month|/ ?mo(nth)?\b|monthly|p\.?m\.?\b|stipend", re.I)
+_MONTHLY_RX = re.compile(r"per month|/ ?mo(nth)?\b|monthly|(?<!\d)(?<!\d )p\.?m\.?\b|stipend", re.I)  # not "5 pm"
 
 
 def _period(window: str, amount: float, currency: str, quoted: str = "", after: str = "") -> str:
@@ -905,9 +918,15 @@ def _period(window: str, amount: float, currency: str, quoted: str = "", after: 
     if m:
         return _PER[m.group(1).lower()]
     w = window.lower()
+    if re.search(r"\d\s*(?:lpa|crores?|cr)\b", quoted, re.I) or (currency != "INR" and amount >= 20_000):
+        return "year"  # whatever else the sentence mentions ("Monthly company events // $150,000-190,000")
     if re.search(r"per hour|/ ?hr\b|/ ?hour|hourly|an hour", w):
         return "hour"
-    if re.search(r"per month|/ ?mo(nth)?\b|monthly|p\.?m\.?\b|stipend", w):
+    if currency != "INR" and 300 <= amount < 5_000 and re.search(r"per week|a week|/ ?w(ee)?k\b|weekly", w):
+        return "week"
+    if currency != "INR" and 1_500 <= amount < 20_000:
+        return "month"  # "$10,000", next to a yearly benefit: no salary in these currencies is that low
+    if _MONTHLY_RX.search(w):
         return "month"
     if re.search(r"per annum|p\.?a\.?\b|annual|per year|/ ?y(ea)?r|\blpa\b|yearly|ctc", w):
         return "year"
@@ -926,10 +945,11 @@ def salary_from_text(text: str) -> dict | None:
     """Best-effort salary extraction. Returns {min, max, currency, period, text} in absolute units."""
     if not text:
         return None
-    for rx, kind in ((_INR_RANGE, "inr"), (_FX_RANGE, "fx"), (_INR_RANGE_NOSYM, "lpa"), (_INR_SINGLE, "inr1"), (_LPA_SINGLE, "lpa1")):
+    for rx, kind in ((_INR_RANGE, "inr"), (_FX_RANGE, "fx"), (_INR_RANGE_NOSYM, "lpa"), (_INR_SINGLE, "inr1"), (_LPA_SINGLE, "lpa1"), (_FX_SINGLE, "fx1")):
         for m in rx.finditer(text):
             window = text[max(0, m.start() - 80): m.end() + 60]
-            if not _SAL_CONTEXT.search(window) or _NOT_SAL.search(text[max(0, m.start() - 40): m.end() + 30]):
+            if not _SAL_CONTEXT.search(window) or _NOT_SAL.search(text[max(0, m.start() - 40): m.end() + 30]) \
+                    or re.match(r"\s*per (?:patient|customer|user|unit|project)\b", text[m.end(): m.end() + 20], re.I):
                 continue
             g = m.groups()
             if kind == "inr":
@@ -941,6 +961,10 @@ def salary_from_text(text: str) -> dict | None:
                 mult_lo = {"k": 1e3, "m": 1e6}.get((g[2] or g[5] or "").lower(), 1)
                 mult_hi = {"k": 1e3, "m": 1e6}.get((g[5] or g[2] or "").lower(), 1)
                 lo, hi = _num(g[1]) * mult_lo, _num(g[4]) * mult_hi
+            elif kind == "fx1":
+                sym, num, k = g[:3] if g[0] else g[3:]
+                cur, lo = _FX_CODE.get(sym.lower(), "USD"), _num(num) * (1e3 if k else 1)
+                hi = lo
             elif kind == "lpa":
                 lo, hi = _num(g[0]) * 100_000, _num(g[1]) * 100_000
                 cur = "INR"
@@ -956,7 +980,11 @@ def salary_from_text(text: str) -> dict | None:
                 lo, hi = hi, lo
             if hi > lo * 20:  # nonsense range
                 continue
+            if kind == "fx1" and re.search(r"isk|jpy|krw", window, re.I):
+                continue  # "ISK $725,000"
             period = _period(window, hi, cur, m.group(0), text[m.end(): m.end() + 24])
+            if cur != "INR" and period in ("month", "year") and hi < 500:
+                continue  # "$125 a month for your phone"
             return {"min": lo, "max": hi, "currency": cur, "period": period, "text": m.group(0).strip(), "source": "posting-text"}
     return None
 
