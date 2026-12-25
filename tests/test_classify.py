@@ -319,7 +319,7 @@ def main() -> int:
         r = remote_info(loc)
         check(f"home based {loc}", eligible_for_india([], *r, False) if want == "yes" else r, want if want == "yes" else ("remote", "europe"))
     for text, want in (("Pay: $1,925 — $1,925 per week, plus a monthly event", (1925, 1925, "USD", "week")), ("Salary: $10,000 with annual flights", (10000, 10000, "USD", "month")),
-                       ("Benefits: $125 per month for transit pay", None), ("Annual Salary: $190,000 — $190,000 USD", (190000, 190000, "USD", "year")), ("Salary: USD 65,000 per annum", (65000, 65000, "USD", "year")),
+                       ("Benefits: $125 per month for transit pay", None), ("Competitive pay. Personal learning and development budget of USD 2,000 per year. Annual compensation review", None), ("Annual Salary: $190,000 — $190,000 USD", (190000, 190000, "USD", "year")), ("Salary: USD 65,000 per annum", (65000, 65000, "USD", "year")),
                        ("Monthly company events // Total Compensation Range: $150,000-190,000", (150000, 190000, "USD", "year")),
                        ("8am - 5pm. PAY: $95,000 - $105,000", (95000, 105000, "USD", "year")), ("our hybrid work model offers 3 days of pay", None),
                        ("Costs are extremely high - often $500K–$2M per patient. Salary range of $120,000 - $170,000", (120000, 170000, "USD", "year"))):

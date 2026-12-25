@@ -980,11 +980,11 @@ def salary_from_text(text: str) -> dict | None:
                 lo, hi = hi, lo
             if hi > lo * 20:  # nonsense range
                 continue
-            if kind == "fx1" and re.search(r"isk|jpy|krw", window, re.I):
-                continue  # "ISK $725,000"
+            if kind == "fx1" and re.search(r"isk|jpy|krw|budget|allowance|reimburs|learning|wellness|relocation|bonus of", text[max(0, m.start() - 60): m.end() + 40], re.I):
+                continue  # "ISK $725,000", a budget or a perk
             period = _period(window, hi, cur, m.group(0), text[m.end(): m.end() + 24])
-            if cur != "INR" and period in ("month", "year") and hi < 500:
-                continue  # "$125 a month for your phone"
+            if cur != "INR" and ((period in ("month", "year") and hi < 500) or (period == "year" and hi < 8_000)):
+                continue  # "$125 a month for your phone", "learning budget of USD 2,000 per year"
             return {"min": lo, "max": hi, "currency": cur, "period": period, "text": m.group(0).strip(), "source": "posting-text"}
     return None
 
