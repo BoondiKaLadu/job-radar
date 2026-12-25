@@ -151,6 +151,14 @@ _US_STATE_RX = re.compile(
     r",\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|"
     r"NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b"
 )
+# spelled out: "Quincy, Massachusetts", "US, Oregon, Hillsboro" (not Georgia, which is a country too)
+_US_STATE_NAME_RX = re.compile(
+    r"\b(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|"
+    r"louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|"
+    r"new mexico|(?:north|south) carolina|(?:north|south) dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|tennessee|texas|utah|vermont|"
+    r"(?:west )?virginia|washington state|wisconsin|wyoming)\b", re.I)
+# Indian place names that belong to another country when that country is named: "Makati, NCR, Philippines"
+_NOT_INDIA = ((re.compile(r"\bNCR\b", re.I), "PH"), (re.compile(r"\b(punjab|hyderabad)\b", re.I), "PK"))
 ISO2_ALIASES = {"UK": "GB"}
 EU_CODES = {"DE", "FR", "NL", "IE", "ES", "PT", "IT", "AT", "BE", "SE", "DK", "FI", "PL", "CZ", "RO", "EE", "LT", "GR",
             "BG", "HU", "HR", "LV", "SK", "SI", "LU", "CY", "MT"}
@@ -183,6 +191,13 @@ def detect_countries(texts: list[str] | str, iso_hints: list[str] | None = None)
         if not text:
             continue
         text = _NOT_US_AMERICA_RX.sub(" ", text)
+        if _US_STATE_NAME_RX.search(text):
+            if "US" not in found:
+                found.append("US")
+            text = _US_STATE_NAME_RX.sub(" ", text)  # "New Mexico" is not Mexico
+        for rx, code in _NOT_INDIA:
+            if rx.search(text) and _COUNTRY_RX[code].search(text):
+                text = rx.sub(" ", text)
         if _INDIA_RX.search(text):
             if "IN" not in found:
                 found.append("IN")
@@ -268,14 +283,35 @@ def remote_info(location_text: str, flags: dict | None = None) -> tuple[str, str
 
 # ------------------------------------------------------------ visa / reloc
 
-# only explicit visa / work-permit wording counts: plain "relocation support" is usually domestic and does not make a
-# foreign job reachable for an Indian citizen (see _RELOC_RX, recorded separately)
+# Only explicit visa / work-permit wording counts: plain "relocation support" is usually domestic and does not make a
+# foreign job reachable for an Indian citizen (see _RELOC_RX, recorded separately). Read sentence by sentence, because
+# "visa sponsorship" alone is an offer in a list of benefits and the opposite in "authorised to work without visa sponsorship".
+_VISA = r"(?:visas?|h-?1-?bs?|o-?1s?|green cards?|blue cards?|work permits?|employment pass|skilled worker|work authori[sz]ation|immigration)"
+_VISA_TOPIC_RX = re.compile(rf"\b(?:{_VISA}|sponsor(?:s|ship|ships|ing)?)\b", re.I)
+_SENTENCE_RX = re.compile(r"(?<=[.!?])\s+|[\n;•·]+")
 _VISA_YES = re.compile(
-    r"visa sponsorship (is )?(available|provided|offered)|(we|will|can|happy to|able to) sponsor (a |your |work |employment )?(visas?|work permits?|h-?1b)|"
-    r"sponsor(ship|s|ing)? (for )?(h-?1b|visas?|work permits?|work visas?)|(eu )?blue card|visa (support|assistance)|"
-    r"(support|assist|help)( you)? with (your |the )?(visa|work permit|immigration)|immigration support",
+    r"\bsponsor(?:s|ing|ship)?\b (?:for |of |your |an? |the |new |us |u\.s\. |uk |eu |employment |work |appropriate |relevant |necessary |required )*"
+    r"(?:h-?1-?b|o-?1|visas?|work permits?|work authori[sz]ation|green cards?|blue cards?)|"
+    rf"\b{_VISA}(?:,? (?:and|&|/|\+|or) (?:\w+[ -]?){{1,2}})? (?:sponsor(?:ships?|s)?|support|assistance)\b|"
+    r"\bevery (?:reasonable )?effort to (?:get|obtain|secure|sponsor)[^.\n;]{0,30}\bvisa|every reasonable effort,? with help from our immigration|"
+    r"\b(?:help|assist|support)(?:s|ing)? (?:you )?with (?:your |the |any |all )?(?:work |us |uk |new |relocation and )?(?:visas?|work permits?|immigration)\b|"
+    r"\bwe (?:also |do |can |will )*support (?:work |employment )*visas?\b|\bsupport for (?:relocation and |your )?visas\b",
     re.I,
 )
+_NEG = r"(?:\bno\b|\bnot\b|\bnor\b|n[’']t\b|\bcannot\b|\bunable\b|\bwithout\b|\bineligible\b|\bnever\b)"
+_VISA_NO = re.compile(
+    rf"{_NEG}(?:(?!\bbut\b|\bhowever\b)[^.\n;!?]){{0,90}}?\b(?:sponsor(?:s|ship|ships|ing)?|(?:visa|immigration) (?:support|assistance|help|transfers?))\b|"
+    r"\b(?:visa (?:sponsorships?|support|assistance|transfers?)|sponsorships?|visas)\b[^.\n;!?]{0,45}?(?:\bnot\b|n[’']t\b|\bunavailable\b)|"
+    r"\bsponsorships?\s*:\s*(?:no|none|n/?a)\b|"
+    r"must (?:be|have) (?:legally )?(?:authori[sz]ed|eligible|the right) to work|(?:us|u\.s\.) (?:citizens?|persons?) only|security clearance",
+    re.I,
+)
+# "we cannot sponsor every role", "not for citizens of Russia, Belarus or Iran": neither an offer nor a refusal for you
+_VISA_PARTLY_RX = re.compile(r"\b(?:for|to|of|in) (?:every|all|each|certain|some)\b|\bguarantee|\brussia|\bbelarus|\biran\b", re.I)
+_VISA_ASK_RX = re.compile(rf"\?|\b(?:requir\w*|needs?|needing|seeking)\b[^.\n;]{{0,40}}\b(?:{_VISA}|sponsor\w*)\b|\bmay be (?:available|offered|considered|possible)", re.I)
+# a heading and its answer on the next line: "Visa sponsorship" / "Not available for this role"
+_VISA_HEAD_RX = re.compile(r"^\W*(?:\w+ )?(?:visa|immigration|work permit) (?:sponsorships?|support|assistance)\W*$", re.I)
+_NO_ANSWER_RX = re.compile(r"^\W*(?:(?:no|none|n/?a)\W*$|not (?:available|offered|provided|possible|supported|at this)|unavailable|unfortunately|currently not|no sponsorship)", re.I)
 _RELOC_RX = re.compile(r"relocation (assistance|support|package|bonus|stipend|allowance)|(offer|provide|cover) relocation|relocat(e|ion) to", re.I)
 # the job is legally closed to an Indian citizen, wherever it is done from (citizenship, export control, clearance,
 # work authorisation in a named foreign country, "available only in <country>")
@@ -287,25 +323,46 @@ _WORK_AUTH_BLOCK = re.compile(
     r"(eligible|authori[sz]ed|permitted|right|entitled) to work in (the )?(u\.s\.a?\.?|usa\b|us\b|united states|uk\b|united kingdom|"
     r"canada|australia|new zealand|eu\b|european union|europe\b|germany|ireland|netherlands|france|singapore|japan|israel)"
     r"(?!\s*(time|hours|timezones?|shifts?))|"
+    r"must (already |currently )?(have|hold|possess) (valid |existing |current |unrestricted |permanent |full |legal )*(work(ing)? )?(authori[sz]ation|permits?|rights|visa)"
+    r"( to work)? (in|for) (the )?(us\b|u\.s\.|united states|uk\b|united kingdom|canada|eu\b|european union|europe|australia|new zealand|singapore|japan|germany|switzerland)|"
     r"maintain [\w. ]{0,20}work authori[sz]ation|available only in (?!india)|only available (to [\w ]{0,20})?in (?!india)",
     re.I,
 )
-_VISA_NO = re.compile(
-    r"(no|not|cannot|can't|can not|unable to|won't|will not|do not|don't)\s+(offer\s+|provide\s+)?(visa\s+)?sponsor|"
-    r"without (the need for )?(visa )?sponsorship|must (be|have) (legally )?(authori[sz]ed|eligible|the right) to work|"
-    r"(us|u\.s\.) (citizens?|persons?) only|security clearance",
-    re.I,
-)
+
+def visa_stance(text: str) -> str:
+    """What a posting says about sponsoring a work visa: "yes", "no" (a refusal anywhere wins) or "" when it does not say."""
+    t = text or ""
+    if not _VISA_TOPIC_RX.search(t):
+        return "no" if _VISA_NO.search(t) else ""
+    parts, yes = [x.strip() for x in _SENTENCE_RX.split(t)], False
+    parts = [x for x in parts if x]
+    for i, s in enumerate(parts):
+        no = _VISA_NO.search(s)
+        if no and not _VISA_PARTLY_RX.search(s):
+            return "no"
+        if no or not _VISA_YES.search(s) or _VISA_ASK_RX.search(s):
+            continue
+        if _VISA_HEAD_RX.search(s) and i + 1 < len(parts) and _NO_ANSWER_RX.search(parts[i + 1]):
+            return "no"
+        yes = True
+    return "yes" if yes else ""
 
 
 def visa_sponsorship(text: str) -> bool:
-    t = text or ""
-    return bool(_VISA_YES.search(t)) and not _VISA_NO.search(t) and not _WORK_AUTH_BLOCK.search(t)
+    return visa_stance(text) == "yes" and not work_auth_blocked(text)
+
+
+# every US employer may print this: "...your Form I-9 information to confirm that you are authorized to work in the U.S."
+_EVERIFY_RX = re.compile(r"[^.\n]*\b(?:e-?verify|form i-?9)\b(?:[^.\n]|\.(?=\w))*", re.I)
 
 
 def work_auth_blocked(text: str) -> bool:
     """True when the posting is closed to an Indian citizen (US citizenship / ITAR / clearance / foreign work permit)."""
-    return bool(_WORK_AUTH_BLOCK.search(text or ""))
+    t = text or ""
+    m = _WORK_AUTH_BLOCK.search(t)
+    if m and _EVERIFY_RX.search(t):
+        m = _WORK_AUTH_BLOCK.search(_EVERIFY_RX.sub(" ", t))
+    return bool(m)
 
 
 def eligible_for_india(countries: list[str], remote: str, scope: str, visa: bool, blocked: bool = False) -> str:
@@ -353,14 +410,14 @@ _WEAK_RX = re.compile(
 )
 _SENIOR_RX = re.compile(
     r"\b(senior|sr\.?|sse|staff|principal|lead|leader|manager|mgr|director|head of|head|vp|vice president|chief|"
-    r"architect|distinguished|avp|svp|evp|partner|cto|ceo|cfo|coo|smts|lmts|pmts)\b|[a-z]Sr\b",
+    r"architect|distinguished|avp|svp|evp|partner|advisor|cto|ceo|cfo|coo|smts|lmts|pmts)\b|[a-z]Sr\b",
     re.I,
 )
 # "Member of Technical Staff" is a job title, not the senior "Staff" level
 _MTS_RX = re.compile(r"\b(associate )?member of (the )?technical staff\b", re.I)
 _FOUNDING_RX = re.compile(r"\bfounding\b", re.I)
 # graduate-degree-only roles: a B.Tech graduate cannot apply
-_GRAD_DEGREE_RX = re.compile(r"\bph\.?\s?d\b|\bmaster['’]?s\b|\bms\s*/\s*ph\.?d\b|\(ms\)|\bms (intern|student)|doctoral|post-?doc", re.I)
+_GRAD_DEGREE_RX = re.compile(r"\bph\.?\s?d\b|\bmaster['’]?s\b|\bms\s*/\s*ph\.?d\b|\(ms\)|\bms (intern|student)|doctoral|post[- ]?doc", re.I)
 _UG_DEGREE_RX = re.compile(r"bachelor|b\.?tech|undergrad|\bug\b|\bbs\b|\bb\.s\.|\bba\b|\bb\.e\.", re.I)
 _LEVEL_UP_RX = re.compile(
     r"\b(ii|iii|iv|l[4-9]|level [2-9]|grade [2-9]|sde[- ]?(ii|iii|2|3)|swe[- ]?(ii|iii|2|3)|mts[- ]?(ii|iii|2|3)|"
@@ -729,6 +786,8 @@ def role_family(title: str, department: str = "", description: str = "") -> str:
         return "other"
     if _NONTECH_RX.search(t) and not re.search(r"engineer|developer|scientist|software", t, re.I):
         return "other"
+    if re.search(r"\bdesigner\b|\bux\b", t, re.I) and not re.search(r"engineer|developer|programmer|front-?\s?end|software", t, re.I):
+        return "design"  # "Product UI/UX Designer", "Web Designer": not software work
     if re.search(r"product manag|\bapm\b", t, re.I):
         return "product"
     if _QUANT_RX.search(t):

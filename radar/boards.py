@@ -41,8 +41,8 @@ from concurrent.futures import TimeoutError as FuturesTimeout
 from . import ats
 from .classify import TECH_FAMILIES, classify_job, may_be_tech
 from .http import Http, HttpError
-from .models import Job
-from .util import atomic_write_json, company_key, domain_of, iso, load_json, now_utc, parse_time
+from .models import Job, Partial
+from .util import atomic_write_json, code_version, company_key, domain_of, iso, load_json, now_utc, parse_time
 
 log = logging.getLogger("radar.boards")
 
@@ -68,20 +68,9 @@ WATCH_MIN_AGE_H = 0.25    # never look at the same board twice within 15 minutes
 WATCH_PER_FAST_RUN = 1500  # env RADAR_WATCH_BOARDS: watched boards per fast run, longest-unseen first (~1.5-3 min)
 
 
-def _rules_version() -> str:
-    """Fingerprint of the code that decides which jobs are kept. Stored ETags carry it, so after a rule change every
-    board is read in full once instead of staying "unchanged" under the old rules."""
-    h = hashlib.blake2b(digest_size=4)
-    for name in ("ats.py", "classify.py", "config.py", "boards.py"):
-        try:
-            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as fh:
-                h.update(fh.read())
-        except OSError:
-            pass
-    return h.hexdigest()
-
-
-RULES = _rules_version()
+# Stored ETags carry this, so after a rule change every board is read in full once instead of staying "unchanged"
+# under the old rules.
+RULES = code_version("ats.py", "classify.py", "config.py", "boards.py")
 
 
 def make_http() -> Http:
@@ -309,7 +298,7 @@ def _usable_etag(b: dict) -> str:
 
 
 def _fetch_one(http: Http, b: dict, keep):
-    """One board -> (board, (open jobs, kept jobs), None) | (board, None, "unchanged" | "dead" | "deferred" | error)."""
+    """One board -> (board, (open jobs, kept jobs), None | "partial") | (board, None, "unchanged" | "dead" | "deferred" | error)."""
     fn = ats.ADAPTERS.get(b["ats"])
     cond = _Conditional(http, _usable_etag(b)) if b["ats"] in COND_ATS else None
     first_fetch = b.get("status", "new") in ("new", "dead")  # whole backlog looks new: alert only on recent postings
@@ -357,14 +346,15 @@ def _fetch_one(http: Http, b: dict, keep):
         b["etag"] = f"{RULES} {cond.new_etag}"
     else:
         b.pop("etag", None)
-    return b, (total, kept), None
+    return b, (total, kept), "partial" if isinstance(jobs, Partial) else None
 
 
 def _fetch_boards(http: Http, due: list[dict], keep, seconds: int = 0, workers: int = 16, grace: float | None = None) -> dict:
     """Fetch `due` boards in parallel and update their records in place. No board is started after the time budget
     (`seconds`, else env RADAR_BOARD_SECONDS); those count as deferred. With `grace`, in-flight fetches still running
     `grace` seconds after the budget are abandoned (their boards untouched) so a hung host cannot stall the caller.
-    An unchanged board (304) counts as looked at but not as fetched: its jobs stay as they are.
+    An unchanged board (304) counts as looked at but not as fetched: its jobs stay as they are. So does one that could
+    only be read in part: its jobs are added, but none is taken for closed.
     Returns {jobs, per_company, fetched, touched, counts{ok, same, dead, failed, skipped, abandoned}, seconds}."""
     now = iso(now_utc())
     budget = seconds or int(os.environ.get("RADAR_BOARD_SECONDS", 14 * 60))
@@ -399,6 +389,11 @@ def _fetch_boards(http: Http, due: list[dict], keep, seconds: int = 0, workers: 
                 counts["ok"] += 1
                 done.add(board_key(b))
                 per_company[b.get("company_key", "")] = per_company.get(b.get("company_key", ""), 0) + total
+                kept_all.extend(kept)
+            elif err == "partial":
+                total, kept = res
+                b.update(status="live", last_ok=now, fails=0, jobs=max(total, b.get("jobs") or 0), fresher=max(len(kept), b.get("fresher") or 0))
+                counts["ok"] += 1
                 kept_all.extend(kept)
             elif err == "unchanged":
                 b.update(last_ok=now, fails=0)

@@ -90,6 +90,18 @@ def parse_time(value, now: datetime | None = None) -> datetime | None:
     return None
 
 
+def code_version(*names: str) -> str:
+    """Fingerprint of some radar modules. Kept next to stored results so that a rule change makes them stale by itself."""
+    h = hashlib.blake2b(digest_size=4)
+    for name in names:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as fh:
+                h.update(fh.read())
+        except OSError:
+            pass
+    return h.hexdigest()
+
+
 def to_int(value) -> int | None:
     """A whole number from an API field that should be one; anything else (text, markup, None) is None."""
     if isinstance(value, bool):

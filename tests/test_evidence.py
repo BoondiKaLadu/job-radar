@@ -5,7 +5,7 @@ import sys
 from datetime import timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from radar import digest, evidence, liveness, notify  # noqa: E402
+from radar import comp, digest, evidence, liveness, notify, rank  # noqa: E402
 from radar.classify import experience_years, seniority_detail  # noqa: E402
 from radar.util import iso, now_utc  # noqa: E402
 
@@ -87,7 +87,7 @@ def test_reading_postings():
     ld = '<script type="application/ld+json">' + json.dumps({"@type": "JobPosting", "description": f"<p>{B}{PAD}</p>",
          "experienceRequirements": {"@type": "OccupationalExperienceRequirements", "monthsOfExperience": "36"}}) + "</script>"
     text, retold = evidence.page_text("x.com", f"<html>{ld}<p>Similar jobs: 0-1 years</p></html>")
-    assert not retold and evidence.judge(job(), text) == {"status": "no", "why": "company asks for 3+ years"}, text[:200]
+    assert not retold and evidence.judge(job(), text)["why"] == "company asks for 3+ years", text[:200]
     page = f"<h1>Engineer</h1><p>{PAD}</p><h2>Requirements</h2><p>{B}Freshers can apply.</p><h2>Similar jobs</h2><p>10+ years of experience</p>"
     text, _ = evidence.page_text("x.com", page * 1)
     assert "10+ years" not in text or evidence.judge(job(), text)["status"] == "ok"
@@ -97,6 +97,97 @@ def test_reading_postings():
     assert evidence.official_link("tivrin.com", html) == "https://www.acme.com/careers/sde-11224"
     assert evidence.official_link("devsunite.com", html) == ""  # its robots.txt keeps the apply links off limits
     print("ok   test_reading_postings")
+
+
+def test_who_it_is_for():
+    """Sentences from real postings. You have graduated (2026), live in India and need a visa abroad."""
+    read = lambda text, **kw: evidence.judge(job(**{"title": "Software Engineer Intern", "seniority": "intern", **kw}), text + PAD)
+    abroad = {"eligible_india": "relocation"}
+    for text in ("Currently pursuing a Bachelor's or Master's degree in Computer Science.", "Must be currently enrolled in a bachelor's or master's program.",
+                 "Pursuing an undergraduate or graduate degree in Data Analytics.", "A current undergraduate student majoring in Computer Science.",
+                 "Return to university the semester following your internship and graduate within 1-year post internship.",
+                 "Actively enrolled in a Bachelor's, Master’s or PhD program in Computer Science.", "Undergraduate or graduate students currently enrolled.",
+                 "Must be enrolled in or actively pursuing a Bachelor's degree."):
+        assert read(text).get("students") and evidence.doubt(job(title="SDE Intern", seniority="intern", req=read(text))) == "asks for current students", text
+        assert read(text, **abroad)["why"] == read(text, eligible_india="maybe")["why"] == "only for current students", text
+    for text in ("Currently pursuing or recently completed a degree in Computer Science.", "A final-year student or recent graduate in engineering.",
+                 "Currently pursuing a B.Tech (Final-year students eligible; 2026 or 2027 graduates).", "Freshers looking for jobs may also apply.",
+                 "Candidates pursuing or holding a BTech/BE in Computer Science.", "Bachelor's degree in CS or currently pursuing one.",
+                 "Current student or recent graduate with a degree in Computer Science.", "Eligible batches: 2025, 2026, 2027.",
+                 "You are pursuing or have a degree in Computer Science.", "You are a recent college graduate.", "Up to 3 years of experience or be actively pursuing a BS or MS.", "B.Tech/B.E. graduates (CS/IT).",
+                 "New graduates welcome. Students graduating in 2027 are also encouraged."):
+        r = read(text, **abroad)
+        assert r.get("graduates") and not r.get("students") and not r.get("batch") and not evidence.doubt(job(seniority="intern", req=r, source="ashby", **abroad)), (text, r)
+    for text in ("We are pursuing the highest-impact work at any given time.", "Tuition help for employees pursuing a degree.",
+                 "If you are currently a student, please see our Campus postings.", "Pursuing a degree is a plus."):
+        assert not read(text).get("students"), text
+    assert read("Open to the 2027 batch only.")["batch"] == 2027 and read("Expected graduation: Spring 2028.")["batch"] == 2028
+    assert not read("Graduating between December 2026 and June 2027.").get("batch")
+    assert read("U.S. citizenship is required.", eligible_india="maybe")["status"] == "no"       # "remote" that turns out to be US only
+    assert read("We are unable to sponsor visas.", title="Software Engineer I", seniority="entry", **abroad)["why"] == "the company does not sponsor visas"
+
+    remote = {"eligible_india": "maybe", "remote": "remote", "countries": [], "title": "Software Engineer I", "seniority": "entry"}
+    for text in ("This position is fully remote and can be based anywhere in the U.S.", "This can be performed remotely from anywhere in the United States.",
+                 "This is a fully remote role open to candidates based in the United States.", "You must be located within the US to apply.",
+                 "Employees may work from anywhere within the contiguous 48 states of the United States."):
+        assert read(text, **remote)["why"] == evidence.THERE, (text, read(text, **remote))
+        assert read(text, **{**remote, "eligible_india": "yes"})["why"] == evidence.THERE   # a list said "worldwide", the company does not
+        assert read(text, **{**remote, "eligible_india": "yes", "countries": ["IN", "US"]})["status"] != "no"
+    for text in ("We hire globally.", "Work from anywhere in the world.", "Flexibility of working from wherever you have work authorization.", "Open to candidates in India."):
+        r = read(text, **remote)
+        assert r.get("anywhere") and not evidence.doubt(job(**remote, req=r, source="ashby")), (text, r)
+    for text in ("Great team.", "Share something from your personal life, work, school, or anywhere else.",
+                 "We are a fully-remote company that has been globally recognized."):
+        assert "does not say" in evidence.doubt(job(**remote, req=read(text, **remote), source="ashby")), text
+
+    said = lambda title, **kw: evidence.doubt(job(title=title, **{"why": "new-grad / entry-level title", **kw}))
+    assert "2027 batch" in said("Quant Researcher - 2027 Batch") and "2027 batch" in said("Software Engineer - New College Grad 2027")
+    assert "2027 batch" in said("2027 Campus Hire_ System Engineer") and not said("Product Engineer (2026 Grads.)", seniority="intern")
+    assert not said("Software Engineer - New Grad 2027", req={"status": "ok", "graduates": True})
+    assert "student internship" in said("Summer 2027 Intern- Technical Support", seniority="intern") and not said("Software Intern", seniority="intern")
+    assert "certain colleges" in said("IIT Delhi - Software Engineering Intern") and not said("Unit Testing Engineer")
+    assert "most take current students" in said("SDE Intern", seniority="intern", **abroad)
+    assert "claimed by a job list" in said("SDE I", req={"status": "ok"}, **abroad)
+    assert not said("SDE I", req={"status": "ok", "visa": True}, **abroad) and not said("SDE I", source="ashby", **abroad)
+    far = job(title="SDE I", why="junior-level title", req={"status": "ok"}, **abroad)
+    evidence.apply_score(far)
+    assert far["score"] == 80.0 + evidence.ABROAD_POINTS and not evidence.confirmed(far)
+    print("ok   test_who_it_is_for")
+
+
+def test_pay_from_the_posting():
+    fx = {"INR": 90.0, "USD": 1.0}
+    read = lambda text, **kw: evidence.judge(job(**{"seniority": "intern", "employment_type": "intern", **kw}), text + PAD)
+    page = "Freshers may apply\nStipend:\nINR₹ 25,000 - 30,000 /month\nSalary after the internship: ₹ 600000 to 1200000 per year\n"
+    j = job(employment_type="intern", comp={"source": "unknown", "tier": ""}, req=read(page))
+    for _ in range(2):  # twice: must not add up
+        rank.refresh_pay(j, fx)
+    assert j["comp"]["is_stipend"] and (j["comp"]["lpa_low"], j["comp"]["lpa_high"], j["comp"]["source"]) == (3.0, 3.6, "posted"), j["comp"]
+    low = job(employment_type="intern", comp={"source": "unknown"}, req=read("Stipend: INR₹ 4,000 - 5,000 /month"))
+    rank.refresh_pay(low, fx)
+    assert comp.pay_text(j["comp"]) == "₹25,000–30,000 a month" and "₹25,000–30,000 a month" in str(notify.describe({**j, "_kind": "job"})["lines"])
+    assert comp.pay_text({"lpa_low": 20, "lpa_high": 30, "source": "company band (estimate)"}) == "₹20–30 LPA (est.)" and comp.pay_text({"source": "unknown"}) == ""
+    assert low["comp"]["lpa_high"] == 0.6 and j["score_parts"]["pay"] > low["score_parts"]["pay"] and low["score"] == round(sum(low["score_parts"].values()), 1)
+    assert read("Stipend: Unpaid Deadline: 2027-01-15")["why"] == read("This is an unpaid internship.")["why"] == "unpaid"
+    assert read("This is not an unpaid internship.")["status"] != "no"
+    assert "pay" not in evidence.judge(job(), "Salary: ₹ 10,00,000 per year" + PAD, retold=True)  # a list's own figure is no evidence
+    posted = job(comp={"source": "posted", "lpa_low": 20, "lpa_high": 25}, req={"pay": {"min": 1, "max": 2, "currency": "INR", "period": "month"}})
+    rank.refresh_pay(posted, fx)
+    assert posted["comp"]["lpa_low"] == 20
+    old = job(company_key="genpact", cat="bigtech", comp={"source": "company tier (estimate)", "lpa_low": 25, "lpa_high": 45, "tier": "A"})
+    rank.refresh_pay(old, fx)  # a stored job follows today's tables
+    assert old["comp"]["tier"] == "D" and old["score"] < 80, old["comp"]
+    ld = {"@type": "JobPosting", "description": f"<p>{B}{PAD}</p>", "baseSalary": {"@type": "MonetaryAmount", "currency": "INR",
+          "value": {"@type": "QuantitativeValue", "minValue": 1200000, "maxValue": 1800000, "unitText": "YEAR"}}}
+    text, _ = evidence.page_text("x.com", f'<script type="application/ld+json">{json.dumps(ld)}</script>')
+    assert evidence.judge(job(), text)["pay"]["max"] == 1800000 and evidence.judge(job(), text)["pay"]["period"] == "year", text[-80:]
+    # a job abroad is estimated on its own country's scale, and an internship abroad not at all
+    est = lambda key, cat, c, **kw: comp.estimate(key, cat, "Software Engineer", fx, countries=c, **kw)
+    assert est("mastercard", "", ["US"])["usd_low"] >= 80_000 and est("mastercard", "", ["IN"])["lpa_high"] == est("mastercard", "", None)["lpa_high"] == 22
+    assert est("janestreet", "quant", ["US"])["lpa_low"] > est("google", "bigtech", ["US"])["lpa_low"] > est("google", "bigtech", ["GB"])["lpa_low"]
+    assert est("google", "bigtech", ["US"], intern=True)["source"] == est("google", "bigtech", ["XX"])["source"] == "unknown"
+    assert est("genpact", "bigtech", ["IN"])["tier"] == "D"
+    print("ok   test_pay_from_the_posting")
 
 
 class Resp:
@@ -152,6 +243,10 @@ def test_what_happens_to_the_job():
     assert liveness.is_dead(job(id="no", url="https://acme.com/jobs/no"), dead)      # the same link cannot come back
     assert evidence.is_refuted(again, refuted)                                       # nor the same label through another list
     assert not evidence.is_refuted({**again, "source": "greenhouse", "fresher_why": "posting says '0-1 years'"}, refuted)
+    for why in (evidence.NO_VISA, evidence.PERMIT, evidence.STUDENTS, evidence.UNPAID):  # the US opening is out: the one in India is not
+        us, seen = {"us": job(id="us", title="Software Engineer I", eligible_india="relocation")}, {}
+        liveness.apply_liveness(us, {"us": v("no", why)}, now=NOW, tombstones={}, refuted=seen)
+        assert not us and not seen, (why, seen)
     for j in list(jobs.values()) * 2:
         evidence.apply_score(j)  # twice: must not add up
     assert [jobs[k]["score"] for k in ("ok", "quiet", "dark")] == [80.0, 76.0, 70.0], [j["score"] for j in jobs.values()]
@@ -192,13 +287,20 @@ def test_blocked_host_leaves_jobs_due():
 def test_order_of_checks():
     live = lambda h, **kw: {"live": {"status": "open", "checked_at": iso(NOW - timedelta(hours=h))}, **kw}
     due = lambda **kw: liveness.due(job(**kw), NOW)
-    assert due() == 1 and due(**live(1)) == 2 and due(**live(1, req={"status": "ok"})) is None and due(**live(80, req={"status": "ok"})) == 3
+    known = {"status": "ok", "rules": evidence.RULES}
+    assert due() == 1 and due(**live(1)) == 2 and due(**live(1, req=known)) is None and due(**live(80, req=known)) == 3
+    assert due(**live(1, req={**known, "rules": "older"})) == 2  # read under other rules: read again
+    jobs = {"a": job(id="a", req={"status": "ok", "why": "x", "rules": "older"})}
+    liveness.apply_liveness(jobs, {"a": {"status": "open", "checked_at": iso(NOW), "req": {"status": "unread", "why": "", "rules": evidence.RULES}}}, now=NOW)
+    assert jobs["a"]["req"]["status"] == "ok" and due(**{k: jobs["a"][k] for k in ("live", "req")}) is None  # unreadable now: no endless retries
     print("ok   test_order_of_checks")
 
 
 test_judge()
 test_phrases_about_someone_else()
 test_reading_postings()
+test_who_it_is_for()
+test_pay_from_the_posting()
 test_amazon_is_asked_not_its_page()
 test_what_happens_to_the_job()
 test_one_dropped_job_never_blocks_its_company()

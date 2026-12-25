@@ -17,6 +17,7 @@ from email.mime.text import MIMEText
 from urllib.parse import quote
 
 from . import evidence
+from .comp import pay_text
 from .config import secret
 from .http import Http
 
@@ -39,10 +40,7 @@ def describe(item: dict, private: bool = False) -> dict:
     """
     kind = item.get("_kind")
     if kind == "job":
-        comp = item.get("comp") or {}
-        pay = ""
-        if comp.get("lpa_low"):
-            pay = f"₹{comp['lpa_low']:g}–{comp['lpa_high']:g} LPA" + (" (est.)" if comp.get("source") != "posted" else "")
+        pay = pay_text(item.get("comp"))
         deadline = (_fmt_date((item.get("extra") or {}).get("deadline")) or _fmt_date(item.get("deadline"))
                     or "not stated (apply early)")
         lines = [f"Deadline: {deadline}", f"Location: {item.get('location') or '-'}", f"Pay: {pay or 'not posted'}",

@@ -167,7 +167,7 @@ function jobMatch(j, f) {
 }
 const SORTS = {
   score: (a, b) => b.score - a.score,
-  pay: (a, b) => midLpa(b.comp) - midLpa(a.comp) || b.score - a.score,
+  pay: (a, b) => (b.confirmed !== false) - (a.confirmed !== false) || midLpa(b.comp) - midLpa(a.comp) || b.score - a.score, // unconfirmed roles last
   new: (a, b) => (Date.parse(b.posted_at || b.first_seen) || 0) - (Date.parse(a.posted_at || a.first_seen) || 0),
   deadline: (a, b) => (Date.parse(a.deadline) || 9e15) - (Date.parse(b.deadline) || 9e15),
 };

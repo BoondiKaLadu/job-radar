@@ -9,6 +9,10 @@ posting anyway; this module takes the description out of that same answer and le
   vague     it asks for "professional experience" without naming years: kept, marked and ranked lower
   unstated  read, and it says nothing about experience
   unread    nothing readable (bot wall, script-only page): a bare label then stays unconfirmed and ranks lower
+
+The same text also settles whom the posting is for. `students` / `batch`: people still studying (dropped abroad, marked in
+India); `graduates`: it says graduates may apply; `visa`: the company itself offers sponsorship (a refusal drops the job);
+`pay`: the salary or stipend it states (unpaid work is dropped). doubt() turns all of it into the one line people see.
 """
 from __future__ import annotations
 
@@ -17,14 +21,18 @@ import re
 from html import unescape
 from urllib.parse import urlsplit
 
-from .classify import _BACHELOR_RX, seniority_detail, work_auth_blocked
-from .util import age_days, html_to_text
+from .classify import _BACHELOR_RX, salary_from_text, seniority_detail, visa_stance, work_auth_blocked
+from .util import age_days, code_version, html_to_text
 
 # sources that relay other companies' postings: their "entry level" is an opinion, not a fact
 RELAYS = {"gullyhire", "devsunite", "vansh", "zapply", "lampzi", "tivrin", "speedyapply", "simplify", "dreamwork", "fresherflow",
           "himalayas", "jobicy", "weworkremotely", "remotive", "remoteok", "workingnomads", "jobspresso", "nodesk",
           "realworkfromanywhere", "jobscollider", "arbeitnow", "adzuna", "jooble"}
-PENALTY = {"unread": -10.0, "vague": -10.0, "unstated": -4.0}  # score points for a role whose level only a relay vouches for
+DOUBT_POINTS, UNSTATED_POINTS = -10.0, -4.0  # a role that may not be open to you; one whose level only a relay vouches for
+ABROAD_POINTS = -25.0  # abroad, and the company itself does not say that it takes graduates or sponsors visas: rarely reachable
+NEWEST_BATCH = 2026  # you have graduated: roles kept for a later batch are mostly for people who are still studying
+RULES = code_version("evidence.py", "classify.py")  # stored with each verdict: changed rules read every posting again
+NOT_IN_INDIA = ("relocation", "maybe")  # abroad with a visa; remote, but from where is not said
 MIN_TEXT = 200
 REFUTED_DAYS = 30  # how long a relay's label for a company + title stays disbelieved after the company's posting refuted it
 
@@ -77,9 +85,85 @@ def _advanced_degree_only(text: str) -> bool:
     return any(not _SOFT_ASK_RX.search(text[max(0, m.start() - 60): m.end() + 40]) for m in _PHD_ASK_RX.finditer(text))
 
 
+# ---------------------------------------------------------------- students or graduates?
+_STUDY = (r"(?:degree|bachelor\w*|master'?s?\b|b\.?\s?tech|b\.?\s?e\b|b\.?\s?sc?\b|m\.?\s?sc?\b|m\.?\s?tech|bca\b|mca\b|ph\.?\s?d|universit\w+|college|"
+          r"school\b|undergrad\w*|diploma|academic|accredited|studies\b|education\b|course\b)")
+_ENROLLED_RX = re.compile(
+    rf"\b(?:enroll?ed|pursuing|studying|working toward\w*)\b[^.\n;]{{0,60}}?{_STUDY}|"
+    r"\b(?:currently|actively|presently) enroll?ed\b|"
+    r"\bcurrent(?:ly)? (?:a |an )?(?:(?:full[- ]time|undergraduate|graduate|college|university|engineering|bachelor'?s?|master'?s?|enrolled) )*(?:students?|undergraduates?)\b|"
+    r"\breturn(?:ing)? to (?:school|university|college|your (?:degree|studies|program)|full[- ]time (?:study|education))|"
+    r"\b(?:final|penultimate|pre-?final|third|second|[1-4](?:st|nd|rd|th))[- ]year (?:\w+ )?(?:students?|undergrad\w*)", re.I)
+# "If you are a current student, see our campus page", "tuition help for employees pursuing a degree": not about applicants
+_NOT_APPLICANTS_RX = re.compile(r"\bif you(?:['’]re| are)\b|tuition|reimburs|\bemployees\b|scholarship", re.I)
+_NO_DEGREE_TAIL = r"(?! (?:degrees?|programs?|programmes?|students?|school|level|studies|coursework|within|by|in (?:20|the (?:spring|summer|fall)|spring|summer|fall|may|june|december)))"
+_GRADUATE_OK_RX = re.compile(
+    r"\brecent(?:ly)? (?:(?:college|university|engineering|b\.?\s?tech|cs|stem|computer science) )?graduat|fresh(?:er|ly)? graduat|\bany batch\b|"
+    r"\b(?:b\.?\s?tech|b\.?\s?e\.?|engineering|bca|mca|b\.?\s?sc) graduates\b|\bfreshers?\b|new grads?\b|new graduates?\b|recently (?:completed|finished|earned|obtained)|"
+    r"(?:pursuing|enrolled)[^.\n;]{0,40}\bor (?:have |has |having |be |are |is |already |recently |just )*(?:complet\w+|graduated|hold\w*|earned|obtained)\b|"
+    r"(?:pursuing|enrolled)[^.\n;]{0,40}\bor (?:already )?(?:have|has|having|possess\w*) (?:a|an|your|the)\b|"
+    r"(?<!enrolled )(?<!enrolled in )\bor (?:are |is |be |currently |actively )+(?:pursuing|working toward\w*|enrolled)\b|"
+    r"\bcomplet(?:ed|ing) or (?:are |is |currently |actively )*pursuing|\bdegree\b[^.\n;]{0,60}\bor (?:are |is |be |currently |actively )*(?:pursuing|working toward\w*|enrolled)|"
+    r"\b(?:have|has|having) (?:recently |already |just )?(?:graduated|(?:completed|obtained|earned|finished) (?:a |an |your |their |the )?(?:[\w.'’/-]+ ){0,3}?"
+    r"(?:degree|graduation|bachelor\w*|b\.?\s?tech|master\w*|studies|engineering))\b|"
+    r"\bgraduated (?:in|within|from|between|after|since|no earlier)\b|\bdegree holders?\b|"
+    rf"(?<!undergraduate )(?<!undergrad )(?<!undergraduates )\bor (?:a |an )?(?:recent |fresh )?graduates?\b{_NO_DEGREE_TAIL}|"
+    rf"(?<!undergraduates )(?:\band|/|&) ?(?:recent |fresh )?graduates\b{_NO_DEGREE_TAIL}|"
+    r"\b20(?:1\d|2[0-6])(?:\s*(?:/|-|–|,|or|and|&)\s*(?:20)?\d\d)* ?(?:graduates?|grads?|batch|pass[- ]?outs?|passing out)\b|"
+    r"\bbatch(?:es)?(?: of)?[ :(-]{0,3}20(?:1\d|2[0-6])\b|\bgraduates (?:can|may|welcome|are (?:also )?(?:welcome|eligible|encouraged))|"
+    r"\bopen to (?:students and |all |both )?(?:recent )?graduates\b", re.I)
+_YEARS = r"(20\d\d)(?:\s*(?:/|-|–|,|or|and|&)\s*(20\d\d|\d\d\b))?"
+_BATCH_RX = re.compile(rf"\b{_YEARS}\s*(?:batch|pass[- ]?outs?|passing out|graduates\b|grads\b|graduating)|\b(?:batch|class)(?:es)?(?: of)?[ :(-]{{0,3}}{_YEARS}|"
+                       rf"\b(?:graduation|graduating|(?:must|will|to) graduate)\b[^.\n;]{{0,40}}?\b{_YEARS}", re.I)
+_TITLE_BATCH_RX = re.compile(r"\b(20\d\d)[ -]+(?:(?:start|global|university|campus|college|new|early) )*(?:grad(?:uate)?s?|batch|campus|hires?)\b|"
+                             r"\b(?:grad(?:uate)?s?|batch|campus|class|hires?)\b(?: of)?[^\w]{1,4}(20\d\d)\b", re.I)
+# "Summer 2027 Intern", "2027 Internship": a term of a student programme
+_TERM_RX = re.compile(r"\b(?:summer|spring|fall|autumn|winter)\b|\b20(?:2[7-9]|[3-9]\d)\b", re.I)
+_COLLEGE_RX = re.compile(r"\b(?:IITs?|NITs?|IIITs?|IISc|BITS)\b")  # "IIT Delhi - Software Engineering Intern"
+# "remote" without a place: the text says whether that means one foreign country or the world
+_THERE = (r"(?:the )?(?:contiguous |continental )?(?:48 (?:u\.?s\.? )?states of )?(?:the )?(?:u\.?s\.?a?\b|united states|canada|u\.?k\.?\b|united kingdom|e\.?u\.?\b|european union|"
+          r"europe\b|north america|latin america|germany|france|spain|poland|brazil|mexico|australia|israel|philippines)")
+_ONLY_THERE_RX = re.compile(
+    rf"\b(?:anywhere|remote(?:ly)?|remote work) (?:in|within|across|from|from within|from anywhere (?:in|within)) {_THERE}|"
+    rf"\bcandidates? (?:who (?:are|is) |that are |currently )*(?:based|located|residing|living) (?:in|within) {_THERE}|"
+    rf"\b(?:must|should|need to|needs to|required to) (?:be |currently |already |physically |permanently )*(?:based|located|reside|live|residing|living)\b[^.\n]{{0,25}}\b(?:in|within) {_THERE}|"
+    r"\b(?:u\.?s\.?|united states|canada|uk|europe)[- ](?:based )?(?:candidates|applicants|residents|only)\b", re.I)
+_ANYWHERE_RX = re.compile(
+    rf"\b(?:work|working|hire|hiring|remote|remotely|live|located|based|join us|candidates|talent|team members)\b[^.\n]{{0,40}}\b(?:worldwide|any country|around the world|across the (?:world|globe)|all over the world|"
+    rf"anywhere(?! else| (?:in|within|across) {_THERE}))\b|\b(?:hire|hiring|recruit(?:ing)?|work|working|distributed) globally\b|\bglobally distributed\b|\banywhere in the world\b|\b(?:fully|100%) remote\W{{1,4}}(?:worldwide|global)\b|\bwherever you (?:have work auth|are|live)|"
+    r"\blocation[- ](?:agnostic|independent)\b|\b(?:candidates|applicants|based|located|work|working|remote|remotely|hire|hiring) (?:\w+ ){0,3}(?:in|from|within|across) india\b", re.I)
+_UNPAID_RX = re.compile(r"\b(?:stipend|salary|pay|compensation|remuneration)\s*(?::|-|is)?\s*(?:unpaid|none|nil|not paid)\b|"
+                        r"(?<!not an )(?<!no )\bunpaid (?:internship|position|role|opportunity|traineeship)\b|\bno stipend\b", re.I)
+_RESEARCH_RX = re.compile(r"research (scientist|engineer|associate)|(applied|machine learning|ai|ml) scientist|quantitative researcher", re.I)
+
+
+def _students_only(text: str) -> bool:
+    """The posting is for people who are still studying, and does not also invite graduates."""
+    if _GRADUATE_OK_RX.search(text):
+        return False
+    return any(not _SOFT_ASK_RX.search(text[max(0, m.start() - 60): m.end() + 60]) and not _NOT_APPLICANTS_RX.search(text[max(0, m.start() - 80): m.end() + 40])
+               for m in _ENROLLED_RX.finditer(text))
+
+
+def _later_batch(text: str, rx: re.Pattern = _BATCH_RX) -> int:
+    """The batch a posting is kept for when every batch it names is later than yours, else 0."""
+    years = [int(g) if len(g) == 4 else 2000 + int(g) for m in rx.finditer(text or "") for g in m.groups() if g]
+    return min(years) if years and min(years) > NEWEST_BATCH else 0
+
+
 def is_label_only(job: dict) -> bool:
     """The only sign that a beginner may apply is a relay's own label."""
     return job.get("source") in RELAYS and str(job.get("fresher_why") or "").startswith("source lists it")
+
+
+STUDENTS, PERMIT, NO_VISA, UNPAID, THERE = ("only for current students", "needs a citizenship or work permit you do not have",
+                                            "the company does not sponsor visas", "unpaid", "remote only inside another country")
+
+
+def refutes_level(req: dict) -> bool:
+    """The posting was ruled out for the experience it asks for, which holds for the same title elsewhere in the company. A
+    missing visa or an unpaid term says nothing about the opening in India with that title."""
+    return req.get("status") == "no" and req.get("why") not in (STUDENTS, PERMIT, NO_VISA, UNPAID, THERE)
 
 
 def is_refuted(job: dict, refuted: dict | None) -> bool:
@@ -88,25 +172,53 @@ def is_refuted(job: dict, refuted: dict | None) -> bool:
     return bool(at) and is_label_only(job) and (age_days(at) or 0) <= REFUTED_DAYS
 
 
+def doubt(job: dict) -> str:
+    """Why this role may not be open to you after all, "" when the company's own words (or its title) settle it."""
+    req, relay, title = job.get("req") or {}, job.get("source") in RELAYS, job.get("title") or ""
+    status, intern = req.get("status") or "unread", job.get("seniority") == "intern"
+    if req.get("students"):
+        return "asks for current students"
+    if not req.get("graduates"):  # the posting does not say that graduates may apply
+        batch = req.get("batch") or _later_batch(title, _TITLE_BATCH_RX)
+        if batch:
+            return f"meant for the {batch} batch: check that earlier graduates can apply"
+        if intern and job.get("eligible_india") == "relocation":
+            return "internship abroad: most take current students only"
+        if intern and _TERM_RX.search(title) and not _GRADUATE_OK_RX.search(title):
+            return "student internship by its title: check that graduates can apply"
+    if _COLLEGE_RX.search(title):
+        return "only for certain colleges: check that yours is one of them"
+    if job.get("eligible_india") == "relocation" and relay and not req.get("visa"):
+        return "visa support is claimed by a job list, not by the company"
+    if job.get("eligible_india") == "maybe" and not req.get("anywhere"):
+        return "remote, but it does not say that you may work from India"
+    if is_label_only(job):
+        if status == "vague":
+            return "company asks for some experience, no years named"
+        if status == "unread":
+            return "entry-level according to a job list, not confirmed by the company"
+    if relay and status == "unread" and not intern and _RESEARCH_RX.search(title):
+        return "research role, often for PhDs: not confirmed by the company"
+    return ""
+
+
 def explain(job: dict) -> tuple[str, bool]:
-    """(why a beginner may apply, confirmed by the company) as shown on the site and in alerts."""
-    why, req = str(job.get("fresher_why") or ""), job.get("req") or {}
+    """(why a beginner may apply, or what speaks against it; confirmed) as shown on the site and in alerts."""
+    why, req, but = str(job.get("fresher_why") or ""), job.get("req") or {}, doubt(job)
+    if but:
+        return but, False
     if job.get("source") not in RELAYS:
         return why.replace("source lists it", "company lists it"), True
     if req.get("status") == "ok":
         said = req.get("why") or "open to freshers"
         return f"company's {said}" if said.startswith("posting says") else f"checked with the company: {said}", True
     if is_label_only(job):
-        if req.get("status") == "unstated":
-            return "company names no experience requirement", True
-        if req.get("status") == "vague":
-            return "company asks for some experience, no years named", False
-        return "entry-level according to a job list, not confirmed by the company", False
+        return "company names no experience requirement", True
     return why.split(", 0 yrs")[0], True  # its title says so; the years are the list's guess
 
 
 def confirmed(job: dict) -> bool:
-    return explain(job)[1]
+    return not doubt(job)
 
 
 def _above_entry(job: dict) -> str:
@@ -171,6 +283,25 @@ def _ld_posting(html: str) -> dict:
     return {}
 
 
+_SIGN = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£"}
+
+
+def _ld_pay(ld: dict) -> str:
+    """schema.org baseSalary as a line of text, "" when there is none."""
+    base = ld.get("baseSalary")
+    val = base.get("value") if isinstance(base, dict) else None
+    val = val if isinstance(val, dict) else {"value": val}
+    try:
+        lo, hi = float(val.get("minValue") or val.get("value") or 0), float(val.get("maxValue") or val.get("value") or 0)
+    except (TypeError, ValueError):
+        return ""
+    if lo <= 0 or hi <= 0:
+        return ""
+    cur = str(base.get("currency") or val.get("currency") or "").upper()
+    unit = str(val.get("unitText") or "").lower()
+    return f"Salary: {_SIGN.get(cur, cur + ' ')}{lo:.0f} - {hi:.0f} per {unit if unit in ('hour', 'day', 'week', 'month') else 'year'}" if cur else ""
+
+
 def page_text(host: str, html: str) -> tuple[str, bool]:
     """(requirements text, retold) of a posting page: its schema.org JobPosting, else the part that lists requirements."""
     retold = any(host == site or host.endswith("." + site) for site in _RETOLD)
@@ -184,7 +315,7 @@ def page_text(host: str, html: str) -> tuple[str, bool]:
             stated = ""
         if isinstance(exp, str):
             stated = f"Experience required: {exp}"
-        return _join(stated, ld.get("qualifications") if isinstance(ld.get("qualifications"), str) else "", ld.get("description")), retold
+        return _join(stated, ld.get("qualifications") if isinstance(ld.get("qualifications"), str) else "", ld.get("description"), _ld_pay(ld)), retold
     text = html_to_text(_DROP_RX.sub(" ", html), 80000)
     low = text.lower()
     for site, (start, end) in _RETOLD.items():
@@ -222,8 +353,50 @@ def _required_part(text: str) -> str:
 
 
 def judge(job: dict, text: str, retold: bool = False) -> dict:
-    """The verdict on one job from its posting text. The aggregator's label plays no part in it."""
+    """The verdict on one job from its posting text: the level it asks for, whom it is for (students, a batch, people who
+    need a visa) and what it pays. The aggregator's label plays no part in it."""
     text = (text or "").strip()
+    req = _level(job, text, retold)
+    if len(text) >= MIN_TEXT and req["status"] != "no":
+        abroad = job.get("eligible_india") in NOT_IN_INDIA
+        if _students_only(text):
+            if abroad:
+                return {"status": "no", "why": STUDENTS, "rules": RULES}
+            req["students"] = True
+        elif not retold and _GRADUATE_OK_RX.search(text):
+            req["graduates"] = True
+        if not req.get("graduates") and _later_batch(text):
+            req["batch"] = _later_batch(text)
+        if job.get("eligible_india") == "maybe" or (job.get("remote") == "remote" and "IN" not in (job.get("countries") or [])):
+            if _ONLY_THERE_RX.search(text):  # also when a list called it worldwide
+                return {"status": "no", "why": THERE, "rules": RULES}
+            if _ANYWHERE_RX.search(text):
+                req["anywhere"] = True
+        stance = visa_stance(text) if abroad else ""
+        if stance == "no":
+            return {"status": "no", "why": NO_VISA, "rules": RULES}
+        if stance == "yes" and not retold:
+            req["visa"] = True
+        if not retold:
+            if _UNPAID_RX.search(text):
+                return {"status": "no", "why": UNPAID, "rules": RULES}
+            pay = _pay(text, job.get("seniority") == "intern" or job.get("employment_type") == "intern")
+            if pay:
+                req["pay"] = pay
+    req["rules"] = RULES
+    return req
+
+
+def _pay(text: str, intern: bool) -> dict | None:
+    """What the posting says it pays. An internship's stipend goes before the salary it promises for afterwards."""
+    for m in re.finditer(r"\bstipend\b.{0,60}", text, re.I | re.S) if intern else ():
+        pay = salary_from_text(m.group(0))
+        if pay:
+            return pay
+    return salary_from_text(text)
+
+
+def _level(job: dict, text: str, retold: bool) -> dict:
     level = _above_entry(job)
     if len(text) < MIN_TEXT:
         return {"status": "no", "why": level} if level else {"status": "unread", "why": ""}
@@ -232,8 +405,8 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
         sen, fit, exp, why = seniority_detail(job.get("title") or "", _required_part(text), job.get("employment_type") or "", "")
     if _advanced_degree_only(text):
         return {"status": "no", "why": "Masters/PhD only"}
-    if job.get("eligible_india") == "relocation" and work_auth_blocked(text):
-        return {"status": "no", "why": "needs a citizenship or work permit you do not have"}
+    if job.get("eligible_india") in NOT_IN_INDIA and work_auth_blocked(text):
+        return {"status": "no", "why": PERMIT}
     if fit >= 0.8 and not level:
         if retold and not re.search(r"title|intern", why):
             return {"status": "unread", "why": ""}
@@ -254,12 +427,12 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
 
 
 def apply_score(job: dict) -> None:
-    """Rank a role whose level nobody but a relay vouches for below the confirmed ones. Safe to call repeatedly."""
+    """Rank roles that may not be open to you below the confirmed ones. Safe to call repeatedly."""
     parts = dict(job.get("score_parts") or {})
     parts.pop("evidence", None)
-    if is_label_only(job):
-        pen = PENALTY.get((job.get("req") or {}).get("status") or "unread")
-        if pen:
-            parts["evidence"] = pen
+    if doubt(job):
+        parts["evidence"] = ABROAD_POINTS if job.get("eligible_india") == "relocation" else DOUBT_POINTS
+    elif is_label_only(job) and (job.get("req") or {}).get("status") == "unstated":
+        parts["evidence"] = UNSTATED_POINTS
     if parts:
         job["score_parts"], job["score"] = parts, round(sum(parts.values()), 1)

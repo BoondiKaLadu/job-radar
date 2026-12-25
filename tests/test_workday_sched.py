@@ -52,5 +52,39 @@ def test_breaker():
     print("ok   test_breaker")
 
 
+class Workday:
+    """Answers the first `good` searches with one posting each, then fails with `status`."""
+
+    def __init__(self, good, status):
+        self.left, self.status, self.n = good, status, 0
+
+    def post_json(self, url, json=None, headers=None):
+        if not json["searchText"] and json["limit"] == 1:
+            return {"facets": []}
+        if self.left <= 0:
+            raise HttpError(url, self.status, "no")
+        self.left, self.n = self.left - 1, self.n + 1
+        return {"jobPostings": [{"externalPath": f"/job/Pune/Software-Engineer-Intern_R{self.n}", "title": "Software Engineer Intern", "locationsText": "Pune, India"}]}
+
+    def get_json(self, url, headers=None):
+        return {"jobPostingInfo": {"jobDescription": "<p>Freshers welcome.</p>", "location": "Pune, India"}}
+
+
+def test_a_read_that_was_cut_short_closes_nothing():
+    boards.reset_workday_breaker()
+    for good, status, want in ((99, 0, None), (2, 429, "partial"), (0, 422, "http 422"), (0, 429, "http 429")):
+        b = board("acme|wd5|Careers", "workday-early", "bigtech", jobs=50, fresher=9)
+        _, res, err = boards._fetch_one(Workday(good, status), b, lambda j: True)
+        assert err == want and bool(res) == (good > 0), (good, status, err, res)
+        key = boards.board_key(b)
+        out = boards._fetch_boards(Workday(good, status), [b], lambda j: True, seconds=30, workers=1)
+        assert (key in out["fetched"]) == (want is None), (want, out["fetched"])  # only a full read is evidence that a job is gone
+        if want == "partial":
+            assert len(out["jobs"]) == 2 and b["fresher"] == 9 and b["jobs"] == 50 and b["fails"] == 0 and not out["per_company"], (b, out["counts"])
+    boards.reset_workday_breaker()
+    print("ok   test_a_read_that_was_cut_short_closes_nothing")
+
+
 test_schedule()
 test_breaker()
+test_a_read_that_was_cut_short_closes_nothing()

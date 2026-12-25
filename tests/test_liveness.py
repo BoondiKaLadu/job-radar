@@ -169,7 +169,7 @@ def test_api_beats_aggregator_page():
 # ------------------------------------------------------------- driver/state
 
 def test_priority_and_budget():
-    known = {"status": "ok", "why": ""}  # what the posting asks for has been read
+    known = {"status": "ok", "why": "", "rules": liveness.evidence.RULES}  # what the posting asks for has been read
     jobs = [job("old-open", "https://a.com/jobs/1", score=99, req=known, live={"status": "open", "checked_at": iso(NOW - timedelta(days=1))}),
             job("stale", "https://a.com/jobs/1", score=50, req=known, live={"status": "open", "checked_at": iso(NOW - timedelta(days=4))}),
             job("never", "https://a.com/jobs/1", score=10),

@@ -43,25 +43,51 @@ def job_comp(job, fx: dict, company: dict | None, stage: str = "") -> dict:
         posted["tier"] = tier_of_lpa(posted["lpa_high"])
         return posted
     cat = (company or {}).get("cat", "")
-    # Remote roles at global companies tend to pay global bands; plain India roles use the India tier.
-    return estimate(job.company_key, cat, job.title, fx, intern=job.employment_type == "intern", stage=stage)
+    return estimate(job.company_key, cat, job.title, fx, intern=job.employment_type == "intern", stage=stage,
+                    countries=job.countries or (["US"] if job.eligible_india == "relocation" else None))
+
+
+def pay_part(comp: dict | None, employment_type: str) -> float:
+    """Points for the pay, 0..35."""
+    comp, lpa_mid = comp or {}, None
+    if comp.get("lpa_low") is not None:
+        lpa_mid = (comp["lpa_low"] + comp["lpa_high"]) / 2
+    pay = _pay_points(lpa_mid)
+    if comp.get("is_stipend"):  # below the yearly scale, but Rs 30,000 a month still beats Rs 5,000
+        pay = max(pay, min(0.2, lpa_mid / 6 * 0.2))
+    if comp.get("source") != "posted":
+        pay *= 0.85  # estimates count a bit less than posted numbers
+    if employment_type == "intern" and comp.get("source") != "posted":
+        pay *= 0.6
+    if comp.get("period") == "hour" and employment_type in ("contract", "part-time", "freelance", ""):
+        pay *= 0.6  # hourly contract gigs: "x 2000 h/yr" overstates what is usually part-time, short-term work
+    return round(35 * pay, 1)
+
+
+def refresh_pay(job: dict, fx: dict) -> None:
+    """Pay of a stored job: what the link check read in the posting itself, else today's estimate (its board may not be
+    read again for hours). A salary that came with the job stays. Safe to call repeatedly."""
+    comp = job.get("comp") or {}
+    if comp.get("source") == "posted" or str(comp.get("source")).startswith("funding stage"):
+        return
+    new = normalise_salary((job.get("req") or {}).get("pay"), fx)
+    if new:
+        if new.get("is_stipend"):
+            new["note"] = "monthly stipend, annualised"
+        new["tier"] = tier_of_lpa(new["lpa_high"])
+    else:
+        new = estimate(job.get("company_key") or "", job.get("cat") or "", job.get("title") or "", fx, intern=job.get("employment_type") == "intern",
+                       countries=job.get("countries") or (["US"] if job.get("eligible_india") == "relocation" else None))
+    job["comp"] = new
+    if job.get("score_parts"):
+        job["score_parts"] = {**job["score_parts"], "pay": pay_part(new, job.get("employment_type") or "")}
+        job["score"] = round(sum(job["score_parts"].values()), 1)
 
 
 def score_job(job, signals: dict | None = None) -> None:
     signals = signals or {}
-    comp = job.comp or {}
-    lpa_mid = None
-    if comp.get("lpa_low") is not None:
-        lpa_mid = (comp["lpa_low"] + comp["lpa_high"]) / 2
-    pay = _pay_points(lpa_mid)
-    if comp.get("source") != "posted":
-        pay *= 0.85  # estimates count a bit less than posted numbers
-    if job.employment_type == "intern" and comp.get("source") != "posted":
-        pay *= 0.6
-    if comp.get("period") == "hour" and job.employment_type in ("contract", "part-time", "freelance", ""):
-        pay *= 0.6  # hourly contract gigs: "x 2000 h/yr" overstates what is usually part-time, short-term work
     parts = {
-        "pay": round(35 * pay, 1),
+        "pay": pay_part(job.comp, job.employment_type),
         "fresher_fit": round(20 * (job.fresher_fit or 0), 1),
         "role": round(15 * ROLE_WEIGHT.get(job.role_family, 0.1), 1),
         "fresh": round(15 * _freshness(job.posted_at, job.first_seen), 1),

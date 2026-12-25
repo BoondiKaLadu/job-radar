@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from radar.classify import (classify_job, eligible_for_india, experience_years, remote_info, role_family,  # noqa: E402
-                            title_geo, visa_sponsorship, work_auth_blocked)
+                            title_geo, visa_sponsorship, work_auth_blocked, detect_countries, seniority_detail)
 from radar.models import Job  # noqa: E402
 
 REMOTE = [  # location text -> (remote, scope)
@@ -63,11 +63,43 @@ VISA = [  # posting text -> (visa_sponsorship, work_auth_blocked)
     ("This position is subject to export control regulations (EAR).", (False, True)),
     ("Candidates must be eligible to work in the UK.", (False, True)),
     ("We do not offer visa sponsorship.", (False, False)),
+    # offers and refusals as real postings word them (859 company boards read in Dec 2026)
+    ("- Visa sponsorship and green card support for qualified candidates.", (True, False)),
+    ("Benefits:\n- Visa sponsorships\n- Free lunch", (True, False)),
+    ("- Full visa sponsorship and relocation support", (True, False)),
+    ("We offer full visa and relocation support for international candidates", (True, False)),
+    ("Our pay is competitive, and we offer visa sponsorship.", (True, False)),
+    ("We’re proud to support visa sponsorship for candidates who need it.", (True, False)),
+    ("We offer relocation assistance and sponsorship for a work visa.", (True, False)),
+    ("H-1B and Green Card sponsorship available for exceptional talent.", (True, False)),
+    ("If we make you an offer, we will make every reasonable effort to get you a visa.", (True, False)),
+    ("Visa sponsorship: We do sponsor visas! However, we aren't able to successfully sponsor visas for every role and every candidate.", (True, False)),
+    ("Visa sponsorship is available. We will provide the federal government with your Form I-9 information to confirm that you are "
+     "authorized to work in the U.S. If E-Verify cannot confirm this, we will tell you.", (True, False)),
+    ("Based in the US (or willing to relocate without visa assistance - TN considered).", (False, False)),
+    ("Visa Sponsorship: We are not currently able to sponsor visas for fellows.", (False, False)),
+    ("This position is not eligible for immigration sponsorship.", (False, False)),
+    ("Visa sponsorship\nNot available for this role", (False, False)),
+    ("Visa sponsorship: Not available", (False, False)),
+    ("Visa sponsorship: no", (False, False)),
+    ("Visa sponsorship: yes", (True, False)),
+    ("We offer visa sponsorship. No prior experience needed.", (True, False)),
+    ("Perks:\n- Visa sponsorship\n- No dress code", (True, False)),
+    ("We cannot offer relocation support but visa sponsorship is available.", (True, False)),
+    ("We don't care about degrees; we sponsor visas.", (True, False)),
+    ("Must be able to work here without current or future visa sponsorship.", (False, False)),
+    ("Will you now or in the future require visa sponsorship?", (False, False)),
+    ("Passage helps international students get admitted and helps with their visa.", (False, False)),
+    ("To participate you must have work authorization in the US, UK, or Canada.", (False, True)),
     ("Must be able to work in US time zones.", (False, False)),
     ("Only available in India.", (False, False)),
 ]
 
 ROLE = [  # (title, department) -> role_family
+    (("Product UI/UX Designer - Junior Level", ""), "design"),
+    (("Web Designer", ""), "design"),
+    (("UX Engineer", ""), "swe"),
+    (("Web Designer & Developer", ""), "swe"),
     # other engineering branches
     (("ASIC Engineer Intern, Physical Design", ""), "other"),
     (("Graduate Analog Design Engineer", "Hardware"), "other"),
@@ -272,6 +304,12 @@ def main() -> int:
         check(f"remote_info({loc!r})", remote_info(loc), want)
     for args, want in ELIGIBLE:
         check(f"eligible_for_india{args}", eligible_for_india(*args), want)
+    for text, want in (("Quincy, Massachusetts", ["US"]), ("US, Oregon, Hillsboro", ["US"]), ("Albuquerque, New Mexico", ["US"]), ("Mexico City", ["MX"]),
+                       ("Makati, NCR, Philippines", ["PH"]), ("Delhi NCR", ["IN"]), ("Lahore, Punjab, Pakistan", ["PK"]), ("Mohali, Punjab", ["IN"])):
+        check(f"countries({text!r})", detect_countries(text), want)
+    for title in ("Software Development Engineering - Advisor I", "Software Engineering LMTS"):
+        check(f"senior({title!r})", seniority_detail(title, "", "", "entry-level")[0], "senior")
+    check("post doc", seniority_detail("Associate Scientist, Post Doc Fellow", "", "", "entry-level")[1] < 0.8, True)
     for text, want in VISA:
         check(f"visa({text!r})", (visa_sponsorship(text), work_auth_blocked(text)), want)
     for (title, dept), want in ROLE:

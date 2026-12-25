@@ -622,7 +622,7 @@ def check_one(ctx: _Ctx, job: dict) -> Verdict:
                 v["req"] = evidence.judge(job, *evidence.page_text(_host(url), content))
         except Exception as exc:  # noqa: BLE001
             log.debug("requirements of %s unreadable: %s", job.get("url"), exc)
-        v.setdefault("req", {"status": "unread", "why": ""})
+        v.setdefault("req", {"status": "unread", "why": "", "rules": evidence.RULES})
     return v
 
 
@@ -666,8 +666,8 @@ def due(job: dict, now: datetime) -> int | None:
     age = now - at
     if live.get("status") == "closed":
         return 0 if age >= CONFIRM_GAP else None
-    if live.get("status") == "open" and "req" not in job:
-        return 2
+    if live.get("status") == "open" and (job.get("req") or {}).get("rules") != evidence.RULES:
+        return 2  # never read, or read under older rules
     limit = RECHECK_UNKNOWN if live.get("status") == "unknown" else RECHECK_AFTER
     return 3 if age >= limit else None
 
@@ -787,12 +787,15 @@ def apply_liveness(state_jobs: dict, results: dict, now: datetime | None = None,
         req = v.get("req") or {}
         if v.get("status") == "open" and req.get("status") == "no":
             _bury(job, tombstones, now)
-            if refuted is not None and job.get("dkey"):
+            if refuted is not None and job.get("dkey") and evidence.refutes_level(req):
                 refuted[job["dkey"]] = iso(now)
             del state_jobs[jid]
             counts["not_fresher"] += 1
             continue
-        if req and not (req.get("status") == "unread" and (job.get("req") or {}).get("status") in ("ok", "vague", "unstated")):
+        old = job.get("req") or {}
+        if req and req.get("status") == "unread" and old.get("status") in ("ok", "vague", "unstated"):
+            job["req"] = {**old, "rules": req.get("rules")}  # unreadable this time: what we knew stands
+        elif req:
             job["req"] = {**req, "at": v.get("checked_at")}
         job["live"] = live
     if tombstones is not None:

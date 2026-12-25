@@ -15,6 +15,11 @@ class Record:
         return cls(**{k: v for k, v in data.items() if k in names})
 
 
+class Partial(list):
+    """Jobs of a board that could not be read to the end (throttled, out of time). They may be added; that a stored job is
+    not among them says nothing about whether it is still open."""
+
+
 @dataclass
 class Job(Record):
     """One job opening, normalised across every source."""

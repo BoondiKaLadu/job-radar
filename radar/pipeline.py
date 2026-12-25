@@ -18,7 +18,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 import yaml
 
 from . import ats, boards, digest, evidence, liveness, notify, rank, registry, sources
-from .classify import (TECH_FAMILIES, classify_job, detect_countries, eligible_for_india, may_be_tech, remote_info,
+from .classify import (TECH_FAMILIES, classify_job, detect_countries, eligible_for_india, may_be_tech, remote_info, seniority_detail,
                        role_family)
 from .config import ROOT, secret
 from .contacts import cold_email, hunter_domain, job_links, people
@@ -596,7 +596,10 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         # else: a vague title keeps the family its full description gave it (state doesn't keep that text)
         return j.get("role_family") in fams and may_be_tech(j.get("title", ""), j.get("department", ""))
 
-    for jid in [i for i, j in state["jobs"].items() if (j.get("fresher_fit") or 0) < gate or not _fam_ok(j)]:
+    def _title_ok(j: dict) -> bool:  # senior, "2-4 years" or PhD-only by its title alone
+        return seniority_detail(j.get("title") or "", "", j.get("employment_type") or "", "")[1] >= 0.5
+
+    for jid in [i for i, j in state["jobs"].items() if (j.get("fresher_fit") or 0) < gate or not _fam_ok(j) or not _title_ok(j)]:
         del state["jobs"][jid]  # stored under an older, looser rule: not provably open to freshers / not a tech role
     elig = set(cfg["jobs"].get("eligibility") or [])
     for jid, j in list(state["jobs"].items()):  # re-check reachability from India with the current rules
@@ -645,6 +648,7 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
     for k in [k for k, at in refuted.items() if (age_days(at) or 0) > evidence.REFUTED_DAYS]:
         del refuted[k]
     for j in state["jobs"].values():
+        rank.refresh_pay(j, fx)
         evidence.apply_score(j)
     # never alert a job that was just dropped or is waiting for a second closed verdict (and use its record as it is now)
     new_jobs = [state["jobs"][j["id"]] for j in new_jobs if j["id"] in state["jobs"]]
@@ -798,8 +802,8 @@ def pick_alerts(cfg: dict, state: dict, new_jobs, new_funding, new_events, silen
     for j in sorted(new_jobs, key=lambda j: -(j.get("score") or 0)):
         if _was_notified(state, j) or (j.get("score") or 0) < a.get("job_min_score", 55):
             continue
-        if (j.get("live") or {}).get("status") == "closed":
-            continue
+        if (j.get("live") or {}).get("status") == "closed" or not evidence.confirmed(j):
+            continue  # unconfirmed: stays pending for 2 days, so it alerts if a later check confirms it
         ex = j.get("extra") or {}
         posted = age_days(j.get("posted_at"))
         if ex.get("evergreen") or (posted or 0) > 7:
@@ -971,6 +975,8 @@ def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode
         row["eligibility_tags"] = (j.get("extra") or {}).get("eligibility")
         row["new"] = (age_days(j.get("first_seen")) or 99) <= 1
         row["why"], row["confirmed"] = evidence.explain(j)
+        if j.get("source") in evidence.RELAYS and not (j.get("req") or {}).get("visa"):
+            row["visa_sponsorship"] = False  # a list's claim, not the company's
         row["apply_url"] = j.get("official_url") or j.get("apply_url")
         jobs.append(row)
     jobs.sort(key=lambda r: -(r.get("score") or 0))

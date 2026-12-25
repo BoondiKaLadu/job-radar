@@ -26,7 +26,7 @@ import time
 
 from .classify import TECH_FAMILIES, detect_countries, experience_years, is_india_text, may_be_tech, remote_info, role_family
 from .http import Http, HttpError
-from .models import Job
+from .models import Job, Partial
 from .util import html_to_text, iso, parse_time
 
 log = logging.getLogger("radar.bigtech")
@@ -594,7 +594,8 @@ def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detai
     instead of re-trying every keyword each run.
 
     Workday answers in 1-4 s per request and throttles bursts, so the tenant gets a wall-clock `budget`: searches stop
-    at 60% of it (most productive keywords run first) and detail fetches stop at the full budget."""
+    at 60% of it (most productive keywords run first) and detail fetches stop at the full budget. When a search was cut
+    short or failed the result is a Partial list; when every one failed the error is raised."""
     start = time.monotonic()
     search_until, detail_until = start + budget * 0.6, start + budget
     tenant, wd, site = slug.split("|")
@@ -603,6 +604,8 @@ def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detai
     found: dict[str, dict] = {}
     india: dict[str, dict] = {}
     verify: dict[str, dict] = {}  # India postings with plain tech titles: shipped only if the description allows
+    cut: list = []  # why searches were cut short: an exception, or None for the time budget
+    answered = 0
 
     def post(kw: str, facets: dict, offset: int = 0, limit: int = 20) -> dict:
         return http.post_json(api, json={"appliedFacets": facets, "limit": limit, "offset": offset, "searchText": kw},
@@ -610,15 +613,19 @@ def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detai
 
     def run(kw: str, pages: int, facets: dict, into: dict, scan_all: bool = False) -> bool:
         """False when the host blocks us (429/403): stop all further requests."""
+        nonlocal answered
         for page in range(pages):
             if time.monotonic() > search_until:
+                cut.append(None)
                 log.info("workday-early %s: search budget used, skipping '%s' and later keywords", company, kw)
                 return False
             try:
                 data = post(kw, facets, page * 20)
             except Exception as exc:  # noqa: BLE001
                 log.warning("workday-early %s '%s': %s", company, kw, exc)
+                cut.append(exc)
                 return not ("429" in str(exc) or "403" in str(exc))
+            answered += 1
             posts = data.get("jobPostings") or []
             good = 0
             for p in posts:
@@ -658,7 +665,10 @@ def workday_early(http: Http, slug: str, company: str, max_pages: int = 3, detai
         merged.setdefault(path, p)
     for path, p in found.items():
         merged.setdefault(path, p)
-    return _wd_jobs(http, host, tenant, site, company, merged, detail_cap, set(verify) - set(india), detail_until)
+    if not answered and any(cut):
+        raise next(e for e in cut if e)  # e.g. a site that moved: HTTP 422 on every search
+    jobs = _wd_jobs(http, host, tenant, site, company, merged, detail_cap, set(verify) - set(india), detail_until)
+    return Partial(jobs) if cut else jobs
 
 
 def _wd_jobs(http: Http, host: str, tenant: str, site: str, company: str, found: dict[str, dict], detail_cap: int,
