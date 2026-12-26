@@ -134,10 +134,12 @@ const GROUPS = {
 const CAT_GROUP = { bigtech: "big", "global-product": "big", "remote-global": "big", semis: "big", "finance-mnc": "big",
   "ai-lab": "ai", "ai-startup": "ai", "india-ai": "ai", "india-unicorn": "india", "india-saas": "india", "india-startup": "india",
   "india-deeptech": "india", quant: "quant", "it-services": "mass", "mass-recruiter": "mass" };
-const JOB_DEFAULT = { q: "", fam: "", type: "", where: "", elig: "", minPay: 0, posted: false, age: "", group: "", fresher: false, sort: "score" };
+const JOB_DEFAULT = { q: "", fam: "", type: "", where: "", elig: "", minPay: 0, posted: false, age: "", group: "", fresher: false, visa: false, aifin: false, sort: "score" };
 const JOB_PRESETS = {
   "Highest pay (India-eligible)": { sort: "pay", elig: "yes" },
   "AI / ML roles": { fam: "ai-ml" },
+  "🛂 Visa sponsorship": { visa: true },
+  "🏦 AI + Finance": { aifin: true },
   "Part-time / contract": { type: "part-time" },
   "Internships": { type: "intern" },
   "Remote, worldwide": { where: "remote" },
@@ -166,6 +168,8 @@ function jobMatch(j, f) {
   if (f.age) { const a = days(j.posted_at || j.first_seen); if (a === null || a > +f.age) return false; }
   if (f.group) { const g = CAT_GROUP[j.cat] || "other"; if (g !== f.group) return false; }
   if (f.fresher && (j.fresher_fit || 0) < 0.8) return false;
+  if (f.visa && !j.visa_sponsorship) return false;
+  if (f.aifin && !j.aifin) return false;
   return true;
 }
 const SORTS = {
@@ -182,7 +186,7 @@ function liveBadge(l) {
 function jobCard(j) {
   const parts = j.score_parts || {};
   const tip = Object.entries(parts).map(([k, v]) => `${k}: ${v}`).join("\n");
-  const elig = { yes: "✅ open to India", relocation: "✈️ visa/relocation", maybe: "❓ check location", no: "⛔ not India" }[j.eligible_india] || "";
+  const elig = { yes: "✅ open to India", relocation: "✈️ visa/relocation", maybe: "❓ check location", abroad: "✈️ abroad", no: "⛔ not India" }[j.eligible_india] || "";
   const posted = j.posted_at ? `posted ${ago(j.posted_at)}` : `seen ${ago(j.first_seen)}`;
   const exp = j.experience_years ? `${j.experience_years[0]}${j.experience_years[1] && j.experience_years[1] !== j.experience_years[0] ? "–" + j.experience_years[1] : "+"} yrs` : "";
   const email = (j.emails || [])[0];
@@ -191,7 +195,7 @@ function jobCard(j) {
     <div class="row"><div style="flex:1;min-width:240px">
       <div class="title">${link(j.url, esc(j.title.slice(0, 140)))}</div>
       <div class="sub"><b>${esc(j.company)}</b> · ${esc((j.location || "").slice(0, 90) || "—")} · <span class="small">${posted} · via ${esc(j.source)}</span></div>
-      <div class="badges">${isNew(j) ? '<span class="b new">NEW</span>' : ""}${pay(j.comp)}
+      <div class="badges">${isNew(j) ? '<span class="b new">NEW</span>' : ""}${(j.perks || []).map((t) => `<span class="b perk">${esc(t)}</span>`).join("")}${j.bond ? '<span class="b dl" title="Listed because it states top pay and offers three or more good things">📝 bond</span>' : ""}${pay(j.comp)}
         <span class="b ${j.role_family === "ai-ml" ? "ai" : ""}">${esc(j.role_family)}</span>
         <span class="b">${esc(j.seniority || "")}${exp ? " · " + exp : ""}</span>
         ${!j.why ? "" : j.confirmed === false ? `<span class="b est" title="Check the requirements before you apply">⚠ ${esc(j.why)}</span>`
@@ -200,11 +204,11 @@ function jobCard(j) {
         ${j.remote ? `<span class="b">${esc(j.remote)}${j.remote_scope && j.remote_scope !== "unspecified" ? " · " + esc(j.remote_scope) : ""}</span>` : ""}
         ${elig ? `<span class="b">${elig}</span>` : ""}
         ${j.deadline ? `<span class="b dl">⏰ ${fmtDate(j.deadline)} (${until(j.deadline)})</span>` : ""}
-        ${j.visa_sponsorship ? '<span class="b">visa sponsorship</span>' : ""}
         ${liveBadge(j.live)}
       </div></div>
       <div class="score" title="${esc(tip)}">${Math.round(j.score)}<small>score</small></div></div>
     <div class="actions">${link(j.apply_url || j.url, "Apply ↗", "btn primary")}${mailBtn}${trackBtn(j.id, "job", j.title, j.company, j.url)}</div>
+    ${j.aifin && j.aifin !== "AI + finance" ? `<div class="small muted">🏦 ${esc(j.aifin.slice(0, 200))}</div>` : ""}
     <details class="more"><summary>3 people to email · same role on other sites · details</summary>
       ${peopleBlock(j.company, { email })}${boardsBlock(j.company, j.title)}
       ${j.snippet ? `<div class="snippet">${esc(j.snippet)}…</div>` : ""}</details></div>`;
@@ -219,11 +223,53 @@ const REMOTE_PRESETS = {
   "Remote full-time (open to India)": { where: "remote", type: "full-time" },
   "Remote, new in 3 days": { where: "anyremote", age: "3", sort: "new" },
 };
+const AIFIN_DEFAULT = { ...JOB_DEFAULT, aifin: true };
+const AIFIN_PRESETS = {
+  "Visa sponsorship": { aifin: true, visa: true },
+  "Highest pay": { aifin: true, sort: "pay" },
+  "In India": { aifin: true, where: "india" },
+  "Remote": { aifin: true, where: "anyremote" },
+  "Abroad": { aifin: true, where: "abroad" },
+  "Full-time": { aifin: true, type: "full-time" },
+  "Internships": { aifin: true, type: "intern" },
+  "Quant / trading": { aifin: true, fam: "quant" },
+  "New in 3 days": { aifin: true, age: "3", sort: "new" },
+};
+const VISA_DEFAULT = { ...JOB_DEFAULT, visa: true };
+const VISA_PRESETS = {
+  "AI + Finance": { visa: true, aifin: true },
+  "Highest pay": { visa: true, sort: "pay" },
+  "Full-time": { visa: true, type: "full-time" },
+  "Internships": { visa: true, type: "intern" },
+  "AI / ML": { visa: true, fam: "ai-ml" },
+  "New in 3 days": { visa: true, age: "3", sort: "new" },
+};
+const JOB_TABS = {
+  jobs: { presets: JOB_PRESETS, def: JOB_DEFAULT, note: "" },
+  aifin: { presets: AIFIN_PRESETS, def: AIFIN_DEFAULT, lock: { aifin: true },
+    note: "Beginner openings at companies that combine AI and finance, anywhere in the world. Some postings abroad do not mention visas: those say so, so ask before you spend time on them. All the companies are listed below the openings." },
+  visa: { presets: VISA_PRESETS, def: VISA_DEFAULT, lock: { visa: true }, note: "Beginner jobs whose own posting offers visa sponsorship. A job list's claim alone does not count." },
+  remote: { presets: REMOTE_PRESETS, def: REMOTE_DEFAULT, note: 'Remote AI / ML / software jobs. "Open to India" = remote worldwide, India or APAC. "Any country" also shows remote roles limited to one country (US-only etc.): check the location before applying.' },
+};
+const REGION = (() => { try { return new Intl.DisplayNames(["en"], { type: "region" }); } catch { return null; } })();
+const countryName = (c) => { try { return (c && REGION && REGION.of(c)) || c || ""; } catch { return c; } };
+function firmRows() {
+  const q = (document.getElementById("firmQ") || {}).value || "", words = q.toLowerCase();
+  const rows = (D.aifin || []).filter((c) => !words || `${c.name} ${c.what} ${c.segment} ${countryName(c.country)} ${c.place}`.toLowerCase().includes(words));
+  document.getElementById("firmCount").textContent = `${rows.length} AI + finance companies${rows.length > firmsShown ? `, showing ${firmsShown}` : ""}`;
+  document.getElementById("firms").innerHTML = rows.slice(0, firmsShown).map((c) => `<tr>
+    <td><b>${esc(c.name)}</b><div class="small muted">${esc([countryName(c.country) || c.place, c.segment].filter(Boolean).join(" · "))}</div></td><td class="small">${esc(c.what)}</td>
+    <td>${c.fresher_roles ? `<b class="ok">${c.fresher_roles}</b>` : "0"}<span class="small muted"> of ${c.watched ? c.open_roles : "?"}</span></td>
+    <td class="small">${link(c.careers_url, "Careers")} · ${link(L.people(c.name, "recruiter OR talent acquisition"), "Recruiter")} · ${link(L.people(c.name, "founder OR CTO"), "Founder")}</td>
+    <td class="small">${c.watched ? "✔ watched" : '<span class="muted">open its page</span>'}</td></tr>`).join("");
+  document.getElementById("firmMore").hidden = rows.length <= firmsShown;
+}
+let firmsShown = 60;
 function renderJobs(el, key = "jobs") {
-  const remoteTab = key === "remote";
-  const P = remoteTab ? REMOTE_PRESETS : JOB_PRESETS;
-  const f = { ...(remoteTab ? REMOTE_DEFAULT : JOB_DEFAULT), ...LS.get("f." + key, {}) };
-  el.innerHTML = `${remoteTab ? '<div class="note">Remote AI / ML / software jobs. "Open to India" = remote worldwide, India or APAC. "Any country" also shows remote roles limited to one country (US-only etc.): check the location before applying.</div>' : ""}<div class="presets">${Object.keys(P).map((p) => `<button class="chip" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
+  const remoteTab = key === "remote", T = JOB_TABS[key];
+  const P = T.presets;
+  const f = { ...T.def, ...LS.get("f." + key, {}), ...(T.lock || {}) };
+  el.innerHTML = `${T.note ? `<div class="note">${esc(T.note)}</div>` : ""}<div class="presets">${Object.keys(P).map((p) => `<button class="chip" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
       <button class="chip" data-preset="">Reset</button></div>
     <div class="filters">
       <input type="search" data-f="q" placeholder="Search title, company, city…" value="${esc(f.q)}">
@@ -236,10 +282,16 @@ function renderJobs(el, key = "jobs") {
       <label>Min pay <input type="number" min="0" max="200" step="1" data-f="minPay" value="${f.minPay || ""}" placeholder="LPA" style="width:70px"></label>
       <label><input type="checkbox" data-f="posted" ${f.posted ? "checked" : ""}> pay posted</label>
       ${remoteTab ? `<label><input type="checkbox" data-f="techOnly" ${f.techOnly ? "checked" : ""}> tech roles only</label>` : ""}
+      ${key === "visa" ? "" : `<label><input type="checkbox" data-f="visa" ${f.visa ? "checked" : ""}> visa sponsorship</label>`}
+      ${key === "aifin" ? "" : `<label><input type="checkbox" data-f="aifin" ${f.aifin ? "checked" : ""}> AI + Finance</label>`}
       <select data-f="sort">${opt(f.sort, [["score", "Sort: best match"], ["pay", "Sort: highest pay"], ["new", "Sort: newest"], ["deadline", "Sort: deadline"]])}</select>
-    </div><div class="count" id="count"></div><div class="list" id="list"></div>`;
+    </div><div class="count" id="count"></div><div class="list" id="list"></div>${key !== "aifin" ? "" : `<h2 style="margin-top:28px">All AI + finance companies</h2>
+      <div class="filters"><input type="search" id="firmQ" placeholder="Company, country, what it does…"></div><div class="count" id="firmCount"></div>
+      <div class="tablewrap"><table><thead><tr><th>Company</th><th>What it does</th><th>Beginner roles</th><th>Links</th><th>Openings</th></tr></thead><tbody id="firms"></tbody></table></div>
+      <button class="btn more-btn" data-act="moreFirms" id="firmMore">Show more companies</button>`}`;
   const rows = D.jobs.filter((j) => jobMatch(j, f)).sort(SORTS[f.sort] || SORTS.score);
   paint(key, rows, jobCard, `${rows.length} of ${D.jobs.length} open roles · work culture: open a card → Glassdoor / AmbitionBox`);
+  if (key === "aifin") firmRows();
 }
 
 // ================================================================ FUNDING
@@ -574,9 +626,9 @@ function paint(tab, rows, card, label) {
   list.innerHTML = rows.slice(0, shown[tab]).map(card).join("") || '<p class="muted">Nothing matches these filters.</p>';
   if (rows.length > shown[tab]) list.insertAdjacentHTML("beforeend", `<button class="btn more-btn" data-act="more">Show ${Math.min(PAGE, rows.length - shown[tab])} more</button>`);
 }
-const RENDER = { jobs: (el) => renderJobs(el, "jobs"), remote: (el) => renderJobs(el, "remote"), funding: renderFunding, yc: renderYC, events: (el) => renderEvents(el, false), exams: (el) => renderEvents(el, true),
+const RENDER = { jobs: (el) => renderJobs(el, "jobs"), aifin: (el) => renderJobs(el, "aifin"), visa: (el) => renderJobs(el, "visa"), remote: (el) => renderJobs(el, "remote"), funding: renderFunding, yc: renderYC, events: (el) => renderEvents(el, false), exams: (el) => renderEvents(el, true),
   companies: renderCompanies, links: renderLinks, tracker: renderTracker, profile: renderProfile, status: renderStatus };
-const PRESETS = { jobs: [JOB_PRESETS, JOB_DEFAULT], remote: [REMOTE_PRESETS, REMOTE_DEFAULT], funding: [FUND_PRESETS, FUND_DEFAULT], yc: [YC_PRESETS, YC_DEFAULT], events: [EV_PRESETS, EV_DEFAULT], exams: [EXAM_PRESETS, EX_DEFAULT] };
+const PRESETS = { jobs: [JOB_PRESETS, JOB_DEFAULT], aifin: [AIFIN_PRESETS, AIFIN_DEFAULT], visa: [VISA_PRESETS, VISA_DEFAULT], remote: [REMOTE_PRESETS, REMOTE_DEFAULT], funding: [FUND_PRESETS, FUND_DEFAULT], yc: [YC_PRESETS, YC_DEFAULT], events: [EV_PRESETS, EV_DEFAULT], exams: [EXAM_PRESETS, EX_DEFAULT] };
 let tab = "jobs";
 let renderQueued = false;  // fresh data is waiting for you to leave a filter box or note
 function render() {
@@ -603,6 +655,7 @@ document.addEventListener("click", (ev) => {
     shown[tab] = PAGE; return render();
   }
   const a = t.dataset.act;
+  if (a === "moreFirms") { firmsShown += 100; return firmRows(); }
   if (a === "more") { shown[tab] += PAGE; return render(); }
   if (a === "track") { toggleTrack({ id: t.dataset.id, kind: t.dataset.kind, title: t.dataset.title, company: t.dataset.company, url: t.dataset.url }); return render(); }
   if (a === "untrack") { const tr = tracked(); delete tr[t.dataset.id]; LS.set("tracker", tr); updateTrackCount(); return render(); }
@@ -635,7 +688,8 @@ document.addEventListener("input", (ev) => {
     clearTimeout(typing);
     typing = setTimeout(() => { const pos = t.selectionStart; render(); const again = document.querySelector(`[data-f="${t.dataset.f}"]`);
       if (again && (again.type === "search" || again.type === "number")) { again.focus(); try { again.setSelectionRange(pos, pos); } catch {} } }, t.type === "search" || t.type === "number" ? 350 : 0);
-  } else if (t.dataset.p) { const p = LS.get("profile", {}); p[t.dataset.p] = t.value; LS.set("profile", p); }
+  } else if (t.id === "firmQ") { firmsShown = 60; firmRows(); }
+  else if (t.dataset.p) { const p = LS.get("profile", {}); p[t.dataset.p] = t.value; LS.set("profile", p); }
   else if (t.id === "tpl") LS.set("template", t.value);
   else if (t.dataset.act === "note") { const tr = tracked(); if (tr[t.dataset.id]) { tr[t.dataset.id].note = t.value; LS.set("tracker", tr); } }
 });
@@ -646,11 +700,16 @@ document.addEventListener("change", (ev) => {
 window.addEventListener("hashchange", () => go(location.hash.slice(1)));
 
 // ----------------------------------------------------------------- boot
+function showCounts() {
+  document.getElementById("aifinCount").textContent = D.jobs.filter((j) => j.aifin).length || "";
+  document.getElementById("visaCount").textContent = D.jobs.filter((j) => j.visa_sponsorship).length || "";
+}
 async function load() {
   const get = (n, d) => fetch(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
   const yc = get("yc", { companies: [], latest_batches: [] });  // the biggest file: the other tabs do not wait for it
-  [D.jobs, D.funding, D.events, D.companies, D.meta] = await Promise.all([
-    get("jobs", []), get("funding", []), get("events", []), get("companies", []), get("meta", {})]);
+  [D.jobs, D.funding, D.events, D.companies, D.meta, D.aifin] = await Promise.all([
+    get("jobs", []), get("funding", []), get("events", []), get("companies", []), get("meta", {}), get("aifin", [])]);
+  showCounts();
   yc.then((v) => { D.yc = v; if (tab === "yc") render(); });
   showUpdated();
   updateTrackCount();
@@ -704,7 +763,7 @@ async function refresh() {
     const m = await fresh("meta");
     const partial = !D.jobs.length || !(D.yc.companies || []).length;  // a file failed to load earlier: fetch it again
     if (!m || !m.updated_at || (m.updated_at === (D.meta || {}).updated_at && !partial)) return;
-    const [jobs, funding, events, companies] = await Promise.all([fresh("jobs"), fresh("funding"), fresh("events"), fresh("companies")]);
+    const [jobs, funding, events, companies, aifin] = await Promise.all([fresh("jobs"), fresh("funding"), fresh("events"), fresh("companies"), fresh("aifin")]);
     if (!Array.isArray(jobs)) return;  // caught mid-deploy: try again on the next tick
     const known = new Set((D.jobs || []).map((j) => j.id));
     const added = known.size ? jobs.filter((j) => !known.has(j.id)).length : 0;
@@ -712,6 +771,8 @@ async function refresh() {
     if (Array.isArray(funding)) D.funding = funding;
     if (Array.isArray(events)) D.events = events;
     if (Array.isArray(companies)) D.companies = companies;
+    if (Array.isArray(aifin)) D.aifin = aifin;
+    showCounts();
     fresh("yc").then((v) => { if (v) { D.yc = v; if (tab === "yc") safeRender(); } });
     updateTrackCount();
     safeRender();

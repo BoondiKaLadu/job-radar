@@ -12,7 +12,7 @@ from .util import age_days, now_utc, parse_time
 
 ROLE_WEIGHT = {"ai-ml": 1.0, "swe": 0.9, "quant": 0.9, "data": 0.7, "devops": 0.6, "security": 0.55, "qa": 0.4,
                "product": 0.3, "design": 0.2, "other": 0.1}
-ELIG_WEIGHT = {"yes": 1.0, "relocation": 0.85, "maybe": 0.5, "no": 0.0}
+ELIG_WEIGHT = {"yes": 1.0, "relocation": 0.85, "maybe": 0.5, "abroad": 0.4, "no": 0.0}
 
 
 def _pay_points(lpa_mid: float | None) -> float:

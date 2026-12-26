@@ -17,7 +17,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import yaml
 
-from . import ats, boards, digest, evidence, liveness, notify, rank, registry, sources
+from . import aifin, ats, boards, digest, evidence, liveness, notify, rank, registry, sources
 from .classify import (TECH_FAMILIES, classify_job, detect_countries, eligible_for_india, may_be_tech, remote_info, seniority_detail,
                        role_family)
 from .config import ROOT, secret
@@ -308,7 +308,7 @@ def fresher_keep(cfg: dict):
     gate = jcfg.get("min_fresher_fit", 0.8)
 
     def keep(j) -> bool:
-        return j.role_family in fams and j.fresher_fit >= gate and (not elig or j.eligible_india in elig)
+        return j.role_family in fams and j.fresher_fit >= gate and (not elig or j.eligible_india in elig or j.eligible_india == "abroad")
 
     return keep
 
@@ -572,6 +572,8 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         funded = [{"name": f["company"], "key": f["company_key"], "domain": f.get("domain", ""), "cat": ""}
                   for f in state["funding"].values() if f.get("small")]
         boards.discover(http, boards_reg, funded, "funding", budget=40)
+        boards.discover(http, boards_reg, [{"name": c["name"], "key": k, "domain": c.get("domain", ""), "cat": ""} for k, c in aifin.companies().items() if not c.get("slug")],
+                        "aifin", budget=150 if mode == "full" else 40)
     for b in boards_reg.values():
         if b.get("status") == "live":
             companies_by_key.setdefault(b["company_key"], {"name": b["name"], "key": b["company_key"], "cat": b.get("cat", ""),
@@ -611,7 +613,11 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
             j["posted_at"] = iso(parse_time(j["posted_at"])) if parse_time(j["posted_at"]) else None
         j["remote"], j["remote_scope"] = rem or j.get("remote", ""), scope
         j["eligible_india"] = eligible_for_india(ctry, j["remote"], scope, bool(j.get("visa_sponsorship")))
-        if elig and j["eligible_india"] not in elig:
+        if aifin.member(j.get("company_key"), j.get("company_domain") or ""):
+            j.setdefault("extra", {}).setdefault("aifin", aifin.member(j["company_key"])["what"] or "AI + finance")
+        if j["eligible_india"] == "no" and (j.get("extra") or {}).get("aifin"):
+            j["eligible_india"] = "abroad"
+        if elig and j["eligible_india"] not in elig and j["eligible_india"] != "abroad":
             del state["jobs"][jid]
     dead = state.setdefault("dead_jobs", {})  # confirmed-closed links: an aggregator must not re-add them
     liveness.forget_rule_tombstones(state)
@@ -648,9 +654,12 @@ def run(cfg: dict, mode: str = "full", notify_enabled: bool = True, site_url: st
         health["Posting checks"] = f"error: {str(exc)[:160]}"
     for k in [k for k, at in refuted.items() if (age_days(str(at).partition("|")[0]) or 0) > evidence.REFUTED_DAYS]:
         del refuted[k]
-    for j in state["jobs"].values():
+    for jid, j in list(state["jobs"].items()):
         rank.refresh_pay(j, fx)
         evidence.apply_score(j)
+        if not evidence.bond_ok(j):
+            liveness.bury_by_rule(j, dead)
+            del state["jobs"][jid]
     # never alert a job that was just dropped or is waiting for a second closed verdict (and use its record as it is now)
     new_jobs = [state["jobs"][j["id"]] for j in new_jobs if j["id"] in state["jobs"]]
     new_jobs = [j for j in new_jobs if (j.get("live") or {}).get("status") != "closed"]
@@ -801,7 +810,7 @@ def pick_alerts(cfg: dict, state: dict, new_jobs, new_funding, new_events, silen
         items.append(it)
     jobs = []
     for j in sorted(new_jobs, key=lambda j: -(j.get("score") or 0)):
-        if _was_notified(state, j) or (j.get("score") or 0) < a.get("job_min_score", 55):
+        if _was_notified(state, j) or (j.get("score") or 0) < a.get("job_min_score", 55) - (10 if (j.get("extra") or {}).get("aifin") else 0):
             continue
         if (j.get("live") or {}).get("status") == "closed" or not evidence.alertable(j):
             continue  # unconfirmed: stays pending for 2 days, so it alerts if a later check confirms it
@@ -978,6 +987,8 @@ def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode
         row["why"], row["confirmed"] = evidence.explain(j)
         if j.get("source") in evidence.RELAYS and not (j.get("req") or {}).get("visa"):
             row["visa_sponsorship"] = False  # a list's claim, not the company's
+        row["perks"], row["aifin"] = evidence.perks(j), (j.get("extra") or {}).get("aifin") or ""
+        row["bond"] = bool((j.get("req") or {}).get("bond"))
         row["apply_url"] = j.get("official_url") or j.get("apply_url")
         jobs.append(row)
     jobs.sort(key=lambda r: -(r.get("score") or 0))
@@ -1040,6 +1051,19 @@ def write_site(state, yc, companies, per_company, fx, health, fhealth, now, mode
                           "open_roles": (careers_for(c["key"]) or {}).get("open_roles", 0)})
     atomic_write_json(os.path.join(SITE_DATA, "yc.json"), {"latest_batches": sorted(latest, key=_batch_order, reverse=True),
                                                            "companies": yc_rows}, indent=None)
+
+    openings: dict = {}
+    for r in jobs:
+        if r["aifin"]:
+            openings.setdefault(r["company_key"], []).append(r)
+    firms = {k: {f: c.get(f, "") for f in ("name", "domain", "country", "place", "segment", "what", "careers_url")} for k, c in aifin.companies().items()}
+    for k, rs in openings.items():  # a company that calls itself AI + finance in its posting
+        firms.setdefault(k, {"name": rs[0]["company"], "domain": "", "country": "", "place": rs[0].get("location") or "", "segment": "found by its own posting", "what": rs[0]["aifin"][:140], "careers_url": ""})
+    for k, f in firms.items():
+        b = boards_by_co.get(k) or {}
+        f.update(key=k, fresher_roles=len(openings.get(k, [])), open_roles=b.get("jobs", 0), watched=bool(b),
+                 careers_url=(_board_url(b["ats"], b["slug"]) if b else "") or f["careers_url"] or (f"https://{f['domain']}" if f["domain"] else ""))
+    atomic_write_json(os.path.join(SITE_DATA, "aifin.json"), sorted(firms.values(), key=lambda f: (-f["fresher_roles"], -f["open_roles"], f["name"].lower())), indent=None)
 
     from .comp import estimate
     open_jobs_by_co: dict = {}

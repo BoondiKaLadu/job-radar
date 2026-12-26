@@ -51,6 +51,7 @@ textarea { width: 100%; min-height: 160px; }
 .b.p2 { color: #fff; background: var(--purple); border-color: var(--purple); }
 .b.p3 { color: var(--text); }
 .b.ai { color: var(--pink); }
+.b.perk { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); font-weight: 600; }
 .b.dl { color: var(--warn); }
 .score { min-width: 54px; text-align: center; border-radius: 8px; padding: 4px 6px; font-weight: 700; font-size: 16px;
   background: var(--panel2); border: 1px solid var(--line); cursor: help; }

@@ -29,10 +29,11 @@ RELAYS = {"gullyhire", "devsunite", "vansh", "zapply", "lampzi", "tivrin", "spee
           "himalayas", "jobicy", "weworkremotely", "remotive", "remoteok", "workingnomads", "jobspresso", "nodesk",
           "realworkfromanywhere", "jobscollider", "arbeitnow", "adzuna", "jooble"}
 DOUBT_POINTS, UNSTATED_POINTS = -10.0, -4.0  # a role that may not be open to you; one whose level only a relay vouches for
+AIFIN_POINTS = 6.0  # AI + finance companies come first
 ABROAD_POINTS = -25.0  # abroad, and the company itself does not say that it takes graduates or sponsors visas: rarely reachable
 NEWEST_BATCH = 2026  # you have graduated: roles kept for a later batch are mostly for people who are still studying
 RULES = code_version("evidence.py", "classify.py")  # stored with each verdict: changed rules read every posting again
-NOT_IN_INDIA = ("relocation", "maybe")  # abroad with a visa; remote, but from where is not said
+NOT_IN_INDIA = ("relocation", "maybe", "abroad")  # abroad with a visa; remote, but from where is not said
 MIN_TEXT = 200
 REFUTED_DAYS = 30  # how long a relay's label for a company + title stays disbelieved after the company's posting refuted it
 
@@ -203,6 +204,7 @@ def is_refuted(job: dict, refuted: dict | None) -> bool:
     return bool(at) and rules in ("", RULES) and is_label_only(job) and (age_days(at) or 0) <= REFUTED_DAYS
 
 
+SILENT_ABROAD = "abroad, and the posting does not mention visas: ask before you apply"
 UNREAD = "beginner level by its title: the company's posting could not be read"
 
 
@@ -216,7 +218,7 @@ def doubt(job: dict) -> str:
         batch = req.get("batch") or _later_batch(title, _TITLE_BATCH_RX)
         if batch:
             return f"meant for the {batch} batch: check that earlier graduates can apply"
-        if intern and job.get("eligible_india") == "relocation":
+        if intern and job.get("eligible_india") in ("relocation", "abroad"):
             return "internship abroad: most take current students only"
         if intern and _TERM_RX.search(title) and not _GRADUATE_OK_RX.search(title):
             return "student internship by its title: check that graduates can apply"
@@ -224,6 +226,8 @@ def doubt(job: dict) -> str:
         return "only for certain colleges: check that yours is one of them"
     if job.get("eligible_india") == "relocation" and relay and not req.get("visa"):
         return "visa support is claimed by a job list, not by the company"
+    if job.get("eligible_india") == "abroad" and not req.get("visa"):
+        return SILENT_ABROAD
     if job.get("eligible_india") == "maybe" and not req.get("anywhere"):
         return "remote, but it does not say that you may work from India"
     if status == "vague" and str(job.get("fresher_why") or "").startswith("source lists it"):  # a company's own list infers it too
@@ -261,7 +265,60 @@ def confirmed(job: dict) -> bool:
 
 def alertable(job: dict) -> bool:
     """Worth an instant alert: confirmed, or a clear junior title on a site that does not let the radar read the posting."""
-    return doubt(job) in ("", UNREAD)
+    return doubt(job) in ("", UNREAD, SILENT_ABROAD)
+
+
+# ---------------------------------------------------------------- bonds, and what speaks for a job
+# a bond that ties an employee down; never the security ("bond trading", "bond markets")
+_BOND_RX = re.compile(
+    r"\b(?:service|employment|training|internship|job|commitment|company|retention) (?:bond|agreement of|commitment of)\b|\bbond (?:period|duration|agreement|of (?:rs|inr|₹|\d|one|two|three|\w+ years?))|"
+    r"\b(?:\d+(?:\.\d)?|one|two|three|four)[- ]?(?:\+ ?)?(?:years?|yrs?|months?)(?:['’]s?)? (?:of )?(?:service |employment |training |mandatory )?(?:bond\b(?! (?:market|trad|portfolio|fund|yield|maturit|futures|issu))|service agreement)|"
+    r"\bsign(?:ing)? (?:a|the|an) (?:\w+[- ]){0,3}bond\b|\bbond ?[:=-] ?(?:yes|\d|rs|₹|mandatory|applicable|required)|\b(?:mandatory|minimum) (?:service )?(?:bond|commitment) of \d", re.I)
+_NO_BOND_RX = re.compile(r"\b(?:no|without|not|zero|never|n['’]t)\b[^.\n]{0,30}$", re.I)
+BOND_MIN_USD = 107_826  # a year (1 crore rupees): a job with a bond has to state at least this, and offer three good things
+_BENEFITS = [(n, re.compile(rx, re.I)) for n, rx in (
+    ("health insurance", r"\b(?:health|medical)(?:care)?(?:,? (?:dental|vision|and|&|/)[ ,&]*)* ?(?:insurance|cover\w*|plans?|benefits?)\b|\bmediclaim\b"),
+    ("equity", r"\b(?:equity|stock options?|esops?|rsus?)\b(?! (?:research|trad|markets?|derivat|fund))"),
+    ("paid leave", r"\b(?:unlimited|generous|flexible|paid) (?:pto|time off|leave|vacation|holidays?)\b|\bpaid time off\b"),
+    ("bonus", r"\b(?:annual|performance|sign[- ]?on|signing|joining|discretionary) bonus(?:es)?\b"),
+    ("retirement plan", r"\b401\(?k\)?|\bpension\b|\bprovident fund\b"),
+    ("relocation help", r"\brelocation (?:assistance|support|package|bonus|stipend|allowance)\b|\bhousing (?:stipend|allowance)\b"),
+    ("learning budget", r"\b(?:learning|education|training|development|conference)[\w &]{0,25}(?:budget|stipend|allowance)\b|\btuition reimbursement\b"),
+    ("free meals", r"\b(?:free|catered|daily|provided|complimentary) (?:\w+ )?(?:meals?|lunch(?:es)?|breakfast|dinner|food|snacks)\b"),
+    ("parental leave", r"\b(?:parental|maternity|paternity) leave\b"),
+    ("wellness", r"\b(?:wellness|gym|fitness|mental health) (?:\w+ )?(?:stipend|allowance|benefits?|budget|membership|support)\b"),
+    ("flexible work", r"\bflexible (?:work\w*|hours|schedule)\b"))]
+
+
+def _bond(text: str) -> bool:
+    return any(not _NO_BOND_RX.search(text[max(0, m.start() - 40): m.start()]) for m in _BOND_RX.finditer(text))
+
+
+def _high_pay(job: dict) -> str:
+    """"High pay": 25+ LPA in India, 75+ abroad, a stipend from Rs 50,000 a month. "" when it is less or not known."""
+    c = job.get("comp") or {}
+    if not c.get("lpa_high") or (c.get("period") == "hour" and job.get("employment_type") != "full-time"):
+        return ""
+    need = 6 if c.get("is_stipend") else 75 if "IN" not in (job.get("countries") or ["IN"]) else 25
+    return "" if (c["lpa_low"] + c["lpa_high"]) / 2 < need else "💰 High pay" + ("" if c.get("source") == "posted" else " (est.)")
+
+
+def perks(job: dict) -> list[str]:
+    """The good things a job offers, as tags for its card and its alert."""
+    req = job.get("req") or {}
+    visa = req.get("visa") if job.get("source") in RELAYS else (req.get("visa") or job.get("visa_sponsorship"))
+    out = [_high_pay(job), "🛂 Visa sponsorship" if visa else "", "🏦 AI + Finance" if (job.get("extra") or {}).get("aifin") else "",
+           f"🎁 {len(req['benefits'])} benefits" if len(req.get("benefits") or []) >= 4 else ""]
+    out = [t for t in out if t]
+    return out + (["⭐ 3 or more"] if len(out) >= 3 else [])
+
+
+def bond_ok(job: dict) -> bool:
+    """A job that ties a fresher to a bond is listed only when it states top pay and offers three or more good things."""
+    if not (job.get("req") or {}).get("bond"):
+        return True
+    c = job.get("comp") or {}
+    return c.get("source") == "posted" and (c.get("usd_low") or 0) > BOND_MIN_USD and "⭐ 3 or more" in perks(job)
 
 
 def _above_entry(job: dict) -> str:
@@ -445,7 +502,7 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
             req["batch"] = _later_batch(text)
         if job.get("eligible_india") == "maybe" or (job.get("remote") == "remote" and "IN" not in (job.get("countries") or [])):
             named = title_geo(job.get("title") or "")[0]
-            if (named and "IN" not in named) or (not _GLOBAL_RX.search(text) and _only_there(text)):  # also when a list called it worldwide
+            if (named and "IN" not in named and job.get("eligible_india") != "abroad") or (not _GLOBAL_RX.search(text) and _only_there(text)):  # also when a list called it worldwide
                 return {"status": "no", "why": THERE, "rules": RULES}
             if _ANYWHERE_RX.search(text):
                 req["anywhere"] = True
@@ -456,6 +513,11 @@ def judge(job: dict, text: str, retold: bool = False) -> dict:
             req["visa"] = True
         if _asks_fee(text):
             return {"status": "no", "why": FEE, "rules": RULES}
+        if _bond(text):
+            req["bond"] = True  # whether that is acceptable depends on the pay and the rest: bond_ok()
+        good = [name for name, rx in _BENEFITS if rx.search(text)]
+        if good and not retold:
+            req["benefits"] = good
         if _NOT_TECH_RX.search(text):
             return {"status": "no", "why": NOT_TECH, "rules": RULES}
         if not retold:
@@ -513,10 +575,12 @@ def apply_score(job: dict) -> None:
     """Rank roles that may not be open to you below the confirmed ones. Safe to call repeatedly."""
     parts = dict(job.get("score_parts") or {})
     parts.pop("evidence", None)
+    if (job.get("extra") or {}).get("aifin"):
+        parts["aifin"] = AIFIN_POINTS
     if doubt(job) == UNREAD:
         parts["evidence"] = UNSTATED_POINTS
     elif doubt(job):
-        parts["evidence"] = ABROAD_POINTS if job.get("eligible_india") == "relocation" else DOUBT_POINTS
+        parts["evidence"] = ABROAD_POINTS if job.get("eligible_india") in ("relocation", "abroad") and doubt(job) != SILENT_ABROAD else DOUBT_POINTS
     elif is_label_only(job) and (job.get("req") or {}).get("status") == "unstated":
         parts["evidence"] = UNSTATED_POINTS
     if parts:

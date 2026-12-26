@@ -38,7 +38,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FuturesTimeout
 
-from . import ats
+from . import aifin, ats
 from .classify import TECH_FAMILIES, classify_job, may_be_tech
 from .http import Http, HttpError
 from .models import Job, Partial
@@ -51,7 +51,7 @@ BOARDS_PATH = os.path.join(ROOT, "data", "boards.json")
 SEEDS_PATH = os.path.join(ROOT, "data", "board_seeds.json")
 PROBED_PATH = os.path.join(ROOT, "data", "board_probes.json")
 
-PRIORITY = {"seed": 0, "bigtech": 0, "funding": 1, "yc": 2, "crawl": 3}
+PRIORITY = {"seed": 0, "bigtech": 0, "aifin": 0, "funding": 1, "yc": 2, "crawl": 3}
 # among harvested boards: the systems that host the most tech startups first; Workday tenants are mostly non-tech
 ATS_ORDER = {"ashby": 0, "greenhouse": 1, "lever": 2, "workable": 3, "gem": 3, "rippling": 3, "smartrecruiters": 4,
              "bamboohr": 6, "workday-early": 7}
@@ -70,7 +70,7 @@ WATCH_PER_FAST_RUN = 1500  # env RADAR_WATCH_BOARDS: watched boards per fast run
 
 # Stored ETags carry this, so after a rule change every board is read in full once instead of staying "unchanged"
 # under the old rules.
-RULES = code_version("ats.py", "classify.py", "config.py", "boards.py")
+RULES = code_version("ats.py", "classify.py", "config.py", "boards.py", "aifin.py", "../data/aifin_companies.json")
 
 
 def make_http() -> Http:
@@ -129,6 +129,8 @@ def sync(boards: dict, companies: list[dict], extra: list[dict] | None = None) -
                 b["company_key"] = c["key"]
     for c in extra or []:
         _add(boards, c["ats"], c["slug"], "bigtech", c["name"], c.get("domain", ""), c.get("cat", "bigtech"))
+    for c in aifin.boards():
+        _add(boards, c["ats"], c["slug"], "aifin", c["name"], c.get("domain", ""))
     seeds = load_json(SEEDS_PATH, {}) or {}
     for ats_name in CRAWL_ATS:
         for slug in seeds.get(ats_name, []):

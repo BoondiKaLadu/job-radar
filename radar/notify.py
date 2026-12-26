@@ -45,6 +45,9 @@ def describe(item: dict, private: bool = False) -> dict:
                     or "not stated (apply early)")
         lines = [f"Deadline: {deadline}", f"Location: {item.get('location') or '-'}", f"Pay: {pay or 'not posted'}",
                  f"Posted: {_fmt_date(item.get('posted_at')) or _fmt_date(item.get('first_seen'))}"]
+        tags = evidence.perks(item)
+        if tags:
+            lines.insert(0, "Tags: " + " · ".join(tags))
         if item.get("fresher_why"):
             lines.append(f"Level: {evidence.explain(item)[0]}")
         for e in (item.get("emails") or [])[:1]:

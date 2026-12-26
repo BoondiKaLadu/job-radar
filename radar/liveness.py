@@ -762,6 +762,10 @@ def forget_rule_tombstones(state: dict) -> int:
     return len(old)
 
 
+def bury_by_rule(job: dict, tombstones: dict) -> None:
+    _bury(job, tombstones, now_utc(), evidence.RULES)
+
+
 def _bury(job: dict, tombstones: dict | None, now: datetime, rules: str = "") -> None:
     if tombstones is not None:
         for k in _tomb_keys(job):

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from . import aifin
+
 # --------------------------------------------------------------- geography
 
 INDIA_PLACES = [
@@ -583,6 +585,8 @@ def seniority_detail(title: str, description: str = "", employment_type: str = "
             deg and re.search(r"master|ph\.?d|doctor", deg.group(1), re.I)
             and not re.search(r"bachelor|associate|high school|undergrad", deg.group(1), re.I)):
         return ("intern" if is_intern else "unknown"), 0.3, exp, "Masters/PhD only"
+    if re.search(r"\bhigh[- ]school\b|\bsecondary school\b", t, re.I):
+        return "intern", 0.1, exp, ""  # for school pupils
     if is_intern:
         return "intern", 1.0, exp, "internship / trainee"
     if _SENIOR_RX.search(_MTS_RX.sub(" ", t)) and not re.search(r"\b(team )?lead(ing)? (generation|gen)\b", t, re.I):
@@ -1071,5 +1075,13 @@ def classify_job(job) -> None:
         job.extra["relocation"] = True  # informational only: relocation without a visa does not make a foreign job eligible
     job.eligible_india = eligible_for_india(job.countries, job.remote, job.remote_scope, job.visa_sponsorship,
                                             work_auth_blocked(vtext))
+    if isinstance(job.extra, dict):
+        listed = aifin.member(job.company_key, job.company_domain)
+        says = "" if listed else aifin.text_says(desc)
+        if listed or says:
+            job.extra["aifin"] = says or listed.get("what") or "AI + finance"
+            # these companies are wanted wherever they are: only a posting that rules an Indian citizen out is left aside
+            if job.eligible_india == "no" and not work_auth_blocked(vtext) and visa_stance(vtext) != "no":
+                job.eligible_india = "abroad"
     if not job.salary:
         job.salary = salary_from_text(desc)
