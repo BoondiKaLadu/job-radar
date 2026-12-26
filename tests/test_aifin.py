@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from radar import aifin, classify, config, evidence, notify, pipeline  # noqa: E402
+from radar import aifin, classify, config, evidence, notify, pipeline, rank  # noqa: E402
 from radar.models import Job  # noqa: E402
 
 PAD = " We build things people use every day and care about clean code." * 5
@@ -76,6 +76,14 @@ def test_bonds():
     assert not evidence.bond_ok(job(comp={**rich, "usd_low": 100000}, req=req))               # not above $107,826 a year
     assert not evidence.bond_ok(job(comp={**rich, "source": "company band (estimate)"}, req=req))  # the pay has to be stated
     assert not evidence.bond_ok(job(comp=rich, req={"bond": True}))                             # top pay alone is one good thing, not three
+    # the limit counts whether the pay is stated per year or per month
+    fx = {"USD": 1.0, "INR": 92.7}
+    for pay, ok in (("Salary: $110,000 - $120,000 per year", True), ("Salary: $110,000 - $120,000 per month", True), ("Salary: $110,000 per month", True), ("Salary: ₹1.1 crore per annum", True),
+                    ("Salary: ₹1.1 crore per month", True), ("Salary: $90,000 - $100,000 per year", False), ("Salary: ₹50,000 per month", False)):
+        j = job(extra={"aifin": "x"}, comp={"source": "unknown"})
+        j["req"] = evidence.judge(j, "Freshers welcome. A 2-year bond applies. " + pay + ". Health insurance, stock options, unlimited PTO, 401(k)." + PAD)
+        rank.refresh_pay(j, fx)
+        assert j["req"].get("bond") and evidence.bond_ok(j) is ok, (pay, j["comp"], evidence.perks(j))
     print("ok   test_bonds")
 
 
